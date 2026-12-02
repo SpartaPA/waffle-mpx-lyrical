@@ -14,6 +14,10 @@ TurtleBot3 Waffle Pi에 OpenMANIPULATOR-X, LDS-03(COIN-D4), 전방 RealSense D43
 
 ![와플과 OpenMANIPULATOR-X, 전방 D435 조립 모델](design/assembled-waffle.png)
 
+프로젝트 3 구성(`project3_cameras:=true`)에서는 D435를 손목(link5)에 달고 차체 전방에 Pi 카메라를 둡니다. 브라켓 출력과 조립 순서는 [프로젝트 3 로봇팔 조립도](design/project3/README.md)에 있습니다.
+
+![OpenMANIPULATOR-X 손목 D435 조립 모델](design/project3/wrist_assembly.png)
+
 ## 배치와 설치
 
 | 장치 | 환경 | 실행 기능 |
