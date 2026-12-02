@@ -14,7 +14,35 @@ TurtleBot3 Waffle Pi에 OpenMANIPULATOR-X, LDS-03(COIN-D4), 전방 RealSense D43
 
 ![와플과 OpenMANIPULATOR-X, 전방 D435 조립 모델](design/assembled-waffle.png)
 
-프로젝트 3 구성(`project3_cameras:=true`)에서는 D435를 손목(link5)에 달고 차체 전방에 Pi 카메라를 둡니다. 브라켓 출력과 조립 순서는 [프로젝트 3 로봇팔 조립도](design/project3/README.md)에 있습니다.
+## URDF 구성과 모델 선택
+
+실물과 시뮬레이션 모두 [turtlebot3_manipulation.urdf.xacro](turtlebot3_manipulation_description/urdf/turtlebot3_manipulation.urdf.xacro)에서 시작합니다. 두 조합 모두 Waffle Pi 차체, 좌우 구동 바퀴, 뒤쪽 캐스터, IMU와 LDS-03의 기준 프레임, OpenMANIPULATOR-X 4축 팔과 평행 그리퍼를 포함합니다. 팔의 첫 링크는 차체에 고정됩니다(`base_link → link1`).
+
+| 모델 | D435와 브라켓 | 차체 Pi 카메라 | 팔 구성 |
+|---|---|---|---|
+| 기본형 · `project3_cameras:=false` (기본값) | 차체 전방에 고정. 팔이 움직여도 카메라 위치는 차체 기준으로 일정 | Pi 카메라 전용 링크 없음 | 기본 손목 메시와 관절 범위 |
+| 프로젝트 3 R6 · `project3_cameras:=true` | 손목에 고정. `link5 → wrist_bracket`에 D435를 장착해 팔과 함께 이동 | 실물 장착·사용은 선택. URDF에는 `base_link → pi_camera_link`가 항상 포함됨 | R6 손목 메시와 바닥 파지용 joint2·joint3·joint4 범위 |
+
+### 파일별 역할
+
+| 파일 | 포함하는 구성 |
+|---|---|
+| [turtlebot3_waffle_pi.urdf.xacro](turtlebot3_manipulation_description/urdf/turtlebot3_waffle_pi.urdf.xacro) | 차체, 바퀴·캐스터와 센서 기준 프레임을 정의합니다. |
+| [open_manipulator_x.urdf.xacro](turtlebot3_manipulation_description/urdf/open_manipulator_x.urdf.xacro) | 팔, 좌우 그리퍼와 말단 링크를 정의합니다. 상위 모델에서 손목 메시와 관절 범위를 선택합니다. |
+| [d435.urdf.xacro](turtlebot3_manipulation_description/urdf/d435.urdf.xacro) | 두 조합이 공통으로 쓰는 RealSense D435 모델입니다. 호출하는 쪽에서 장착 링크를 지정합니다. |
+| [project3_cameras.xacro](turtlebot3_manipulation_description/urdf/project3_cameras.xacro) | 프로젝트 3의 차체 Pi 카메라와 손목 브라켓·체결부·D435를 배치합니다. [R6 조립도](design/project3/README.md)에서 실물 부품과 체결 위치를 확인할 수 있습니다. |
+| [turtlebot3_manipulation_system.ros2_control.xacro](turtlebot3_manipulation_description/ros2_control/turtlebot3_manipulation_system.ros2_control.xacro) | 바퀴·팔·그리퍼의 제어 인터페이스와 실물·모의·시뮬레이션용 하드웨어 플러그인을 선택합니다. |
+
+**모델 확인.** 빌드한 워크스페이스 환경을 불러온 뒤 아래 명령을 실행하면 실물 모터를 구동하지 않고 R6 구성을 확인할 수 있습니다. MoveIt도 같은 카메라 옵션으로 실행해야 장착부 충돌 설정이 일치합니다.
+
+```bash
+# 터미널 1
+ros2 launch turtlebot3_manipulation_bringup robot.launch.py mode:=mock project3_cameras:=true
+# 터미널 2
+ros2 launch turtlebot3_manipulation_moveit_config move_group.launch.py project3_cameras:=true
+```
+
+**Isaac Sim용 URDF.** 프로젝트 3 R6 실습 ZIP의 `project3_isaac_assets/robot/project3.urdf`는 손목 D435 조합을 미리 전개한 파일입니다. 저장소 소스로 다시 만들 때는 저장소 루트에서 `python3 tools/export_urdf.py /tmp/project3.urdf --project3-cameras`를 실행하세요. 옵션을 생략하면 차체 전방 D435 조합을 내보냅니다. [내보내기 도구](tools/export_urdf.py)는 Isaac에서 메시를 찾도록 로컬 절대 경로를 기록하고 ROS 제어 블록을 제거합니다.
 
 ![OpenMANIPULATOR-X 손목 D435 조립 모델](design/project3/wrist_assembly.png)
 
