@@ -23,6 +23,8 @@ python3 demo.py --robots 4 --gazebo --web
 
 ## 2. 한국어 화면에서 조작하기
 
+한 대씩 시작하려면 [첫 주행과 취소](PRACTICE.md#3-첫-주행)를 따릅니다. 웹 조작을 마친 뒤에는 [작업 4건 비교](PRACTICE.md#5-자동-배정)와 [속도 튜닝](PRACTICE.md#6-튜닝)을 진행합니다.
+
 ![출발점에 대기 중인 Waffle 4대와 한국어 작업 버튼](web/classroom.png)
 
 | 순서 | 누를 버튼 | 관찰할 내용 |

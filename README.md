@@ -6,7 +6,7 @@ TurtleBot3 Waffle Pi에 OpenMANIPULATOR-X, LDS-03(COIN-D4), 전방 RealSense D43
 
 [13강 · ReAct와 Tool Use](lessons/13-react/)에서는 Qwen으로 한국어 지시를 해석하고, Isaac Sim에서 시각·언어 모델로 촬영 여부를 결정합니다. Waffle VLA로 지정 색상의 블록을 옮기고 휠 피드백으로 차체도 전진시킵니다. 실행 코드, 녹화 영상, 터미널 캡처와 관측 로그를 함께 제공합니다.
 
-[19강 · Open-RMF 다중 로봇 실습](lessons/19-open-rmf/)은 [환경별 설치 가이드](lessons/19-open-rmf/INSTALL.md)에서 시작합니다. [한국어 관제 화면과 Gazebo](lessons/19-open-rmf/GAZEBO.md)를 함께 띄워 Waffle 1~4대에 작업을 배정합니다. [Open-RMF Web](lessons/19-open-rmf/web/)에서 통로 점유와 작업 이력을 확인하고 [실물 Waffle의 Nav2](lessons/19-open-rmf/NAV2.md)에도 연결할 수 있습니다.
+[19강 · Open-RMF 다중 로봇 실습](lessons/19-open-rmf/)은 [환경별 설치](lessons/19-open-rmf/INSTALL.md) 후 [전체 실습 순서](lessons/19-open-rmf/PRACTICE.md)를 따라 진행합니다. [한국어 관제 화면과 Gazebo](lessons/19-open-rmf/GAZEBO.md)에서 Waffle 1~4대에 작업을 배정하고 [Open-RMF Web](lessons/19-open-rmf/web/)에서 통로 점유를 관찰합니다. 속도와 대수를 바꿔 본 뒤 [실물 Waffle의 Nav2](lessons/19-open-rmf/NAV2.md)로 연결합니다.
 
 ## 설치와 실습 순서
 
