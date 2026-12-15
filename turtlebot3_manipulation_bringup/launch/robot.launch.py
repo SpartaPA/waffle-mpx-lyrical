@@ -11,11 +11,34 @@ from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
 
+def camera_options(config_dir, mode, project3, stereo, wrist_near):
+    near = wrist_near == 'true'
+    if near and (mode != 'hardware' or project3.lower() != 'true' or stereo.lower() != 'false'):
+        raise ValueError('wrist_near requires mode:=hardware project3_cameras:=true stereo:=false')
+    options = {
+        'camera_namespace': '', 'camera_name': 'camera',
+        'align_depth.enable': 'true', 'enable_sync': 'true',
+        'config_file': str(config_dir / 'd435_stereo.yaml') if stereo.lower() == 'true' else "''",
+        'enable_infra1': stereo, 'enable_infra2': stereo,
+        'depth_module.infra_profile': '640,480,30',
+        'depth_module.depth_profile': '424,240,30' if near else '640,480,30',
+        'rgb_camera.color_profile': '1280,720,30' if near else '640,480,30',
+    }
+    if near:
+        preset = config_dir / 'd435_wrist_near.json'
+        if not preset.is_file():
+            raise FileNotFoundError(f'{preset} is missing. Rebuild turtlebot3_manipulation_bringup.')
+        options['json_file_path'] = str(preset)
+    return options
+
+
 def start(context):
     def arg(name):
         return LaunchConfiguration(name).perform(context)
 
     mode = arg('mode')
+    config_dir = Path(share('turtlebot3_manipulation_bringup')) / 'config'
+    camera = camera_options(config_dir, mode, arg('project3_cameras'), arg('stereo'), arg('wrist_near'))
     simulated = mode == 'isaac'
     description = Path(share('turtlebot3_manipulation_description'))
     model = xacro.process_file(str(description / 'urdf/turtlebot3_manipulation.urdf.xacro'), mappings={
@@ -27,7 +50,7 @@ def start(context):
         'camera_mount_rpy': arg('camera_mount_rpy'),
     }).toxml()
     clock = {'use_sim_time': simulated}
-    config = str(Path(share('turtlebot3_manipulation_bringup')) / 'config/hardware_controller_manager.yaml')
+    config = str(config_dir / 'hardware_controller_manager.yaml')
     controllers = ['joint_state_broadcaster', 'diff_drive_controller', 'arm_controller', 'gripper_controller']
     nodes = [
         Node(package='robot_state_publisher', executable='robot_state_publisher',
@@ -41,13 +64,8 @@ def start(context):
                  parameters=[str(Path(share('coin_d4_driver')) / 'params/single_lidar_node.yaml'),
                              {'port': arg('lidar_port'), 'frame_id': 'base_scan'}]),
             IncludeLaunchDescription(PythonLaunchDescriptionSource(
-                str(Path(share('realsense2_camera')) / 'launch/rs_launch.py')), launch_arguments={
-                    'camera_namespace': '', 'camera_name': 'camera', 'align_depth.enable': 'true', 'enable_sync': 'true',
-                    'config_file': str(Path(share('turtlebot3_manipulation_bringup'))/'config/d435_stereo.yaml') if arg('stereo').lower()=='true' else "''",
-                    'enable_infra1': arg('stereo'), 'enable_infra2': arg('stereo'),
-                    'depth_module.infra_profile': '640,480,30',
-                    'depth_module.depth_profile': '640,480,30', 'rgb_camera.color_profile': '640,480,30',
-                }.items()),
+                str(Path(share('realsense2_camera')) / 'launch/rs_launch.py')),
+                launch_arguments=camera.items()),
         ])
     nodes.append(Node(package='controller_manager', executable='spawner',
                       arguments=[*controllers, '--param-file', config, '--activate-as-group', '--switch-timeout', '120',
@@ -63,6 +81,8 @@ def generate_launch_description():
         DeclareLaunchArgument('opencr_port', default_value='/dev/ttyACM0'),
         DeclareLaunchArgument('lidar_port', default_value='/dev/ttyUSB0'),
         DeclareLaunchArgument('project3_cameras', default_value='false'),
+        DeclareLaunchArgument('wrist_near', default_value='false', choices=['false', 'true'],
+                              description='R6 wrist D435 only. Short-range depth for stationary grasping.'),
         DeclareLaunchArgument('camera_mount_xyz', default_value='0.1061547 0 0.065'),
         DeclareLaunchArgument('camera_mount_rpy', default_value='0 0 0'),
         OpaqueFunction(function=start),

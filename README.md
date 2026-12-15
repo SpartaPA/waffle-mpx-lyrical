@@ -46,6 +46,8 @@ ros2 launch turtlebot3_manipulation_moveit_config move_group.launch.py project3_
 
 **Isaac Sim용 URDF.** 프로젝트 3 R6 실습 ZIP의 `project3_isaac_assets/robot/project3.urdf`는 손목 D435 조합을 미리 전개한 파일입니다. 저장소 소스로 다시 만들 때는 저장소 루트에서 `python3 tools/export_urdf.py /tmp/project3.urdf --project3-cameras`를 실행하세요. 옵션을 생략하면 차체 전방 D435 조합을 내보냅니다. [내보내기 도구](tools/export_urdf.py)는 Isaac에서 메시를 찾도록 로컬 절대 경로를 기록하고 ROS 제어 블록을 제거합니다.
 
+**손목 카메라로 파지점을 확인할 때**는 [R6 근거리 설정과 거리 검사](design/project3/README.md#손목-d435로-파지-직전-확인하기)를 따라 카메라만 먼저 실행합니다. 정차 파지용 `wrist_near:=true`를 사용한 뒤에는 주행 전에 기존 시차 설정과 원거리 깊이를 확인합니다.
+
 ![OpenMANIPULATOR-X 손목 D435 조립 모델](design/project3/wrist_assembly.png)
 
 ## 배치와 설치
