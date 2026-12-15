@@ -10,6 +10,7 @@ import argparse
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('urdf', type=Path, help='URDF with absolute or relative mesh paths')
 parser.add_argument('output', type=Path, help='existing output directory')
+parser.add_argument('--sightlines', action='store_true', help='check nominal RGB/IR rays to the grasp center')
 args=parser.parse_args()
 out=args.output
 root=ET.parse(args.urdf)
@@ -56,6 +57,26 @@ for name in ['gripper_left_link','gripper_right_link']:
  bound=min(ds)-max(np.diff(q))/2
  assert bound>0
  print(name,'continuous CAD clearance lower bound mm:',round(bound,2))
+if args.sightlines:
+    # In link5 coordinates, sweep the two fingers across their common range.
+    # The camera housing is omitted because the optical centers lie inside it.
+    center = rel('end_effector_link')[:3, 3]
+    sensors = ['camera_color_optical_frame', 'camera_infra1_optical_frame', 'camera_infra2_optical_frame']
+    optical = np.linalg.inv(rel('camera_depth_optical_frame')) @ np.r_[center, 1]
+    print('Grasp center in depth optical frame (mm):', optical[:3].round(2))
+    rays = [tm.creation.cylinder(radius=0.25, segment=[rel(s)[:3, 3], center]) for s in sensors]
+    fingers = ['gripper_left_link', 'gripper_right_link']
+    limits = joints[fingers[0]].find('limit')
+    openings = np.linspace(float(limits.get('lower')), float(limits.get('upper')), 31)
+    for opening in openings:
+        hand = manager(l, b, hw)
+        for finger in fingers:
+            axis = vec(joints[finger].find('axis').get('xyz'))
+            hand.add_object(finger, parts[finger], rel(finger) @ shift(1000 * opening * axis))
+        for sensor, ray in zip(sensors, rays):
+            if hand.in_collision_single(ray):
+                raise ValueError(f'{sensor} blocked at gripper position {opening:.5f} m')
+    print(f'Unobstructed grasp-center paths: {len(openings) * len(sensors)}')
 # Wrist rotation relative to forearm. Bound between samples by swept radius.
 c=manager(parts['link4']);j=joints['link5'];lim=j.find('limit');o=origin(j.find('origin'))
 q=np.linspace(float(lim.get('lower')),float(lim.get('upper')),101)

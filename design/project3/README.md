@@ -21,6 +21,85 @@
 4. D435 뒷면을 경사진 지지면 두 곳에 대고 M3 나사를 브라켓 뒤에서 넣습니다. 지지면 두께 6 mm와 와셔를 합하면 카메라 안으로 들어가는 길이는 1.50 mm입니다. 실제 와셔와 출력물 두께를 측정한 뒤 조립하세요. [D435 제조사 도면](https://www.realsenseai.com/wp-content/uploads/2025/12/RealSense-D400-Series-Datasheet-Dec-2025.pdf#page=140)
 5. D435에 USB 케이블을 꽂고, 커넥터 쪽 고정부의 5 × 4 mm 구멍에 타이를 통과시켜 케이블 외피를 잡습니다. 커넥터와 타이 사이에는 여유를 두고 타이 머리는 카메라 뒤쪽으로 돌립니다. 손목 관절을 건너는 부분은 느슨한 U자로 배선합니다. 실물에서는 나사 체결 상태, 카메라 흔들림, 케이블 당김을 차례로 확인한 뒤 빈 팔을 저속으로 움직입니다. 장착 후 카메라의 실제 자세를 측정해 보정합니다.
 
+## 손목 D435로 파지 직전 확인하기
+
+R6에서는 손목에 D435를 고정하고 두 손가락 사이를 봅니다. [출력용 STL](D435_wrist_print_mm.stl)과 [장착 좌표](../../turtlebot3_manipulation_description/urdf/project3_cameras.xacro)는 같은 조립체를 사용합니다. 앞의 조립 순서를 마친 뒤, 차체와 빈 팔을 고정한 상태에서 먼저 카메라만 검사합니다.
+
+**거리 설정을 바꾸는 이유**는 R6에서 파지 중심(`end_effector_link`)의 공칭 광축 깊이가 99.38 mm이기 때문입니다. D435의 기본 최소 깊이는 640×480에서 175 mm, 424×240에서 105 mm입니다. [제조사 사양서 4.6절](https://www.realsenseai.com/wp-content/uploads/2024/10/Intel-RealSense-D400-Series-Datasheet-October-2024.pdf#page=89)에 따라 해상도를 낮추고, [근거리 프리셋](../../turtlebot3_manipulation_bringup/config/d435_wrist_near.json)은 시차 탐색 시작값을 48로 옮깁니다. RGB는 손가락 양쪽을 보기 위해 1280×720으로 설정합니다. 48은 실물 시험용 시작값입니다. 배경까지 멀리 보이는 장면에서는 먼 물체가 사라지거나 거리가 잘못 표시될 수 있습니다. **차체를 정지한 상태에서 배경을 제한한 파지 시험에만 사용합니다.** [제조사의 근거리 튜닝 지침](https://dev.realsenseai.com/docs/tuning-depth-cameras-for-best-performance/)
+
+### 1. 모터를 켜지 않고 측정
+
+USB 3 포트에 D435 한 대만 연결하고 기존 카메라 프로세스를 종료합니다. RealSense Viewer에서 현재 설정을 저장하고 Advanced Mode 지원과 활성 상태를 확인한 뒤 Viewer를 닫습니다. 아래는 기본 클론 위치입니다. 각 터미널에서 ROS 환경을 불러오고 같은 ROS 도메인을 사용합니다.
+
+```bash
+# 카메라가 연결된 장치
+cd ~/waffle_mpx
+source src/tools/lyrical_env.bash
+colcon build --symlink-install --packages-select turtlebot3_manipulation_bringup
+source src/tools/lyrical_env.bash
+cfg="$(ros2 pkg prefix --share turtlebot3_manipulation_bringup)/config"
+ros2 launch realsense2_camera rs_launch.py camera_namespace:=bench camera_name:=camera \
+  depth_module.depth_profile:=424,240,30 rgb_camera.color_profile:=1280,720,30 \
+  enable_sync:=true align_depth.enable:=true json_file_path:="$cfg/d435_wrist_near.json"
+```
+
+로그에서 JSON 로드 성공과 실제 스트림 해상도를 확인합니다. 설정 로드 실패나 지원하지 않는 해상도 경고가 나오면 검사를 멈춥니다. [ROS 드라이버 옵션](https://github.com/realsenseai/realsense-ros)
+
+```bash
+# 관제 PC의 새 터미널
+source ~/waffle_mpx/src/tools/lyrical_env.bash
+ros2 run rqt_image_view rqt_image_view /bench/camera/color/image_raw
+```
+
+1. 두 손가락 끝과 파지할 표면이 RGB 화면에 함께 들어오는지 확인합니다. 손가락을 닫은 상태와 열어 둔 상태에서 각각 확인합니다. 체결부와 케이블이 시야에 걸리지 않아야 합니다.
+2. 무광 기준면을 광축과 수직으로 두고 실제 깊이를 따로 측정합니다. 카메라 케이스 앞면부터 잰 거리와 광축 기준 깊이는 다를 수 있습니다. 화면에서 손가락과 배경이 섞이지 않는 표면의 픽셀을 고릅니다.
+3. 아래 예시의 가로·세로 픽셀 `900 500`과 기준 깊이 `100`을 실측값으로 바꿉니다. 좌표는 원본 컬러 이미지의 왼쪽 위부터 셉니다. 물체 표면이 곡면이면 중심축보다 앞에 있으므로 위의 99.38 mm를 기준값으로 고정하지 않습니다.
+
+```bash
+# 관제 PC의 다른 터미널
+source ~/waffle_mpx/src/tools/lyrical_env.bash
+cd ~/waffle_mpx/src
+python3 design/project3/check_wrist_depth.py 900 500 --reference-mm 100 \
+  --topic /bench/camera/aligned_depth_to_color/image_raw
+```
+
+[깊이 확인 도구](check_wrist_depth.py)는 정렬된 깊이 영상만 구독합니다. 5×5 영역에서 유효한 픽셀이 20개 이상인 프레임을 셉니다. 30장 중 27장 이상 유효하고, 중앙절대편차가 3 mm 이내이며, 기준면 오차가 5 mm 이내이면 종료 코드 0입니다. 실습용 판정 기준이며 제조사 보증 오차와 구분합니다. 실제 튜브는 `--reference-mm`을 생략해 반복성을 확인할 수 있습니다. 빈 값이나 큰 오차가 계속되면 반사·투명 재질, 조명, 양쪽 적외선 시야와 실제 카메라 위치를 점검합니다. 값이 안정적이어도 물체를 잡았다고 판단할 수는 없습니다.
+
+### 2. 로봇에 연결하고 원래 설정으로 복구
+
+카메라 단독 실행을 종료한 뒤 실물 기동 준비를 마쳤을 때만 다음 옵션을 씁니다. 로봇 기동 시 모터에 토크가 걸립니다.
+
+```bash
+ros2 launch turtlebot3_manipulation_bringup robot.launch.py \
+  mode:=hardware project3_cameras:=true wrist_near:=true
+```
+
+이때 확인 도구의 `--topic`은 생략합니다. MoveIt도 `project3_cameras:=true`를 사용합니다. `wrist_near`는 기본으로 꺼져 있으며 기본형, mock, Isaac 및 `stereo:=true`와 함께 요청하면 기동 전에 거부됩니다.
+
+**주행에 복귀하기 전** 로봇을 정상 종료한 뒤 카메라 단독으로 기존에 저장해 둔 설정을 복원합니다. 원래 시차 시작값이 0이었다면 아래 명령으로 그 값만 복원할 수 있습니다. 옵션을 생략하는 것만으로 이전 카메라 설정이 복원됐다고 가정하지 않습니다.
+
+```bash
+cfg="$(ros2 pkg prefix --share turtlebot3_manipulation_bringup)/config"
+ros2 launch realsense2_camera rs_launch.py camera_namespace:=bench camera_name:=camera \
+  depth_module.depth_profile:=640,480,30 rgb_camera.color_profile:=640,480,30 \
+  json_file_path:="$cfg/d435_reset_shift.json"
+```
+
+JSON 로드 성공과 기존 작업 거리에서의 깊이를 확인하고 Ctrl+C로 카메라를 종료합니다.
+
+### 3. 실물 없이 R6 시야 확인
+
+빌드 환경을 불러온 저장소 루트에서 아래 명령을 실행합니다. Python 의존성은 `trimesh`, `numpy`, `scipy`, `python-fcl`입니다.
+
+```bash
+out="$(mktemp -d)"
+python3 tools/export_urdf.py "$out/r6.urdf" --project3-cameras
+python3 design/project3/check_assembly.py "$out/r6.urdf" "$out" --sightlines
+python3 -m unittest discover -s design/project3 -p 'test_wrist_depth.py'
+```
+
+R6 모델에서 손가락 개폐 위치 31개와 RGB·좌우 적외선 광학 중심 3곳을 조합해 파지 중심까지 반경 0.25 mm의 선분 주위를 검사했습니다. 총 93개 경로에서 손목, 손가락, 브라켓, 체결부에 의한 가림은 없었습니다. 시야 경계, 양산 카메라 보정값, 실제 물체 표면에서의 깊이 품질은 1단계에서 별도로 확인합니다.
+
 ## FDM 출력과 보강 치수
 
 출력용 STL은 옆으로 눕혀 두었습니다. 이 방향에서는 밑판에서 카메라 쪽으로 이어지는 보강대의 긴 방향이 각 층의 평면에 놓입니다. 출력 높이는 82 mm이고 첫 층이 좁아 브림과 서포트가 필요합니다. STL을 슬라이서에 불러올 때 배율 100%와 저장된 방향을 유지하세요.
