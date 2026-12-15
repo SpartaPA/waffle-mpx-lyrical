@@ -100,7 +100,7 @@ def main():
                                       outline='white', width=2, tags='live')
                     board.create_line(x, y, x+16*math.cos(angle), y-16*math.sin(angle),
                                       fill='white', width=3, arrow=tk.LAST, tags='live')
-                    if row['phase'] == 'GAP':
+                    if row['phase'] == 'GAP' and row['mock_x']:
                         u, v = screen(float(row['mock_x']), float(row['mock_y']))
                         board.create_oval(u-19, v-19, u+19, v+19, outline=color,
                                           dash=(4, 3), width=3, tags='live')

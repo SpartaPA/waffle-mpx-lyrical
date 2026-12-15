@@ -35,9 +35,10 @@ def main():
                 wait[name] += dt
             elif last['phase'] == 'GAP':
                 gap[name] += dt
-                distance = math.hypot(float(last['x']) - float(last['mock_x']),
-                                      float(last['y']) - float(last['mock_y']))
-                offset[name] = max(offset[name], distance)
+                if last['mock_x']:
+                    distance = math.hypot(float(last['x']) - float(last['mock_x']),
+                                          float(last['y']) - float(last['mock_y']))
+                    offset[name] = max(offset[name], distance)
             previous[name] = row
     print('robot       WAIT(s)   GAP(s)   peak mock offset(m)')
     for name in sorted(previous):

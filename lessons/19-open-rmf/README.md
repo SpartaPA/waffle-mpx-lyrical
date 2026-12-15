@@ -2,8 +2,13 @@
 
 **서로 마주 오는 두 로봇 중 누가 먼저 통로 C를 지나갈까?** 같은 지도를 두고 작업 배정, 통행 순서, 개별 로봇의 주행을 구분합니다. [Open-RMF Web](web/README.md)에서 통로 점유자와 대기자를 보고, 위치 보고가 끊겼을 때도 작업 담당자가 유지되는지 확인합니다.
 
+**수업용 빠른 시작** · [설치](#1-설치) 후 이 폴더에서 `bash gazebo.bash 4`를 실행합니다. [한국어 실습 화면](http://localhost:3019/)에서 **교차 주행 시작 → 출발점 복귀 → 자동 배정** 순서로 진행합니다. [Gazebo 실행 화면과 단계별 설명](GAZEBO.md)
+
+![Gazebo에서 Waffle 4대가 통로 C를 공유하는 모습](web/gazebo.png)
+
 | 환경 | 필요한 장비 | 시작 방법 |
 |---|---|---|
+| Gazebo와 한국어 관제 | ROS 2 Lyrical, Gazebo Jetty, Docker Compose | `bash gazebo.bash 4` |
 | 기록 재생 | GUI가 있는 PC와 Python | `python3 view.py --replay example --speed 3` |
 | 모의 실습 | ROS 2 Lyrical PC 한 대 | `python3 demo.py --robots 2` |
 | 공식 웹 대시보드 포함 | 위 PC와 Docker Compose | `python3 demo.py --robots 4 --web` |
@@ -22,15 +27,18 @@ git switch feature/lesson19-open-rmf
 cd lessons/19-open-rmf
 ```
 
-모의 실습은 ROS 2 Lyrical용 apt 저장소가 설정된 Linux PC에서 실행합니다. ROS 패키지를 추가로 빌드할 필요는 없습니다. 실제 Open-RMF의 스케줄러, 디스패처, EasyFullControl 어댑터, 통로 관리자를 사용합니다. 모의 로봇은 평면에서 회전과 전진을 계산하므로 Isaac Sim, Gazebo, Pi 없이도 됩니다. 센서와 장애물 회피는 모의하지 않습니다.
+모의 실습은 ROS 2 Lyrical용 apt 저장소가 설정된 Linux PC에서 실행합니다. ROS 패키지를 추가로 빌드할 필요는 없습니다. 실제 Open-RMF의 스케줄러, 디스패처, EasyFullControl 어댑터, 통로 관리자를 사용합니다. 기본 모의 모드는 평면에서 회전과 전진을 계산합니다. Gazebo 모드는 바퀴와 바닥의 접촉을 물리 엔진에서 계산합니다. 두 모드 모두 센서 기반 장애물 회피는 수행하지 않습니다.
 
 ```bash
 sudo apt update
 sudo apt install ros-lyrical-ros2launch ros-lyrical-rmf-traffic-ros2 \
   ros-lyrical-rmf-task-ros2 ros-lyrical-rmf-fleet-adapter \
   ros-lyrical-rmf-fleet-adapter-python ros-lyrical-rmf-fleet-msgs \
-  ros-lyrical-rmf-task-msgs ros-lyrical-rmf-building-map-msgs \
-  python3-numpy python3-yaml python3-tk python3-pil fonts-dejavu-core
+  ros-lyrical-rmf-task-msgs ros-lyrical-rmf-building-map-msgs ros-lyrical-rmf-traffic-msgs \
+  python3-numpy python3-yaml python3-tk python3-pil fonts-dejavu-core fonts-noto-cjk
+# Gazebo 모드에서 추가 설치
+sudo apt install ros-lyrical-ros-gz-sim ros-lyrical-gz-transport-vendor \
+  ros-lyrical-gz-msgs-vendor python3-protobuf
 ```
 
 웹 사용 시 `docker compose version`과 `docker info`가 동작해야 합니다. [웹 설치·기동·종료 안내](web/README.md)를 참고합니다. **기록 재생만 할 때**는 `python3-yaml`과 `python3-tk`만 있으면 됩니다.
@@ -45,7 +53,7 @@ source /opt/ros/lyrical/setup.bash
 python3 demo.py --robots 4 --web
 ```
 
-`READY mock waffle1 waffle2 waffle3 waffle4`가 보이면 [Robots 화면](http://localhost:3000/robots)을 엽니다. 이 시점에는 모두 대기합니다. 모의 실습의 기본 도메인은 19이고 통신 범위는 이 PC입니다.
+`READY mock waffle1 waffle2 waffle3 waffle4`가 보이면 [한국어 실습 화면](http://localhost:3019/) 또는 [공식 Robots 화면](http://localhost:3000/robots)을 엽니다. 웹에서 교차 주행을 시작했으면 아래 터미널 명령을 중복 실행하지 않습니다. 모의 실습의 기본 도메인은 19이고 통신 범위는 이 PC입니다.
 
 **터미널 B**에서 A와 같은 도메인을 지정하고 작업을 보냅니다. 2대로 시작했다면 마지막 줄을 `python3 task.py cross 2`로 바꿉니다.
 

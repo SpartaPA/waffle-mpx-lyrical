@@ -25,7 +25,7 @@ FLEET = ROOT / 'config/fleet.yaml'
 
 def options():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--mode', choices=('mock', 'nav2'), default='mock')
+    parser.add_argument('--mode', choices=('mock', 'gazebo', 'nav2'), default='mock')
     parser.add_argument('--robots', type=int, choices=range(1, 5), default=2)
     parser.add_argument('--domains', type=int, nargs='+', help='one ROS domain per Waffle')
     parser.add_argument('--graph', type=Path, default=GRAPH)
@@ -35,14 +35,16 @@ def options():
     parser.add_argument('--drop-once', metavar='ROBOT', help='mock only: omit reports for 4s')
     args = parser.parse_args()
     args.names = [f'waffle{i+1}' for i in range(args.robots)]
-    if args.mode == 'mock':
+    if args.drop_once and args.mode != 'mock':
+        parser.error('--drop-once is mock only')
+    if args.mode != 'nav2':
+        if args.mode == 'gazebo' and args.graph.resolve() != GRAPH:
+            parser.error('The Gazebo arena uses config/graph.yaml')
         if args.enable_motion or args.domains:
             parser.error('--domains and --enable-motion require --mode nav2')
         if args.drop_once and args.drop_once not in args.names:
             parser.error('--drop-once must identify an active robot')
     else:
-        if args.drop_once:
-            parser.error('--drop-once is mock only')
         args.domains = args.domains or list(range(51, 51+args.robots))
         rmf_domain = int(os.environ.get('ROS_DOMAIN_ID', '0'))
         if (len(args.domains) != args.robots or len(set(args.domains)) != args.robots
@@ -201,11 +203,19 @@ def run(args, files):
     homes = load_homes(args.graph)
     limits = yaml.safe_load(FLEET.read_text())['rmf_fleet']['limits']
     robots = []
+    if args.mode == 'gazebo':
+        from gazebo_robot import GazeboRobot, World
+        world = World(args.names)
+        files.callback(world.close)
+        world.wait()
     for i, name in enumerate(args.names):
         if args.mode == 'nav2':
             from nav2_robot import Nav2Robot
             drive = Nav2Robot(name, args.domains[i])
             files.callback(drive.close)
+        elif args.mode == 'gazebo':
+            drive = GazeboRobot(world, name, limits)
+            files.callback(drive.cancel)
         else:
             drive = MockRobot(homes[i], limits, name == args.drop_once)
         robots.append(Robot(name, drive))
@@ -245,6 +255,11 @@ def run(args, files):
         robot.register(fleet, config)
 
     files.callback(cancel_all, robots)
+    classroom = None
+    if args.web and args.mode in ('mock', 'gazebo'):
+        from classroom import Classroom
+        classroom = Classroom(node, args, log)
+        files.callback(classroom.close)
     ready = False
     next_tick = time.monotonic()
     while rclpy.ok():
@@ -269,6 +284,8 @@ def run(args, files):
         if not ready and all(r.handle.more() is not None for r in robots):
             ready = True
             print('READY', args.mode, *args.names, flush=True)
+        if classroom and ready:
+            classroom.update()
 
 
 def main():

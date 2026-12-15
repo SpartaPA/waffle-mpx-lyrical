@@ -1,5 +1,7 @@
 # 19강 · Open-RMF Web
 
+**한글로 조작하려면** 모의 실습에서 [한국어 실습 화면](http://localhost:3019/)을 엽니다. Gazebo와 함께 사용할 때는 [실행 안내](../GAZEBO.md)를 따릅니다. 선택한 모의 모드에 따라 `demo.py --web`이 한국어 화면도 띄웁니다. 시뮬레이션의 세 가지 작업만 받을 수 있는 로컬 화면입니다. 실물 모드에서는 이 화면을 열지 않습니다.
+
 관제 PC의 [Robots 화면](http://localhost:3000/robots)에서 로봇별 상태와 L1 지도, 통로 C의 점유자와 대기자를 함께 봅니다. [공식 Open-RMF Web](https://github.com/open-rmf/rmf-web/tree/lyrical)의 API 서버와 데모 대시보드를 사용합니다. 두 컨테이너의 이미지 버전은 [compose.yaml](compose.yaml)에 다이제스트로 고정했습니다.
 
 ![모의 로봇 네 대가 참가한 공식 대시보드](robots.png)

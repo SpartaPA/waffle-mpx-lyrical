@@ -7,6 +7,7 @@ from pathlib import Path
 import signal
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import time
 
 ROOT = Path(__file__).resolve().parent
@@ -27,9 +28,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--robots', type=int, choices=range(1, 5), default=2)
     parser.add_argument('--web', action='store_true')
+    parser.add_argument('--gazebo', action='store_true', help='use Gazebo Jetty physics and GUI')
     parser.add_argument('--domain', type=int, default=19)
     parser.add_argument('--drop-once', metavar='ROBOT')
     args = parser.parse_args()
+    if args.gazebo and args.drop_once:
+        parser.error('--drop-once requires the kinematic mock')
     if args.drop_once and args.drop_once not in [f'waffle{i+1}' for i in range(args.robots)]:
         parser.error('Choose an active robot for --drop-once')
     os.chdir(ROOT)
@@ -46,22 +50,37 @@ def main():
 
         if args.web:
             if subprocess.check_output(COMPOSE + ['ps', '--all', '--quiet']).strip():
-                parser.error('An existing lesson web session was found. Stop it first.')
+                parser.error('실습 웹이 이미 실행 중입니다. 기존 화면을 이용하거나 먼저 종료하세요.')
             cleanup.callback(subprocess.run, COMPOSE + ['down'])
             subprocess.run(COMPOSE + ['up', '-d', '--wait'], check=True)
             print('Open-RMF Web   http://localhost:3000/robots', flush=True)
+
+        gazebo = None
+        if args.gazebo:
+            from gazebo_world import build_world
+            os.environ.update(GZ_PARTITION=f'waffle19_{os.getuid()}_{os.getpid()}',
+                              GZ_IP='127.0.0.1')
+            folder = Path(cleanup.enter_context(TemporaryDirectory(prefix='waffle19-')))
+            scene = build_world(folder, args.robots)
+            gazebo = start(['gz', 'sim', '-r', '--gui-config', str(ROOT / 'config/lesson19.gui'),
+                            str(scene)])
 
         core = start(['ros2', 'launch', str(ROOT / 'core.launch.py'),
                       'web:=' + str(args.web).lower()])
         time.sleep(2)
         cmd = [sys.executable, '-u', 'fleet.py', '--robots', str(args.robots)]
+        if gazebo:
+            cmd.extend(['--mode', 'gazebo'])
         if args.drop_once:
             cmd.extend(['--drop-once', args.drop_once])
         if args.web:
             cmd.append('--web')
-        print(f'Mock domain {args.domain}. Wait for READY, then use task.py.', flush=True)
+        print(f'관제 도메인 {args.domain}에서 준비 중입니다. READY 표시를 기다리세요.', flush=True)
         fleet = start(cmd)
         while core.poll() is None and fleet.poll() is None:
+            if gazebo and gazebo.poll() is not None:
+                print('Gazebo exited. Stopping the lesson.')
+                return
             time.sleep(0.25)
         raise SystemExit(f'Lesson ended (core={core.poll()}, fleet={fleet.poll()})')
 
@@ -70,4 +89,4 @@ if __name__ == '__main__':
     try:
         main()
     except KeyboardInterrupt:
-        print('Stopped mock lesson')
+        print('모의 실습을 종료했습니다.')

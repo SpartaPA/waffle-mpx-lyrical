@@ -34,6 +34,7 @@ class Recorder:
         self.heartbeat = None
         self.status = {}
         self.previous = {}
+        self.frame = []
         node.create_subscription(MutexGroupStates, '/mutex_group_states', self.mutex, 10)
         node.create_subscription(String, '/task_state_update', self.task, 100)
 
@@ -58,6 +59,7 @@ class Recorder:
 
     def sample(self, robots):
         elapsed, timestamp = round(time.monotonic()-self.start, 3), round(time.time(), 3)
+        frame = []
         for robot in robots:
             drive = robot.drive
             phase = ('GAP' if drive.stale else 'CANCEL' if robot.stopping else
@@ -66,9 +68,12 @@ class Recorder:
             coords = [round(v, 4) for v in (*drive.pose, drive.age)]
             truth = [round(v, 4) for v in actual[:2]] if actual else ['', '']
             state = (robot.task, phase, robot.goal)
+            frame.append(dict(name=robot.name, task=robot.task, phase=phase, goal=robot.goal,
+                              x=coords[0], y=coords[1], yaw=coords[2], age=coords[3]))
             self.states.writerow([elapsed, timestamp, robot.name, *state, *coords,
                                   *truth, self.claimant])
             if self.previous.get(robot.name) != state:
                 self.previous[robot.name] = state
                 print(f'{elapsed:7.1f}s {robot.name} {phase:6} '
                       f'{robot.task or "-"} -> {robot.goal or "-"}', flush=True)
+        self.frame = frame

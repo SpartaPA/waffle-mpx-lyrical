@@ -56,6 +56,8 @@ def send(node, args):
     if args.action == 'cross':
         requests = [patrol([f'home{i}', f'goal{i}'], f'waffle{i}')
                     for i in range(1, args.robots + 1)]
+    elif args.action == 'home':
+        requests = [patrol([f'home{i}'], f'waffle{i}') for i in range(1, args.robots + 1)]
     elif args.action == 'workload':
         # Hold demand constant while changing the number of available robots.
         requests = [patrol([f'goal{i}']) for i in range(1, 5)]
@@ -88,6 +90,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='action', required=True)
     commands.add_parser('cross').add_argument('robots', type=int, choices=range(1, 5))
+    commands.add_parser('home').add_argument('robots', type=int, choices=range(1, 5))
     commands.add_parser('workload', help='dispatch the same four tasks for any fleet size')
     patrol_parser = commands.add_parser('patrol')
     patrol_parser.add_argument('places', nargs='+', choices=PLACES)
