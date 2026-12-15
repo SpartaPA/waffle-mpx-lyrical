@@ -6,6 +6,8 @@ TurtleBot3 Waffle Pi에 OpenMANIPULATOR-X, LDS-03(COIN-D4), 전방 RealSense D43
 
 [13강 · ReAct와 Tool Use](lessons/13-react/)에서는 Qwen으로 한국어 지시를 해석하고, Isaac Sim에서 시각·언어 모델로 촬영 여부를 결정합니다. Waffle VLA로 지정 색상의 블록을 옮기고 휠 피드백으로 차체도 전진시킵니다. 실행 코드, 녹화 영상, 터미널 캡처와 관측 로그를 함께 제공합니다.
 
+[19강 · Open-RMF 다중 로봇 실습](lessons/19-open-rmf/)에서는 Waffle 1~4대에 작업을 배정하고 [Open-RMF Web](lessons/19-open-rmf/web/)에서 좁은 통로의 통행 순서를 관찰합니다. PC 한 대에서 모의 주행을 하거나 [실물 Waffle의 Nav2](lessons/19-open-rmf/NAV2.md)에 연결할 수 있습니다. 모의 주행 기록은 ROS 없이도 재생할 수 있습니다.
+
 ## 설치와 실습 순서
 
 1. [장치별 설치와 첫 실행](docs/install.md)에서 저장소를 클론하고 ROS 패키지 8개를 빌드합니다. 먼저 mock에서 팔을 움직여 제어 구성을 확인할 수 있습니다.

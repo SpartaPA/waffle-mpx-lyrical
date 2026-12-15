@@ -1,0 +1,29 @@
+rmf_fleet:
+  name: waffle
+  # Nominal planning speeds and accelerations, not hardware limits.
+  limits:
+    linear: [0.22, 0.4]
+    angular: [0.7, 1.0]
+  profile: {footprint: 0.32, vicinity: 0.50}
+  reversible: false
+  # Required by RMF. The lesson does not model charging or read a battery.
+  battery_system: {voltage: 11.1, capacity: 1.8, charging_current: 1.0}
+  mechanical_system: {mass: 3.0, moment_of_inertia: 0.1, friction_coefficient: 0.22}
+  ambient_system: {power: 10.0}
+  tool_system: {power: 0.0}
+  recharge_threshold: 0.1
+  recharge_soc: 1.0
+  account_for_battery_drain: false
+  retreat_to_charger_interval: null
+  publish_fleet_state: 5.0
+  task_capabilities: {patrol: true}
+  finishing_request: "nothing"
+  responsive_wait: false
+  use_parking_reservations: false
+  max_merge_waypoint_distance: 0.35
+  max_merge_lane_distance: 0.4
+  robots:
+    waffle1: {charger: home1}
+    waffle2: {charger: home2}
+    waffle3: {charger: home3}
+    waffle4: {charger: home4}

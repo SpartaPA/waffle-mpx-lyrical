@@ -1,0 +1,9 @@
+t_s,robot,task,status
+38.622,waffle2,lesson19_ab55839a048c404b929a124fd63c7afa,standby
+38.623,waffle1,lesson19_689a4e0c8c814dac88d7d9c01e047e85,standby
+38.722,waffle2,lesson19_ab55839a048c404b929a124fd63c7afa,underway
+38.723,waffle1,lesson19_689a4e0c8c814dac88d7d9c01e047e85,underway
+67.722,waffle2,lesson19_ab55839a048c404b929a124fd63c7afa,standby
+67.822,waffle2,lesson19_ab55839a048c404b929a124fd63c7afa,underway
+76.809,waffle1,lesson19_689a4e0c8c814dac88d7d9c01e047e85,completed
+103.766,waffle2,lesson19_ab55839a048c404b929a124fd63c7afa,completed
