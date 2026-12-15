@@ -8,11 +8,12 @@
 
 ## 모의 실습
 
-[ROS와 실습 의존성](../README.md#1-설치)을 설치하고 Linux 관제 PC에 [Docker Engine과 Compose 플러그인](https://docs.docker.com/engine/install/ubuntu/)을 준비합니다. Docker 명령을 실행할 수 있는 계정에서 시작합니다. 최초 실행에는 이미지 다운로드 시간이 필요합니다.
+[ROS와 Open-RMF](../INSTALL.md#2-ros-2-lyrical)를 설치하고 [Docker와 웹 설치](../INSTALL.md#5-docker와-웹)를 진행합니다. Docker 명령을 실행할 수 있는 계정에서 시작합니다. 최초 실행에는 이미지 다운로드 시간이 필요합니다.
 
 ```bash
 cd ~/waffle_mpx/src/lessons/19-open-rmf
-source /opt/ros/lyrical/setup.bash
+source ./env.bash
+bash check_setup.bash web
 docker compose version
 docker info
 python3 demo.py --robots 4 --web
@@ -34,6 +35,7 @@ python3 demo.py --robots 4 --web
 # 관제용 터미널 A, B, C마다
 source ~/waffle_mpx/src/tools/lyrical_env.bash
 cd ~/waffle_mpx/src/lessons/19-open-rmf
+source ./env.bash
 unset ROS_AUTOMATIC_DISCOVERY_RANGE ROS_LOCALHOST_ONLY
 export ROS_DOMAIN_ID=29
 export RMW_IMPLEMENTATION=rmw_fastrtps_cpp

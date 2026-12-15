@@ -4,10 +4,11 @@
 
 ## 1. 한 번에 띄우기
 
-[공통 패키지와 Gazebo 설치](README.md#1-설치)를 마치고 Docker Compose를 사용할 수 있는 Linux 데스크톱에서 실행합니다. 저장소의 `lessons/19-open-rmf` 폴더가 기준입니다.
+[설치 가이드 1~5절](INSTALL.md)대로 ROS 2 Lyrical, Open-RMF, Gazebo Jetty, Docker Compose를 준비합니다. 이미 설치한 PC에서는 아래 설치 확인만 실행해도 됩니다. 저장소의 `lessons/19-open-rmf` 폴더가 기준입니다.
 
 ```bash
 cd ~/waffle_mpx/src/lessons/19-open-rmf
+bash check_setup.bash full
 bash gazebo.bash 4
 ```
 
@@ -16,7 +17,7 @@ bash gazebo.bash 4
 실행기는 기본적으로 시스템의 ROS 2 Lyrical을 사용합니다. 시스템에 RMF가 없고 `~/.cache/waffle-mpx/lesson19/opt/ros/lyrical`에 사용자용 RMF 패키지가 준비돼 있으면 그 경로를 이용합니다. 표준 설치에서는 다음 두 명령으로도 실행할 수 있습니다.
 
 ```bash
-source /opt/ros/lyrical/setup.bash
+source ./env.bash
 python3 demo.py --robots 4 --gazebo --web
 ```
 
@@ -46,7 +47,7 @@ python3 demo.py --robots 4 --gazebo --web
 ## 4. 종료와 문제 해결
 
 - 실행 중인 터미널에서 **Ctrl+C**를 누르면 어댑터, 코어, Gazebo, 웹이 종료됩니다. 종료 후 `python3 report.py`로 방금 실행한 결과를 봅니다.
-- Gazebo 창이 뜨지 않으면 그래픽 세션에서 `source /opt/ros/lyrical/setup.bash` 후 `gz sim --versions`를 확인합니다. 이 실습은 Gazebo Jetty 10.5에서 실행했습니다. 화면 없이 위치 계산만 하려면 `python3 demo.py --robots 4 --web`을 사용합니다.
+- Gazebo 창이 뜨지 않으면 그래픽 세션에서 `source ./env.bash` 후 `gz sim --versions`를 확인합니다. 이 실습은 Gazebo Jetty 10.5에서 실행했습니다. 화면 없이 위치 계산만 하려면 `python3 demo.py --robots 4 --web`을 사용합니다.
 - 한국어 화면은 3019, 공식 웹은 3000, API는 8000 포트를 사용합니다. 이 세 포트를 다른 실습이 쓰고 있다면 먼저 해당 세션을 정상 종료합니다. `--web`을 빼면 Gazebo와 RMF만 실행할 수 있습니다.
 - 화면에 **보고 끊김**이 표시되면 Gazebo가 실행 중인지, 일시 정지 상태인지 먼저 확인합니다. 로봇을 임의로 옮기거나 장애물을 추가하면 이 수업용 제어기가 경로를 찾지 못할 수 있습니다. 이 경우 종료 후 다시 시작합니다.
 

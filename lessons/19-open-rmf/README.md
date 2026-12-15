@@ -2,7 +2,7 @@
 
 **서로 마주 오는 두 로봇 중 누가 먼저 통로 C를 지나갈까?** 같은 지도를 두고 작업 배정, 통행 순서, 개별 로봇의 주행을 구분합니다. [Open-RMF Web](web/README.md)에서 통로 점유자와 대기자를 보고, 위치 보고가 끊겼을 때도 작업 담당자가 유지되는지 확인합니다.
 
-**수업용 빠른 시작** · [설치](#1-설치) 후 이 폴더에서 `bash gazebo.bash 4`를 실행합니다. [한국어 실습 화면](http://localhost:3019/)에서 **교차 주행 시작 → 출발점 복귀 → 자동 배정** 순서로 진행합니다. [Gazebo 실행 화면과 단계별 설명](GAZEBO.md)
+**수업용 빠른 시작** · [설치 가이드](INSTALL.md)를 마친 후 이 폴더에서 `bash gazebo.bash 4`를 실행합니다. [한국어 실습 화면](http://localhost:3019/)에서 **교차 주행 시작 → 출발점 복귀 → 자동 배정** 순서로 진행합니다. [Gazebo 실행 화면과 단계별 설명](GAZEBO.md)
 
 ![Gazebo에서 Waffle 4대가 통로 C를 공유하는 모습](web/gazebo.png)
 
@@ -18,30 +18,24 @@
 
 ## 1. 설치
 
-저장소가 있으면 작업 내용을 먼저 보존한 뒤 아래 브랜치로 전환합니다. 새로 받는 경우에는 대신 `git clone -b feature/lesson19-open-rmf https://github.com/SpartaPA/waffle-mpx-lyrical.git ~/waffle_mpx/src`를 실행합니다.
+**[처음부터 설치하기](INSTALL.md)** · 수업용 Gazebo와 웹을 함께 쓰려면 설치 가이드 1~5절을 진행합니다. 이미 ROS 2 Lyrical이 설치되어 있으면 [Open-RMF 설치](INSTALL.md#3-open-rmf)부터 확인합니다.
+
+| 필요한 내용 | 바로 가기 |
+|---|---|
+| 처음 받기 또는 기존 저장소 업데이트 | [클론과 브랜치 선택](INSTALL.md#1-저장소-받기) |
+| Ubuntu 26.04 또는 24.04 amd64 | [운영체제별 ROS 설치](INSTALL.md#2-ros-2-lyrical) |
+| 물리 시뮬레이션과 한국어 관제 | [Gazebo Jetty](INSTALL.md#4-gazebo-jetty) · [Docker와 웹](INSTALL.md#5-docker와-웹) |
+| ROS 없이 예제 보기 | [기록 재생](INSTALL.md#6-기록-재생) |
+| 실물 Waffle 1~4대 | [관제 PC와 Raspberry Pi 설치](INSTALL.md#7-실물-장비) |
+
+**설치가 끝난 PC**에서는 실습 폴더에서 아래 명령을 실행합니다. 첫 줄은 설치 확인만 수행합니다.
 
 ```bash
-cd ~/waffle_mpx/src
-git fetch origin
-git switch feature/lesson19-open-rmf
-cd lessons/19-open-rmf
+bash check_setup.bash full
+bash gazebo.bash 4
 ```
 
-모의 실습은 ROS 2 Lyrical용 apt 저장소가 설정된 Linux PC에서 실행합니다. ROS 패키지를 추가로 빌드할 필요는 없습니다. 실제 Open-RMF의 스케줄러, 디스패처, EasyFullControl 어댑터, 통로 관리자를 사용합니다. 기본 모의 모드는 평면에서 회전과 전진을 계산합니다. Gazebo 모드는 바퀴와 바닥의 접촉을 물리 엔진에서 계산합니다. 두 모드 모두 센서 기반 장애물 회피는 수행하지 않습니다.
-
-```bash
-sudo apt update
-sudo apt install ros-lyrical-ros2launch ros-lyrical-rmf-traffic-ros2 \
-  ros-lyrical-rmf-task-ros2 ros-lyrical-rmf-fleet-adapter \
-  ros-lyrical-rmf-fleet-adapter-python ros-lyrical-rmf-fleet-msgs \
-  ros-lyrical-rmf-task-msgs ros-lyrical-rmf-building-map-msgs ros-lyrical-rmf-traffic-msgs \
-  python3-numpy python3-yaml python3-tk python3-pil fonts-dejavu-core fonts-noto-cjk
-# Gazebo 모드에서 추가 설치
-sudo apt install ros-lyrical-ros-gz-sim ros-lyrical-gz-transport-vendor \
-  ros-lyrical-gz-msgs-vendor python3-protobuf
-```
-
-웹 사용 시 `docker compose version`과 `docker info`가 동작해야 합니다. [웹 설치·기동·종료 안내](web/README.md)를 참고합니다. **기록 재생만 할 때**는 `python3-yaml`과 `python3-tk`만 있으면 됩니다.
+실행 후 [한국어 실습 화면](http://localhost:3019/)에서 **교차 주행 시작**을 누릅니다. 아래 2절은 Gazebo를 생략하고 기본 모의 주행을 실행하는 별도 방법입니다. 이미 Gazebo가 켜져 있다면 작업 요청용 터미널 B만 사용합니다.
 
 ## 2. 첫 실습은 터미널 두 개로 시작하기
 
@@ -49,7 +43,7 @@ sudo apt install ros-lyrical-ros-gz-sim ros-lyrical-gz-transport-vendor \
 
 ```bash
 cd ~/waffle_mpx/src/lessons/19-open-rmf
-source /opt/ros/lyrical/setup.bash
+source ./env.bash
 python3 demo.py --robots 4 --web
 ```
 
@@ -59,7 +53,7 @@ python3 demo.py --robots 4 --web
 
 ```bash
 cd ~/waffle_mpx/src/lessons/19-open-rmf
-source /opt/ros/lyrical/setup.bash
+source ./env.bash
 unset ROS_LOCALHOST_ONLY
 export ROS_DOMAIN_ID=19 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
 export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
@@ -140,6 +134,6 @@ python3 report.py example
 - `IDLE`은 활성 작업 없음, `DRIVE`는 구간 목표 수행 중, `WAIT`는 활성 작업이 있지만 현재 주행 목표 없음, `GAP`은 모의 관측 누락, `CANCEL`은 이전 목표 취소 중입니다. **WAIT에는 구간 전환과 재계획도 포함됩니다.** 통로 때문에 대기했는지는 웹의 Locked / Waiting과 대조합니다.
 - `tasks.csv`는 RMF가 보고한 작업 상태가 변경될 때 기록합니다. 처리량은 완료된 고유 작업 수를 첫 상태 수신부터 마지막 완료까지 걸린 분으로 나눕니다. 관측된 모든 작업이 완료됐을 때만 출력합니다. 모의 배터리와 실물 어댑터의 배터리 값은 모두 100%로 고정된 수업용 값입니다.
 - `READY`가 나오지 않으면 코어 로그와 도메인에 중복된 플릿·통로 관리자가 있는지 확인합니다. B에서 `ros2 topic echo /fleet_states --once`와 `ros2 topic echo /mutex_group_states --once`로 확인할 수 있습니다.
-- `rmf_adapter`를 찾지 못하면 시스템 Python과 `source /opt/ros/lyrical/setup.bash`를 확인합니다. 이 실습의 [task.py](task.py)는 `/task_api_requests`와 `/task_api_responses`를 직접 사용합니다. `rmf_demos_tasks`는 설치하지 않아도 됩니다.
+- `rmf_adapter`를 찾지 못하면 시스템 Python과 `source ./env.bash`를 확인합니다. 이 실습의 [task.py](task.py)는 `/task_api_requests`와 `/task_api_responses`를 직접 사용합니다. `rmf_demos_tasks`는 설치하지 않아도 됩니다.
 
 구현 참고 자료는 [Lyrical EasyFullControl Python 바인딩](https://github.com/open-rmf/rmf_ros2/tree/lyrical/rmf_fleet_adapter_python), [공식 어댑터 예제](https://github.com/open-rmf/rmf_demos/blob/lyrical/rmf_demos_fleet_adapter/rmf_demos_fleet_adapter/fleet_adapter.py), [공식 코어 실행 구성](https://github.com/open-rmf/rmf_demos/blob/lyrical/rmf_demos/launch/common.launch.xml)입니다.

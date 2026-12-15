@@ -14,7 +14,7 @@
 | waffle3 / home3 | 53 | Pi 3과 PC의 Nav2 3, RViz 3 |
 | waffle4 / home4 | 54 | Pi 4와 PC의 Nav2 4, RViz 4 |
 
-- [기본 설치와 빌드](../../docs/install.md), [실물 기동과 펌웨어](../../README.md#실물-기동과-펌웨어)를 완료합니다. Open-RMF 패키지는 [실습 README](README.md)의 안내대로 관제 PC에 설치합니다.
+- [관제 PC와 Pi의 설치·빌드·확인](INSTALL.md#7-실물-장비)과 [실물 기동과 펌웨어 준비](../../README.md#실물-기동과-펌웨어)를 완료합니다. Open-RMF는 관제 PC에 설치합니다.
 - 같은 네트워크에서 다른 조와 겹치지 않는 번호를 고릅니다. 모의 실습에 쓴 `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`는 **실물용 터미널에서 해제**합니다. 동일한 DDS 설정을 쓰고 모든 PC와 Pi의 시계를 동기화합니다. 인터넷으로 로봇을 제어하는 구성은 이 실습에서 다루지 않습니다.
 - 팔을 접고 작업 공간을 비웁니다. 실제 로봇을 볼 수 있고 즉시 정지시킬 수 있는 담당자를 둡니다. 시동 시 팔이 움직일 수 있습니다. 자신의 장비에서 사용할 정지 수단을 먼저 확인합니다.
 - [저장소의 지도 작성·저장 절차](../../README.md#주행과-조작)를 따라 한 번 만든 지도 YAML과 이미지 파일을 모든 Nav2 인스턴스에 사용합니다. 원점, 축 방향, 해상도가 모두 같아야 합니다. 매핑용 Cartographer를 종료합니다.
@@ -79,6 +79,7 @@ source ~/waffle_mpx/src/tools/lyrical_env.bash
 unset ROS_AUTOMATIC_DISCOVERY_RANGE ROS_LOCALHOST_ONLY
 export ROS_DOMAIN_ID=29
 cd ~/waffle_mpx/src/lessons/19-open-rmf
+source ./env.bash
 ```
 
 **B에서 먼저 연결 확인** · 코어가 없어도 동작합니다. 아래 명령은 Nav2 목표를 보내지 않고 종료합니다.

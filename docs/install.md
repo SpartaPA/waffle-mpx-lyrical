@@ -1,5 +1,7 @@
 # 설치와 첫 실행
 
+**19강 Open-RMF**는 [19강 설치 가이드](../lessons/19-open-rmf/INSTALL.md)를 따릅니다. 모의 주행과 Gazebo는 아래 워크스페이스 빌드 없이 진행할 수 있습니다.
+
 로봇 없이 실습하려면 제어 PC에서 1–3절을 따라 하세요. 실제 로봇을 쓸 때는 Pi에서도 워크스페이스를 빌드하고 4절로 진행합니다. Isaac 학습 실습은 NVIDIA GPU PC에서 5–6절을 추가로 실행합니다.
 
 ## 1. 운영체제와 ROS 설치
@@ -10,7 +12,7 @@
 | 제어 PC | Lyrical을 설치한 Ubuntu, Bash, RViz용 디스플레이 | ROS 기본 환경과 개발 도구를 설치합니다. |
 | GPU PC | 검증 환경은 Ubuntu 24.04 amd64, NVIDIA Lyrical, RTX 5060 Laptop GPU, Isaac Sim 6.1, Python 3.12 | `nvidia-smi`에서 GPU를 확인합니다. ROS Python과 Isaac Sim Python의 ABI가 일치해야 합니다. |
 
-26.04 호스트에는 ROS 공식 Ubuntu 설치 안내의 저장소와 서명 키를 등록합니다. 24.04 GPU 호스트에는 NVIDIA Isaac ROS 5의 **x86 Ubuntu Noble** 절차로 Lyrical 기본 패키지 저장소와 release-5.0 저장소를 등록합니다. 배포판에 맞는 저장소를 설정한 뒤 아래 명령을 실행하세요. [ROS 2 Lyrical 설치](https://docs.ros.org/en/lyrical/Installation/Ubuntu-Install-Debs.html) · [NVIDIA Isaac ROS 5 설치](https://nvidia-isaac-ros.github.io/v/release-5.0/getting_started/index.html)
+26.04 호스트에는 ROS 공식 Ubuntu 설치 안내의 저장소와 서명 키를 등록합니다. 24.04 GPU 호스트에는 NVIDIA Isaac ROS 5의 **x86 Ubuntu Noble** 절차로 Lyrical 기본 패키지 저장소와 release-5.0 저장소를 등록합니다. 배포판에 맞는 저장소를 설정한 뒤 아래 명령을 실행하세요. [ROS 2 Lyrical 설치](https://docs.ros.org/en/lyrical/Get-Started/Installation/Ubuntu-Install-Debs.html) · [NVIDIA Isaac ROS 5 설치](https://nvidia-isaac-ros.github.io/v/release-5.0/getting_started/index.html)
 
 ```bash
 sudo apt update

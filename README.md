@@ -6,7 +6,7 @@ TurtleBot3 Waffle Pi에 OpenMANIPULATOR-X, LDS-03(COIN-D4), 전방 RealSense D43
 
 [13강 · ReAct와 Tool Use](lessons/13-react/)에서는 Qwen으로 한국어 지시를 해석하고, Isaac Sim에서 시각·언어 모델로 촬영 여부를 결정합니다. Waffle VLA로 지정 색상의 블록을 옮기고 휠 피드백으로 차체도 전진시킵니다. 실행 코드, 녹화 영상, 터미널 캡처와 관측 로그를 함께 제공합니다.
 
-[19강 · Open-RMF 다중 로봇 실습](lessons/19-open-rmf/)에서는 [한국어 관제 화면과 Gazebo](lessons/19-open-rmf/GAZEBO.md)를 함께 띄워 Waffle 1~4대에 작업을 배정합니다. [Open-RMF Web](lessons/19-open-rmf/web/)에서 통로 점유와 작업 이력을 확인하고 [실물 Waffle의 Nav2](lessons/19-open-rmf/NAV2.md)에도 연결할 수 있습니다.
+[19강 · Open-RMF 다중 로봇 실습](lessons/19-open-rmf/)은 [환경별 설치 가이드](lessons/19-open-rmf/INSTALL.md)에서 시작합니다. [한국어 관제 화면과 Gazebo](lessons/19-open-rmf/GAZEBO.md)를 함께 띄워 Waffle 1~4대에 작업을 배정합니다. [Open-RMF Web](lessons/19-open-rmf/web/)에서 통로 점유와 작업 이력을 확인하고 [실물 Waffle의 Nav2](lessons/19-open-rmf/NAV2.md)에도 연결할 수 있습니다.
 
 ## 설치와 실습 순서
 
@@ -57,7 +57,7 @@ ros2 launch turtlebot3_manipulation_moveit_config move_group.launch.py project3_
 | NVIDIA GPU PC | Isaac Sim **6.1.0**, Python 3.12와 호환되는 Lyrical 환경 | 시뮬레이션과 Isaac ROS 5 영상 처리 |
 | Isaac Lab 환경 | Isaac Lab 3.0 | Waffle USD를 articulation으로 불러와 Newton MJWarp로 제어 |
 
-Pi 이미지를 굽고 SSH와 네트워크를 구성한 뒤 Ubuntu 공식 ROS 저장소를 등록합니다. 로봇의 Pi 기종은 지정되지 않아 64비트 Ubuntu Server 26.04가 지원하는 보드를 전제로 했습니다. GPU PC 검증 환경은 Ubuntu 24.04의 NVIDIA Lyrical 배포 패키지입니다. [Lyrical 지원 플랫폼](https://docs.ros.org/en/lyrical/Installation.html) · [Ubuntu용 ROS 패키지 설치](https://docs.ros.org/en/lyrical/Installation/Ubuntu-Install-Debs.html)
+Pi 이미지를 굽고 SSH와 네트워크를 구성한 뒤 Ubuntu 공식 ROS 저장소를 등록합니다. 로봇의 Pi 기종은 지정되지 않아 64비트 Ubuntu Server 26.04가 지원하는 보드를 전제로 했습니다. GPU PC 검증 환경은 Ubuntu 24.04의 NVIDIA Lyrical 배포 패키지입니다. [Lyrical 지원 플랫폼](https://docs.ros.org/en/lyrical/Get-Started/Installation.html) · [Ubuntu용 ROS 패키지 설치](https://docs.ros.org/en/lyrical/Get-Started/Installation/Ubuntu-Install-Debs.html)
 
 Pi와 제어 PC에서 이 저장소를 `~/waffle_mpx/src`에 클론하고 `~/waffle_mpx`에서 빌드합니다. 저장소 루트가 곧 colcon의 `src` 디렉터리이므로, 다른 위치(예: `~/waffle-mpx-lyrical`)에 클론하면 `rosdep install`에서 `given path 'src' does not exist` 오류가 납니다. 이미 다른 곳에 클론했다면 `mv ~/waffle-mpx-lyrical ~/waffle_mpx/src`로 옮긴 뒤 진행하세요.
 
