@@ -1,5 +1,7 @@
 # 19강 · Open-RMF Web
 
+**처음 실행할 때는 [설치 가이드 1~5절](../INSTALL.md#1-저장소-받기)부터 진행하세요.** `env.bash`는 `feature/lesson19-open-rmf` 브랜치의 [19강 폴더](../env.bash)에 포함돼 있습니다. 웹 폴더보다 한 단계 위에서 불러옵니다.
+
 **한글로 조작하려면** 모의 실습에서 [한국어 실습 화면](http://localhost:3019/)을 엽니다. Gazebo와 함께 사용할 때는 [실행 안내](../GAZEBO.md)를 따릅니다. 선택한 모의 모드에 따라 `demo.py --web`이 한국어 화면도 띄웁니다. 시뮬레이션의 세 가지 작업만 받을 수 있는 로컬 화면입니다. 실물 모드에서는 이 화면을 열지 않습니다.
 
 관제 PC의 [Robots 화면](http://localhost:3000/robots)에서 로봇별 상태와 L1 지도, 통로 C의 점유자와 대기자를 함께 봅니다. [공식 Open-RMF Web](https://github.com/open-rmf/rmf-web/tree/lyrical)의 API 서버와 데모 대시보드를 사용합니다. 두 컨테이너의 이미지 버전은 [compose.yaml](compose.yaml)에 다이제스트로 고정했습니다.
@@ -7,6 +9,22 @@
 ![모의 로봇 네 대가 참가한 공식 대시보드](robots.png)
 
 ## 모의 실습
+
+### `env.bash`를 찾지 못할 때
+
+기존 저장소에서 브랜치와 변경 사항을 확인합니다. 작업 중인 파일이 있으면 먼저 보존합니다. 이미 최신 19강 브랜치를 쓰고 있다면 아래 갱신 단계는 건너뜁니다.
+
+```bash
+cd ~/waffle_mpx/src
+git status --short --branch
+git fetch origin
+git switch feature/lesson19-open-rmf && git pull --ff-only origin feature/lesson19-open-rmf
+git ls-files --error-unmatch lessons/19-open-rmf/env.bash
+```
+
+`already checked out at`이 나오면 표시된 경로가 19강 저장소입니다. 그 경로에서 `git pull --ff-only origin feature/lesson19-open-rmf`를 실행하고 아래 `~/waffle_mpx/src`도 같은 경로로 바꿉니다. [다른 설치 경로와 새 PC 안내](../INSTALL.md#1-저장소-받기)
+
+### 실행
 
 [ROS와 Open-RMF](../INSTALL.md#2-ros-2-lyrical)를 설치하고 [Docker와 웹 설치](../INSTALL.md#5-docker와-웹)를 진행합니다. Docker 명령을 실행할 수 있는 계정에서 시작합니다. 최초 실행에는 이미지 다운로드 시간이 필요합니다.
 
