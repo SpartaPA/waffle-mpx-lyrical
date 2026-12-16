@@ -1,0 +1,14 @@
+# R2S2R Dataset Licensing
+
+This repository organizes multiple dataset components under a single dataset card.
+License terms are scoped by top-level directory:
+
+| Directory / Files | Scope | License / Status |
+|---|---|---|
+| `objects/`, `previews/`, `metadata/objects.parquet` | Simulation-ready 3D object packages (`model.usdc` + `textures/`), object previews, and object catalog | **CC BY 4.0** (see `objects/LICENSE`) |
+| `lerobot/` | Robot manipulation trajectories (`meta/`, `data/`, `videos/`) | Planned release; license terms will be published with the trajectory release |
+| `README.md`, `checksums.sha256` | Dataset card and SHA-256 integrity manifest | **CC BY 4.0** |
+
+Note: External NVIDIA Omniverse / Isaac Sim runtime shaders referenced by name
+(such as `OmniGlass.mdl` and `gltf/pbr.mdl`) are NOT redistributed inside this
+repository and remain subject to their respective runtime licenses.

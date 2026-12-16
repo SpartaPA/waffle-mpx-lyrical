@@ -8,6 +8,8 @@ TurtleBot3 Waffle Pi에 OpenMANIPULATOR-X, LDS-03(COIN-D4), 전방 RealSense D43
 
 [19강 · Open-RMF 다중 로봇 실습](lessons/19-open-rmf/)은 [환경별 설치](lessons/19-open-rmf/INSTALL.md) 후 [전체 실습 순서](lessons/19-open-rmf/PRACTICE.md)를 따라 진행합니다. [한국어 관제 화면과 Gazebo](lessons/19-open-rmf/GAZEBO.md)에서 Waffle 1~4대에 작업을 배정하고 [Open-RMF Web](lessons/19-open-rmf/web/)에서 통로 점유를 관찰합니다. 속도와 대수를 바꿔 본 뒤 [실물 Waffle의 Nav2](lessons/19-open-rmf/NAV2.md)로 연결합니다.
 
+[Physical AI 학생용 실습 예제와 실행 가이드](lessons/physical-ai/)에서 19~26강과 모듈 04~07의 실습 40개를 진행합니다. 저장소를 받은 뒤 `lessons/physical-ai/index.html`을 열고 팀과 강의를 선택하세요.
+
 ## 설치와 실습 순서
 
 1. [장치별 설치와 첫 실행](docs/install.md)에서 저장소를 클론하고 ROS 패키지 8개를 빌드합니다. 먼저 mock에서 팔을 움직여 제어 구성을 확인할 수 있습니다.

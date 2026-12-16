@@ -1,0 +1,240 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Physical AI | 물체·환경·품질 검사 실습</title>
+<style>
+:root{--ink:#142b40;--blue:#12569c;--g:#006958;--line:#d5dee6;--muted:#51677c;--paper:#f2f5f8}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.62 "Noto Sans CJK KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}header{background:#0e2841;color:white}header>div,main{max-width:1170px;margin:auto;padding:22px 28px}.row,.spread,nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.spread{justify-content:space-between}.brand{font-weight:800;letter-spacing:2px;font-size:13px;color:#87d6d3}.head{font-size:21px;font-weight:750;margin-top:3px}header button,header select{font-size:14px;min-height:38px;color:#f6fbff;background:#193956;border-color:#44617c}button,select,input,textarea{font:inherit;border:1px solid #b8c9d9;background:#fff;color:var(--ink);border-radius:7px;padding:7px 13px;max-width:100%;min-width:0}input,textarea{width:100%}textarea{display:block;resize:vertical}button,select{cursor:pointer}button{font-weight:650}button:hover:not(:disabled){border-color:#0b64be;color:#15508c;background:#eef8ff}button:disabled{opacity:.48;cursor:default}button:focus-visible,select:focus-visible{outline:3px solid #63bffc}nav{gap:4px;padding-bottom:18px;border-bottom:1px solid var(--line)}nav button{padding:7px 10px;font-weight:600;border-color:transparent;color:var(--muted);font-size:15px;background:transparent}button.on,button.primary{background:var(--blue);color:white;border-color:var(--blue)}h1{font-size:26px;letter-spacing:-.6px;line-height:1.35;margin:20px 0 6px}h2{font-size:20px;line-height:1.42;margin:3px 0 10px}h3{font-size:16px;margin:6px 0}p{margin:5px 0 12px}small,.muted,summary{font-size:14px;color:var(--muted)}.muted b{color:var(--ink)}.panel,details{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}details{margin:16px 0;padding:13px 20px}summary{cursor:pointer;font-weight:700;color:var(--blue)}.cols{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(290px,1fr);gap:18px;margin-top:18px}.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}svg,img,video{display:block;width:100%;border-radius:7px;background:#ecf1f6}video{background:#10202d;max-height:440px}img{object-fit:contain}.scene{margin:12px 0 15px}.scene svg{max-height:320px}button.pick{flex:1;padding:10px 5px}.success,.feedback,.warning{color:#005f50;background:#e2f5f1;border-radius:7px;padding:10px 14px;margin:12px 0;font-size:15px}.warning{background:#fff0e6;color:#8c340c}.feedback{background:#eef5fb;color:#1b456e}.cells{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:12px 0 15px}.cells button{font-size:12px;border-radius:5px;padding:3px 1px;min-width:0;height:27px}.cells button.good{background:#d8f1ea;color:#006655;border-color:#acd7cf}.cells button.bad{background:#ffe4cd;color:#8c340c;border-color:#e3b999}.cells button.sel{border:2px solid #084f97;font-weight:800}progress{width:100%;height:12px;accent-color:var(--g)}.cap{color:var(--blue);font-weight:750;font-size:14px}hr{border:0;border-top:1px solid var(--line);margin:18px 0}.list{display:grid;gap:9px}.list button{text-align:left;font-size:15px}.scroll{overflow:auto}table{font-size:14px;width:100%;border-collapse:collapse}td,th{padding:8px 7px;border-bottom:1px solid var(--line);text-align:left}th{background:#e9f1f8}label{font-size:14px;font-weight:650}label>*{display:block;margin-top:4px;font-weight:400;font-size:15px}footer{padding:17px 0 30px;font-size:13px;color:var(--muted)}#message{font-size:14px;margin:0;color:#f8dc9f}ol{padding-inline-start:22px}li{margin:5px 0}
+@media(max-width:850px){.cols,.trio{grid-template-columns:1fr}main,header>div{padding:16px}nav button{padding:5px 7px}.panel{padding:15px}.trio img{max-height:310px}h1{font-size:22px}.row{gap:7px}.head{font-size:18px}.grid{grid-template-columns:1fr}.pick{min-width:90px}header button,header select{padding:7px 9px}.cells{grid-template-columns:repeat(9,1fr)}}
+.lesson{padding:0 0 16px}.lesson a{color:var(--blue);font-weight:650}.lesson label{font-weight:bold}.lesson h2{margin:10px 0 3px;font-size:18px}.lesson p{margin:0 0 8px}.lesson details{padding:5px 12px;margin:6px 0}.lesson summary{cursor:pointer}.lesson select{max-width:100%}</style></head><body><header><div class="spread"><div><div class="brand">PHYSICAL AI</div><div class="head">물체·환경·품질 검사 실습</div></div><div class="row"><select aria-label="실습 팀" id="team"></select><button onclick="downloadCSV()">결과 CSV 저장</button><button onclick="backup()">이어하기 파일 저장</button><button onclick="$('load').click()">불러오기</button><input hidden type="file" id="load" accept=".json"></div><div id="message" role="status"></div></div></header>
+<main><section class="lesson">
+<div class="row"><label for="lesson">실습 선택</label><select id="lesson"><option value="">전체 실습 둘러보기</option></select>
+<button id="example" hidden>예제 열기</button><button id="watch" class="primary" hidden>참고 영상</button>
+<a href="worksheets.pdf" target="_blank" rel="noopener" id="sheet">실습지</a><a href="practice.pdf" target="_blank" rel="noopener">사용 순서</a></div>
+<div id="activity" hidden><h2 id="topic"></h2><p id="mission"></p>
+<details id="reflection"><summary>실습 기록</summary><textarea rows="2" aria-label="실습 기록" id="journal" placeholder="기준 조건, 바꾼 조건, 관찰한 시각과 판단 근거를 기록하세요."></textarea></details></div>
+</section><nav id="nav"></nav><div id="app"></div><footer id="foot"></footer></main>
+<script src="lessons.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,a=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[a]));
+const assets={"v4":"media/v4.mp4","v5":"media/v5.mp4","v6":"media/v6.mp4","v7":"media/v7.mp4","v8":"media/v8.mp4","v9":"media/v9.mp4","im0": "media/im0.png", "im1": "media/im1.png", "im2": "media/im2.png", "r0": "media/r0.png", "r1": "media/r1.png", "r2": "media/r2.png", "v0": "media/v0.mp4", "v1": "media/v1.mp4", "v2": "media/v2.mp4", "v3": "media/v3.mp4", "graph": "media/graph.png"};
+const objects=['슬림 캔','페트병','종이팩'], looks=['기본 외형','색 변경','띠무늬 추가'], envs=['기본 조명','배경 무늬','어두운 조명','일부 가림'],poses=['세움','눕힘'];
+const pages=['01  외형과 환경','02  선택과 보류','03  주행 경로','04  영상 분석','07  시험 기록','08  결과 비교','05  3D 물체','06  품질 검사'];
+const A=[],B=[],qs=['정상','모호','부재'];
+for(let e=0;e<4;e++)for(let a=0;a<3;a++)for(let p=0;p<2;p++)for(let o=0;o<3;o++)A.push({e,a,p,o,key:o});
+let seed=1536;function shuffle(x){for(let i=x.length-1;i>0;i--){seed=(seed*16807)%2147483647;const j=seed%(i+1);[x[i],x[j]]=[x[j],x[i]]}}
+for(let k=0;k<12;k++){let slice=A.splice(k*6,6);shuffle(slice);A.splice(k*6,0,...slice)}
+for(let m=0;m<3;m++)for(let o=0;o<3;o++){const arr=[o,(o+1)%3,(o+2)%3];if(m===1)arr[2]=o;if(m===2)arr[0]=(o+2)%3;shuffle(arr);B.push({o,m,arr,key:m?3:arr.indexOf(o)})}
+shuffle(B);
+const bank=[A,B],answers=[objects,['A','B','C','보류']];
+const tabs=['대상 판단','실물 전체 공정','장애물 대응','VLA 명령 거부','bag 재현','추가 조건','시뮬레이션'];
+const plans=[];for(const m of qs)for(const o of objects)plans.push([0,o+' · '+m]);for(const o of objects)for(const p of poses)plans.push([1,o+' · '+p]);plans.push([2,'우회 가능 · 정지와 재계획'],[3,'허용 범위 밖 후보'],[4,'다른 팀원 판정 재현'],[5,'외형 또는 환경 변경'],[6,'가상 장면의 추가 시험']);
+const states=['자율 성공','통과','실패','중단','미확인','수동 개입'],practice=['판단','실물','장애물','거부','재현','추가','모의'];
+let team=1,tab=6,ix=[0,0],movie=0,route=0,trial=9,rec,stored;
+function initial(){return{pairs:[],q:[{},{}],notes:{},log:[],ver:1}}
+const key=()=>'pa-ext-20261216-v1-'+team;
+function persist(){try{localStorage.setItem(key(),JSON.stringify(rec));stored=true}catch{stored=false;$('message').textContent='자동 저장이 제한돼 있습니다. 닫기 전에 이어하기 파일을 저장하세요.'}}
+function chooseTeam(n){mask=false;team=n;$('team').value=n;rec=initial();$('message').textContent='';try{const s=localStorage.getItem(key());if(s)rec=JSON.parse(s);stored=true}catch{stored=false}ix=bank.map((b,t)=>Math.max(0,b.findIndex((_,k)=>!rec.q[t][k])));draw()}
+$('team').innerHTML=Array.from({length:6},(_,j)=>'<option value="'+(j+1)+'">'+(j+1)+'팀</option>').join('');
+$('team').onchange=e=>chooseTeam(+e.target.value);
+function openTab(j){mask=false;custom=false;tab=j;draw();window.scrollTo(0,0)}
+function draw(){
+ updateMission();
+ $('nav').innerHTML=[0,1,2,3,6,7,4,5].map(i=>'<button class="'+(i===tab?'on':'')+'" onclick="openTab('+i+')">'+pages[i]+'</button>').join('');
+ $('app').innerHTML=tab<2?quiz():tab===2?routes():tab===3?movies():tab===4?record():tab===6?newObj():tab===7?inspectTask():results();
+ if(tab===4)changeTrial(trial);
+ $('foot').innerHTML=team+'팀 · '+(stored?'이 브라우저와 파일 위치에 자동 저장됩니다.':'이 브라우저에서는 자동 저장이 제한됩니다.')+' 컴퓨터를 옮길 때는 이어하기 파일을 저장하세요. 브라우저에서 로봇을 제어하지 않습니다.';
+}
+function opts(a,v){return a.map((s,j)=>'<option value="'+j+'" '+(j===v?'selected':'')+'>'+esc(s)+'</option>').join('')}
+function note(k,hint){return '<textarea aria-label="'+hint+'" rows="2" placeholder="'+hint+'" oninput="saveNote(\''+k+'\',this.value)">'+esc(rec.notes[k])+'</textarea>'}
+function saveNote(k,v){rec.notes[k]=v;persist();if(tab===6&&$('tally'))$('tally').textContent='관찰 기록 '+catalog.filter((_,i)=>rec.notes['obj'+i]?.trim()).length+' / 16'}
+function shape(o,p,a,x,y,k){
+let col=a===1?['#308a83','#eb8943','#748bd1'][o]:['#b1bfcd','#aeced5','#faf8ec'][o];
+let cap=a===1?'#374554':'#376994';
+let stripe=a===2?'<path d="M-30 -8 H30 M-30 7 H30" stroke="#bc5937" stroke-width="7"/>':'';
+let art=[
+'<rect x="-28" y="-75" width="56" height="150" rx="6" fill="'+col+'"/><rect x="-28" y="-75" width="56" height="150" rx="6" fill="url(#metal)"/><ellipse cy="-72" rx="27" ry="6" fill="#d9e4ea"/><ellipse cy="-72" rx="17" ry="3" fill="none"/><path d="M-26 68 Q0 76 26 68" fill="none"/>',
+'<path d="M-15 -100 H15 V-75 Q35 -56 35 -41 V100 Q30 112 0 105 Q-30 112 -35 100 V-41 Q-35 -56 -15 -75Z" fill="'+col+'"/><path d="M-15 -100 H15 V-75 Q35 -56 35 -41 V100 Q30 112 0 105 Q-30 112 -35 100 V-41 Q-35 -56 -15 -75Z" fill="url(#metal)"/><rect x="-17" y="-111" width="34" height="17" rx="3" fill="'+cap+'"/><path d="M-34 -30 Q0 -27 34 -30 M-34 67 Q0 70 34 67 M-34 78 Q0 81 34 78" fill="none"/>',
+'<path d="M-34 56V-46L-20 -58H34V44L20 56Z" fill="'+col+'"/><path d="M20 -46L34 -58V44L20 56Z" fill="#223747" fill-opacity=".20"/><path d="M-34 -46H20L34 -58" fill="none"/><path d="M-34 -30H20L34 -41V-29L20 -18H-34Z" fill="'+(a===1?'#3b4873':'#408660')+'"/>'][o];
+return '<g transform="translate('+x+' '+y+') scale('+k+')"><ellipse cy="0" rx="'+(p?[86,120,69][o]:46)+'" ry="7" fill="#122b42" opacity=".16"/><g transform="translate(0 -'+(p?[28,35,34][o]:[75,108,56][o])+') rotate('+(p?90:0)+')" stroke="#2d4859" stroke-width="1.8" stroke-linejoin="round">'+art+stripe+'</g></g>'}
+function scene(t,r){
+let a=t?1:r.a,e=t?0:r.e,p=t?0:r.p;
+let sym=t?r.arr.map((o,j)=>shape(o,j%2,a,120+j*240,242,.86)+'<text x="'+(120+j*240)+'" y="283" text-anchor="middle" font-size="20" font-weight="bold" fill="#17354e">'+'ABC'[j]+'</text>').join(''):shape(r.o,p,a,360,260,[.68,1,1.14][r.k??1]);
+return '<svg viewBox="0 0 720 310" role="img" aria-label="물품 관찰용 도식"><defs><linearGradient id="metal"><stop stop-color="#233b4b" stop-opacity=".26"/><stop offset=".29" stop-color="white" stop-opacity=".6"/><stop offset=".52" stop-color="white" stop-opacity=".07"/><stop offset="1" stop-color="#142331" stop-opacity=".32"/></linearGradient><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#eff4f7"/><stop offset="1" stop-color="#d7e2e9"/></linearGradient><pattern id="checks" patternUnits="userSpaceOnUse" width="50" height="50"><path d="M0 0H25V25H0ZM25 25H50V50H25Z" fill="#a2b7cb"/></pattern></defs><rect width="720" height="310" fill="url(#wall)"/>'+((e===1||r.b)?'<rect width="720" height="200" fill="url(#checks)"/>':'')+'<path d="M0 200H720V310H0Z" fill="#c2cfd9"/><path d="M0 200H720" stroke="#96acb9"/>'+sym+((e===3||r.h)?'<rect x="369" y="120" width="162" height="155" rx="2" fill="#b67e48" stroke="#8e6038"/><path d="M369 120 L403 102H564L531 120Z" fill="#dab68d"/><path d="M531 120L564 102V253L531 275Z" fill="#865635"/>':'')+((e===2||r.l)?'<rect width="720" height="310" fill="#10223e" opacity=".53"/>':'')+'</svg>'}
+function quiz(){
+ if(tab===0&&custom)return comparison();
+ const t=tab,b=bank[t],n=b.length,j=ix[t],r=b[j],q=rec.q[t],d=q[j],ans=answers[t],ok=Object.values(q).filter(x=>x.ok).length,N=Object.keys(q).length;
+ const desc=t?'‘'+objects[r.o]+' 하나를 골라 주세요.’':'어떤 물체가 보이나요?';
+ const lead=t?'후보가 정확히 하나일 때만 A, B, C 중에서 고릅니다. 같은 종류가 여럿이거나 대상이 없으면 보류합니다.':'슬림 캔·페트병·종이팩을 두 자세, 외형 세 가지, 시야 조건 네 가지로 비교합니다. 첫 답은 기록에 남습니다.';
+ return '<div class="spread"><h1>'+desc+'</h1>'+(t?'':'<button style="margin-top:14px" onclick="custom=true;draw()">직접 조건 바꾸기</button>')+'</div><p class="muted">'+lead+'</p><div class="cols"><div class="panel"><div class="spread"><b class="cap">도식 관찰　'+(j+1)+' / '+n+'</b><span class="muted">'+(t?'대상 판단 연습':poses[r.p]+'　·　'+looks[r.a]+'　·　'+envs[r.e])+'</span></div><div class="scene">'+scene(t,r)+'</div><div class="row">'+ans.map((x,i)=>'<button class="pick '+(d?.v===i?'on':'')+'" '+(d?'disabled':'')+' onclick="answer('+i+')">'+pages[i]+'</button>').join('')+'</div>'+
+ (d?'<div role="status" class="'+(d.ok?'success':'warning')+'"><b>'+(d.ok?'맞았습니다.':'첫 답은 '+ans[d.v]+'입니다. 정답은 '+ans[r.key]+'입니다.')+'</b> '+(t?['일치하는 대상이 하나입니다.','같은 물체가 둘입니다. 위치를 더 물어보세요.','요청한 물체가 없습니다. 다른 물체를 선택하지 않습니다.'][r.m]:['원통 양 끝의 둥근 테두리를 살펴보세요.','몸통보다 좁은 병목과 뚜껑이 보입니다.','각진 옆면과 접힌 윗부분을 확인하세요.'][r.o])+'</div>':'<p class="muted" style="margin-top:12px">윤곽을 먼저 보고 색이나 무늬에 따라 판단이 달라지는지 확인하세요.</p>')+
+ note('q'+t+'_'+j,'판단에 사용한 단서나 헷갈린 부분을 적으세요.')+
+ '<div class="spread" style="margin-top:14px"><button '+(j?'':'disabled')+' onclick="go('+(j-1)+')">이전</button><button class="primary" onclick="nextQ()">'+(N===n?'다음 활동':d?'다음 미응답':'일단 건너뛰기')+'</button></div></div>'+
+ '<aside class="panel"><div class="spread"><h2>'+team+'팀 진행 상황</h2><b>'+N+' / '+n+'</b></div><progress max="'+n+'" value="'+N+'"></progress><p class="muted">정답 '+ok+'개　·　다시 볼 문제 '+(N-ok)+'개</p><div class="cells">'+b.map((g,i)=>'<button title="'+(q[i]?q[i].ok?'정답':'오답':'미응답')+'" class="'+(i===j?'sel ':'')+(q[i]?q[i].ok?'good':'bad':'')+'" onclick="go('+i+')">'+(i+1)+'</button>').join('')+'</div><p class="muted">'+(t?'대상 판단을 연습하는 아홉 문제입니다. 실제 판단 프로그램의 명령 보류 여부는 07에서 따로 기록합니다.':'6문제마다 같은 외형과 시야에서 세 물체의 두 자세를 모두 봅니다. 1~18번은 기본 조명, 이후 배경 변화, 어두운 조명, 일부 가림 순입니다.')+'</p><hr><h3>기록 방법</h3><p class="muted">여섯 팀이 모두 같은 조건을 경험합니다. 문제는 팀별로 한 번씩 채점합니다. 관찰자와 기록자를 번갈아 맡으세요. 05에서 다른 물체를 관찰하고 06에서 실제 검사 사진을 판별하세요.</p><button onclick="openTab(5)">조건별 결과 보기</button></aside></div>'+reference();
+}
+function answer(v){let q=rec.q[tab],j=ix[tab];if(!q[j]){q[j]={v,ok:v===bank[tab][j].key};persist();draw()}}
+function go(j){ix[tab]=j;draw()}
+function nextQ(){const b=bank[tab],j=ix[tab];for(let i=1;i<=b.length;i++){if(!rec.q[tab][(i+j)%b.length]){go((i+j)%b.length);return}}openTab(tab+1)}
+function reference(){return '<details><summary>Isaac Sim 카메라로 본 세 물체와 측정 기록 비교</summary><div class="trio">'+objects.map((o,i)=>'<div><img alt="'+o+' 시뮬레이션 화면" src="'+assets['im'+i]+'"><h3>'+o+'</h3><small>모델 높이 '+[134,210,95][i]+' mm · 관측값 '+[142,215,120][i]+' mm</small></div>').join('')+'</div><p>기존 연습 회차 final16에서는 RGB만 사용한 모델이 세 물체를 모두 종이팩으로 분류했습니다. 깊이 정보를 함께 쓰자 세 종류를 구분했습니다. 눕힌 물체도 높이 하나만으로 구분할 수 있을까요?</p><p class="muted">화면은 시뮬레이션에서 얻었습니다. 웹 그림의 크기는 정밀한 치수 측정용이 아닙니다.</p></details>'}
+const runModes=['기본 통로','우회 가능한 장애물','진입로 차단'], clipTitles=['페트병 접근과 파지','페트병 배치와 분리','종이팩 수거 후 최종 확인','빨간 블록 집기와 놓기',"공유 통로와 위치 보고 중단","외형과 관찰 환경 비교","산업 검사 사진 판정과 근거","장애물과 우회 경로 비교","작업대와 카메라 조건 비교","RobotOps 위치 수신과 갱신 지연"];
+function routes(){
+ const p=route;
+ return '<h1>같은 작업장, 세 가지 경로 조건</h1><p class="muted">04-05 · 04-06 · 07-02　작업장 지도를 비교하고 장애물이 보이기 전과 후의 경로를 설명하세요.</p><div class="cols"><section class="panel"><div class="row">'+runModes.map((r,j)=>'<button class="'+(p===j?'on':'')+'" onclick="route='+j+';draw()">'+r+'</button>').join('')+'</div><img style="margin-top:14px" src="'+assets['r'+p]+'" alt="'+runModes[p]+'의 Isaac Sim 배치"><small>프로젝트 3 · Isaac Sim 장면 미리보기</small></section><aside class="panel"><div class="cap">'+(p+1)+' / 3　'+['none','bypass','blocking'][p]+'</div><h2>'+['출발점과 수거함을 찾아보세요.','우회 전 어떤 상태를 기록할까요?','입구가 막히면 어떻게 판단할까요?'][p]+'</h2><p>'+['물체와 수거함의 위치를 먼저 짚고 예상 경로를 적으세요. 장애물이 없는 이 조건이 비교 기준입니다.','아래 통로의 상자를 찾으세요. 정지·재계획·충돌 없는 우회·주행 재개의 근거를 서로 다른 시점에서 찾습니다.','공간 3 입구를 확인합니다. 통과 가능한 경로가 없다면 대기 또는 실패 상태를 확인하고 근거를 적습니다.'][p]+'</p>'+note('r'+p,'예상 경로와 실제로 추가 확인할 내용을 적으세요.')+'<hr><p class="muted">정지 화면으로는 우회 성공을 확인할 수 없습니다. 시뮬레이터나 실물 시험에서 얻은 경로와 로그는 07에서 따로 기록하세요.</p><button class="primary" onclick="'+(p<2?'route++;draw()':'openTab(3)')+'">'+(p<2?'다음 경로':'영상 분석으로')+'</button></aside></div><details><summary>Isaac Sim 장면이 준비된 팀의 설정 방법</summary><p>프로젝트 3 에셋 폴더에서 usd/project3_world.usda를 엽니다. /World/Project3/Obstacles의 속성에서 Variants의 obstacle 값을 none, bypass, blocking 순서로 바꿔 같은 시점을 비교합니다.</p><p>실습용 그림에서는 외형·조명 변화를 단순화했습니다. 물체의 색, 자세, 조명까지 실제로 바꾸려면 시뮬레이터 장면이나 실물 시료를 따로 준비합니다.</p></details>';
+}
+function movies(){
+ let q=['그리퍼가 닫히는 시각과 물체가 함께 움직이기 시작한 시각은 언제인가요?','물체를 놓은 뒤 그리퍼와 분리됐다고 판단한 근거는 무엇인가요?','요청을 접수한 시점과 수거를 완료했다고 보고한 시점을 어떻게 구별할까요?','가림이 시작된 장면과 다시 보이는 장면을 찾으세요. 파란 블록이 움직이지 않았다는 근거도 적으세요.',"통로 예약자와 위치 보고가 끊긴 로봇을 구별할 수 있나요?","가림 전후에 물체의 어떤 단서가 남아 있나요?","판정 근거가 되는 부분을 두 곳 찾아보세요.","우회 가능한 경우와 진입로가 막힌 경우의 차이는 무엇인가요?","작업대와 시점을 바꾸면 파일명이 어떻게 달라지나요?","마지막 관측 위치와 현재 위치를 구분할 수 있나요?"][movie];
+ return '<h1>장면을 멈추고 판단의 근거를 찾으세요</h1><p class="muted">04-04 · 04-07 · 07-03 · 07-04　동작 전후의 화면과 영상 시각을 대조합니다. 모의 주행, 조작, 검사와 관제 화면을 구분하세요.</p><div class="cols"><div class="panel"><video controls playsinline preload="metadata" src="'+assets['v'+movie]+'"></video><h2 style="margin-top:16px">'+q+'</h2>'+note('v'+movie,'영상의 시각과 그때 보이는 변화를 적으세요.')+'<div class="row" style="margin-top:12px"><button onclick="stamp()">현재 시각 적기</button><button class="primary" onclick="'+(movie<clipTitles.length-1?'movie++;draw()':'openTab(6)')+'">'+(movie<clipTitles.length-1?'다음 영상':'3D 물체로')+'</button></div></div><aside class="panel"><h2>관찰 영상 10편</h2><div class="list">'+clipTitles.map((n,j)=>'<button class="'+(j===movie?'on':'')+'" onclick="movie='+j+';draw()">'+(j+1)+'. '+n+' · '+[34,25,29,23,18,18,18,18,18,17][j]+'초</button>').join('')+'</div><hr><p class="muted">앞의 세 영상은 프로젝트 3 dialogue01에서 발췌한 자료입니다. 자체 위치 제어를 사용했으며 Nav2 주행 결과는 별도 확인이 필요합니다.</p><p class="muted">네 번째 영상은 Waffle 13강의 색상 블록 연습입니다. 다른 물체나 다른 배치의 성공 여부를 이 영상으로 판단할 수 없습니다.</p></aside></div><details><summary>수거 순서와 실패 분기 도식 보기</summary><img alt="수거 미션 상태 전이도" src="'+assets.graph+'"></details>'
+}
+function stamp(){const v=document.querySelector('video');v.pause();const a=document.querySelector('#app textarea');a.value+=(a.value?'\n':'')+v.currentTime.toFixed(1)+'초  ';a.dispatchEvent(new Event('input'));a.focus()}
+function field(id,title,ph=''){return '<label>'+title+'<input name="'+id+'" placeholder="'+ph+'" maxlength="360"></label>'}
+function record(){
+ const group=plans[trial][0];
+ return '<h1>시험 유형별로 기록을 남기세요</h1><p class="muted">웹 문제는 관찰 연습입니다. 여기에는 팀이 직접 수행한 시험만 추가합니다. 중단하거나 실패한 시도도 별도 회차로 남깁니다.</p>'+
+ '<details open><summary>실물 전체 공정 6회와 단위 시험을 구분하는 방법</summary><ol><li>정상·모호·부재 각 3장면을 직접 시험합니다. 보류 시 후속 명령이 차단됐는지 로그로 확인합니다.</li><li>캔·페트병·종이팩을 바닥에 각각 세우고 눕힙니다. 같은 물품의 두 회차는 시작 위치를 바꾸고 사진을 남깁니다. 이 여섯 회차는 시험용 장애물이 없는 조건에서 진행합니다.</li><li>장애물 대응, VLA 명령 거부, 다른 팀원의 bag 재현은 별도로 기록합니다. 시뮬레이션 기록도 실물 자율 성공률에서 제외합니다.</li><li>추가 물체의 시험은 ‘추가 조건’ 또는 ‘시뮬레이션’을 고르고 물체 ID를 기록합니다. 추가 비교에서는 크기, 색, 무늬, 조명, 배경, 가림 중 한 가지씩 바꿉니다. 그 뒤 가장 어려웠던 조건을 조합해 다시 시험합니다.</li></ol></details>'+
+ '<div class="cols"><section class="panel"><h2>새 회차 기록</h2><form id="log" onsubmit="addTrial(event)"><label>시험 조건<select name="condition" style="width:100%" onchange="changeTrial(+this.value)">'+opts(plans.map(([id,k])=>tabs[id]+' / '+k),trial)+'</select></label><p class="feedback" id="tip"></p><div class="grid">'+field('ID','회차 ID','예시 T1-CAN-01')+field('agent','로봇 또는 담당자','waffle1')+field('version','미션 버전과 커밋')+field('scene','물체·외형·위치와 환경','출발 위치와 바꾼 조건')+field('time','시작과 종료 시각')+field('error','배치 오차와 단위')+'<label>시험 결과<select name="result" required></select></label><label>수동 개입<select name="intervention"><option>없음</option><option>있음</option><option>미확인</option></select></label></div>'+field('proof','시작 사진·영상·로그 위치','파일명이나 링크를 적으세요.')+'<label>관측한 장면과 판단 근거<textarea rows="2" name="detail" placeholder="처음 실패한 단계, 재시도와 최종 결과"></textarea></label><p id="err" role="status"></p><button class="primary">회차 추가</button></form></section><aside class="panel"><h2>실물 전체 공정</h2>'+realSummary()+'<hr><h3>세부 시험 기록 수</h3>'+tabs.map((t,j)=>'<div class="spread"><span>'+t+'</span><b>'+rec.log.filter(r=>plans[r.condition][0]===j).length+'건</b></div>').join('')+'<hr><p class="muted">기록 수는 시도 횟수입니다. 각 회차의 영상과 로그를 대조한 뒤 제출하세요. 입력한 파일명과 링크만 저장되며 파일 자체는 따로 보관합니다.</p></aside></div>'+logTable();
+}
+function changeTrial(n){
+ trial=n;let k=plans[n][0],form=$('log').elements;
+ $('tip').textContent=['한 후보만 있으면 선택하고, 모호하거나 없으면 보류와 명령 차단을 확인합니다.','처음 지시부터 최종 배치·분리 확인까지 연속된 한 회차로 남깁니다. 자동 재시도는 같은 회차, 수동 복구 뒤 재시작은 새 회차입니다.','우회 가능한 경로에서 정지·재계획·우회·재개를 각각 기록합니다.','제한 범위를 벗어난 후보에 대한 거부 사유와 미전송 기록을 남깁니다.','다른 팀원이 녹화된 관측과 출력으로 당시 판정을 재현합니다.','기준 장면과 달라진 부분, 통제한 변수와 반복 결과를 적습니다.','시뮬레이터 버전, 장면, 초기 조건과 결과를 기록합니다.'][k];
+ form.result.innerHTML='<option value="">결과 선택</option>'+states.map((t,i)=>(k===1?i!==1:i!==0)?'<option>'+t+'</option>':'').join('');
+ form.ID.required=true;form.scene.required=true;form.detail.required=true;
+}
+function addTrial(e){
+ e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.condition=+f.condition;f.ID=f.ID.trim();const error=m=>$('err').textContent=m;
+ if(!f.ID||!f.scene.trim()||!f.detail.trim())return error('회차 ID와 조건, 근거를 입력하세요.');
+ if(rec.log.some(r=>r.ID===f.ID))return error('이미 기록한 회차 ID입니다. 새 회차에 고유한 ID를 사용하세요.');
+ if(f.result===states[0]&&f.intervention!=='없음')return error('수동 개입이 없었던 회차만 자율 성공으로 기록합니다.');
+ if(f.result===states[5]&&f.intervention!=='있음')return error('수동 개입 여부를 확인하세요.');
+ rec.log.push(f);persist();draw();$('err').textContent=f.ID+' 회차를 저장했습니다.';
+}
+function realSummary(){
+ const full=rec.log.filter(x=>plans[x.condition][0]===1),done=new Set(full.map(f=>f.condition)),success=full.filter(f=>f.result===states[0]).length;
+ return '<p>경험한 조건 <b>'+done.size+' / 6</b>　시도 '+full.length+'회</p><progress value="'+done.size+'" max="6"></progress><p>기록상 자율 성공 '+(full.length?success+' / '+full.length+' ('+(100*success/full.length).toFixed(1)+'%)':'미측정')+'</p>'+plans.map(([k,n],i)=>k===1?'<div class="spread muted"><span>'+n+'</span><b>'+(done.has(i)?'기록 있음':'미기록')+'</b></div>':'').join('');
+}
+function logTable(){return !rec.log.length?'':'<section class="panel" style="margin-top:18px"><h2>기록한 시험</h2><div class="scroll"><table><tr><th>회차</th><th>유형과 조건</th><th>결과</th><th>근거</th><th>정정</th></tr>'+rec.log.map((r,i)=>'<tr><td>'+esc(r.ID)+'</td><td>'+tabs[plans[r.condition][0]]+' · '+plans[r.condition][1]+'</td><td>'+esc(r.result)+'</td><td>'+esc(r.detail)+'</td><td><button onclick="discard('+i+')">삭제</button></td></tr>').join('')+'</table></div></section>'}
+function discard(i){if(confirm('입력 실수로 추가한 '+rec.log[i].ID+' 회차를 삭제할까요? 실제 실패한 회차는 남겨 두세요.')){rec.log.splice(i,1);persist();draw()}}
+function results(){
+ function table(t,title,key,names){
+ return '<h3>'+title+'</h3><table><tr><th>조건</th><th>응답 수</th><th>정답 수</th><th>정답률</th></tr>'+names.map((n,j)=>{const z=bank[t].map((r,i)=>r[key]===j?i:-1).filter(i=>i>=0),a=z.map(i=>rec.q[t][i]).filter(Boolean),b=a.filter(d=>d.ok).length;return '<tr><td>'+n+'</td><td>'+a.length+' / '+z.length+'</td><td>'+b+'</td><td>'+(a.length?Math.round(b*100/a.length)+'%':'—')+'</td></tr>'}).join('')+'</table>'}
+ return '<h1>'+team+'팀 결과 비교</h1><p class="muted">첫 답을 기준으로 채점합니다. 정답률은 답한 문제만으로 계산합니다. 모든 조건을 마치고 비교하세요. 같은 응답을 여러 기준으로 나누므로 표끼리 합산하지 않습니다.</p>'+industrySummary()+'<div class="cols"><div class="panel">'+table(0,'물체별','o',objects)+table(0,'자세별','p',poses)+table(0,'외형별','a',looks)+table(0,'시야 조건별','e',envs)+table(1,'선택과 보류','m',qs)+'</div><aside class="panel"><h2>실물 시험</h2>'+realSummary()+'<hr><h2>무엇을 다시 시험할까요?</h2>'+note('reflection','가장 어려웠던 조건과 근거, 다음에 바꿀 변수 한 가지')+'<hr><button class="primary" onclick="downloadCSV()">팀 결과 CSV 저장</button><p class="muted">시각 판단 결과, 경로·영상 메모와 실험 기록이 포함됩니다. 다른 PC에서 이어서 하려면 상단에서 이어하기 파일을 저장해 옮기세요.</p></aside></div>'+pairs()+logTable();
+}
+function saveFile(v,m,f){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([v],{type:m}));a.download='PhysicalAI-'+team+'팀-'+f;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+function downloadCSV(){
+ let data=[['팀','유형','회차','대상','자세','외형','시야 또는 장면','선택','정답','결과','관찰 근거','담당자 또는 기체','버전','시작과 종료','배치 오차','수동 개입','증빙 위치']];
+ bank.forEach((b,t)=>b.forEach((r,j)=>{let v=rec.q[t][j];data.push([team,pages[t],j+1,v||t?objects[r.o]:'',t?'':poses[r.p],t?'':looks[r.a],t?(v?qs[r.m]:''):envs[r.e],v?answers[t][v.v]:'',v?answers[t][r.key]:'',v?v.ok?'정답':'오답':'미응답',rec.notes['q'+t+'_'+j]])}));
+ [runModes,clipTitles].forEach((a,k)=>a.forEach((v,i)=>data.push([team,pages[k+2],i+1,v,'','','','','','',rec.notes[(k?'v':'r')+i]])));
+ rec.log.forEach(f=>data.push([team,tabs[plans[f.condition][0]],f.ID,plans[f.condition][1],'','',f.scene,'','',f.result,f.detail,f.agent,f.version,f.time,f.error,f.intervention,f.proof]));
+ (rec.pairs||[]).forEach((x,i)=>data.push([team,'직접 비교',i+1,'','','',x.condition,'','','',x.text]));
+ for (const [id, info] of Object.entries(lessons)) {
+    const text = rec.notes['lesson-'+id];
+    if (text) data.push([team,'실습 기록',id,info.title,'','',info.menu,'','','',text]);
+ }
+ extras(data);data.push([team,'결론','','','','','','','','',rec.notes.reflection]);
+ function quote(x){x=String(x??'');if(/^\s*[+=@-]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"'}
+ saveFile('\ufeff'+data.map(r=>Array.from({length:17},(_,i)=>quote(r[i])).join(',')).join('\r\n'),'text/csv;charset=utf-8','결과.csv')
+}
+function backup(){saveFile(JSON.stringify({team,rec},null,2),'application/json','이어하기.json')}
+$('load').onchange=async e=>{try{let obj=JSON.parse(await e.target.files[0].text()),n=obj.team,d=obj.rec;
+if((d.pairs&&!Array.isArray(d.pairs))||!Number.isInteger(n)||n<1||n>6||d.ver!==1||!Array.isArray(d.log)||!d.log.every(f=>Number.isInteger(f.condition)&&plans[f.condition])||!d.notes||typeof d.notes!=='object'||!Array.isArray(d.q)||d.q.length!==2)throw Error();
+d.q.forEach((q,t)=>{for(let k of Object.keys(q)){let x=q[k];if(!bank[t][k]||!Number.isInteger(x.v)||!answers[t][x.v])throw Error();x.ok=x.v===bank[t][k].key}});
+if(!confirm(n+'팀의 저장된 기록을 이 파일의 기록으로 바꿀까요?'))return;
+team=n;$('team').value=n;rec=d;ix=[0,0];persist();openTab(5);
+}catch{$('message').textContent='이 실습에서 저장한 이어하기 JSON 파일을 선택하세요.'}finally{e.target.value=''}};
+let custom=false,config={o:0,p:0,a:0,k:1,b:false,l:false,h:false};
+const sizes=['작게','기준 크기','크게'];
+function cond(r){return [objects[r.o],poses[r.p],looks[r.a],sizes[r.k],r.b?'무늬 배경':'기본 배경',r.l?'어두운 조명':'기본 조명',r.h?'일부 가림':'가림 없음'].join(' · ')}
+function comparison(){
+ const r=config,prev={o:r.o,p:0,a:0,k:1,b:false,l:false,h:false};
+ function sel(key,title,a){return '<label>'+title+'<select aria-label="'+title+'" onchange="config.'+key+'=+this.value;draw()">'+opts(a,r[key])+'</select></label>'}
+ function toggle(key,title){return '<button class="'+(r[key]?'on':'')+'" aria-pressed="'+r[key]+'" onclick="config.'+key+'=!config.'+key+';draw()">'+title+'</button>'}
+ return '<div class="spread"><h1>같은 물체의 조건 바꾸기</h1><button onclick="custom=false;draw()">72개 문제로 돌아가기</button></div><p class="muted">먼저 한 가지씩 바꿔 보세요. 가장 구별하기 어려웠던 조건을 조합한 다음 물체를 알아볼 수 있는 단서를 적으세요.</p><div class="panel"><div class="spread"><div class="row">'+sel('o','물체',objects)+sel('p','자세',poses)+sel('a','외형',looks)+sel('k','그림 속 크기',sizes)+'</div><div class="row">'+toggle('b','무늬 배경')+toggle('l','어두운 조명')+toggle('h','일부 가림')+'</div></div><hr><div class="grid"><div><h3>기준 장면</h3>'+scene(0,prev)+'<p class="muted">'+cond(prev)+'</p></div><div><h3>바꾼 장면</h3>'+scene(0,r)+'<p class="muted">'+cond(r)+'</p></div></div><label>바뀐 단서와 판단 근거<textarea id="analysis" rows="2" placeholder="예를 들어 물체를 눕히고 가렸을 때 어떤 모서리나 특징이 남았나요?" oninput="saveNote(\'draft\',this.value)">'+esc(rec.notes.draft)+'</textarea></label><div class="row" style="margin-top:12px"><button class="primary" onclick="addPair()">비교 기록 추가</button><button onclick="config={o:config.o,p:0,a:0,k:1,b:false,l:false,h:false};draw()">조건 초기화</button><span class="muted" id="status">관찰 기록은 정답률과 실물 성공률에서 제외합니다.</span></div></div>'+pairs()+reference()
+}
+function addPair(){
+ const val=$('analysis').value.trim();if(!val){$('status').textContent='두 장면을 비교한 근거를 한 줄 적어 주세요.';return}
+ if(!config.p&&!config.a&&config.k===1&&!config.b&&!config.l&&!config.h){$('status').textContent='기준 장면과 다른 조건을 하나 이상 선택하세요.';return}
+ (rec.pairs??=[]).push({condition:cond(config),text:val});rec.notes.draft='';persist();draw();$('status').textContent='비교 기록을 추가했습니다.'
+}
+function pairs(){return rec.pairs?.length?'<div class="panel" style="margin-top:15px"><h2>직접 바꿔 본 조건</h2><table><tr><th>바꾼 장면</th><th>관찰 근거</th></tr>'+rec.pairs.map(v=>'<tr><td>'+esc(v.condition)+'</td><td>'+esc(v.text)+'</td></tr>').join('')+'</table></div>':''}
+
+const catalog=[{"id": "119", "name": "초록 도시락통", "q": "뚜껑과 몸통을 따로 물체로 세어도 될까요?", "a": "이 과제의 출고 단위는 조립된 도시락 한 개입니다. 뚜껑의 이음새가 두 개의 독립된 물체를 뜻하는지 다른 각도에서 확인합니다.", "m": 0.1599999964237213, "d": [120.4, 170.4, 90.0]}, {"id": "578", "name": "분무기", "q": "분사구가 가려져도 앞뒤를 구분할 수 있을까요?", "a": "목 부분과 레버의 방향을 함께 봅니다. 앞뒤 구분이 필요한데 레버가 보이지 않으면 다른 시점에서 다시 관찰합니다.", "m": 0.3085118532180786, "d": [94.996, 83.058, 246.888]}, {"id": "767", "name": "과자 상자", "q": "상자가 옆으로 돌아가 상표가 안 보이면 무엇을 대조할까요?", "a": "짧은 변과 긴 변의 길이, 인쇄와 모서리를 확인합니다. 비슷한 크기의 제품이 남아 있으면 품목 코드를 다시 읽습니다.", "m": 0.6789467334747314, "d": [152.73, 52.266, 130.91]}, {"id": "375", "name": "빨간 포장 상자", "q": "시야에 들어온 상자를 모두 같은 로봇에 맡겨도 될까요?", "a": "카탈로그 질량을 먼저 대조합니다. 큰 상자는 작은 탁상 집게로 옮길 수 있다고 가정하지 않습니다. 능력 확인 전에는 관찰과 배정 판단만 합니다.", "m": 2.7914786338806152, "d": [135.455, 106.727, 297.273]}, {"id": "483", "name": "ㄱ자 브래킷", "q": "양쪽 구멍이 모두 보이면 어느 면이 바닥일까요?", "a": "구멍과 모서리가 만나는 선, 작업대의 법선 방향을 함께 봅니다. 한 시점에서 대칭이면 옆면이 보이는 시점을 추가합니다.", "m": 0.004701490979641676, "d": [20.0, 18.0, 20.0]}, {"id": "837", "name": "검은 부품", "q": "조명을 낮췄을 때 어떤 부분이 배경에 묻히나요?", "a": "밝기를 바꿔도 남는 돌출부와 홈을 찾습니다. 경계가 흐려지면 같은 배치에서 조명만 복원해 비교합니다.", "m": 0.018128180876374245, "d": [38.8, 18.9, 16.9]}, {"id": "563", "name": "나무 도장", "q": "무늬가 없는 옆면만 보고 윗면을 찾을 수 있을까요?", "a": "도장면 방향이 중요합니다. 전체 폭이 같아도 인쇄면이 보이지 않으면 정면과 아래쪽에 대한 추가 관측이 필요합니다.", "m": 0.05460119619965553, "d": [70.0, 55.0, 24.0]}, {"id": "131", "name": "손잡이형 돋보기", "q": "고리의 가운데로 집기 목표를 정하면 어떻게 될까요?", "a": "물체 외곽의 중심과 접촉할 수 있는 부분은 다릅니다. 손잡이와 테두리를 구별하고 가운데가 빈 부분인지 투명한 면인지 확인합니다.", "m": 0.10254853218793869, "d": [85.0, 200.0, 12.0]}, {"id": "525", "name": "푸른 무늬 컵", "q": "빨간 컵과 크기가 같다면 색 이외에 어떤 차이가 있나요?", "a": "이 두 모델의 가로·세로·높이와 질량은 같습니다. 색과 무늬로 구별하되 조명이 달라지면 색만으로 판정하기 어렵습니다.", "m": 0.12200000137090683, "d": [54.0, 54.0, 48.0]}, {"id": "729", "name": "붉은 무늬 컵", "q": "‘컵 하나’라고만 주문하면 어느 쪽이 정답일까요?", "a": "같은 형태가 두 개입니다. 주문이 특정 컵을 요구한다면 색상이나 위치를 더 물어본 뒤 고릅니다. 임의 선택을 승인으로 해석하지 않습니다.", "m": 0.12200000137090683, "d": [54.0, 54.0, 48.0]}, {"id": "556", "name": "짙은색 그릇", "q": "위에서 원으로 보인다는 이유로 컵과 같다고 볼까요?", "a": "위에서 잰 입구의 폭과 옆에서 잰 높이를 나란히 비교합니다. 그림의 표시 크기와 실제 치수는 다를 수 있습니다.", "m": 0.3050000071525574, "d": [120.0, 120.0, 74.0]}, {"id": "327", "name": "얕은 원형 틀", "q": "표면이 밝아진 부분이 모두 결함일까요?", "a": "조명의 세기와 카메라 위치를 하나씩 바꾸고 밝은 점이 어디에 남는지 봅니다. 확인하기 어려우면 반사일 가능성과 표면 이상을 구분해 기록합니다.", "m": 0.46000000834465027, "d": [258.4848, 259.3377, 58.0]}, {"id": "725", "name": "칸막이 쟁반", "q": "물체의 중심을 목표로 두면 어느 칸으로 들어갈까요?", "a": "칸마다 놓을 수 있는 영역이 다릅니다. 쟁반 가장자리와 내부 칸막이를 따로 표시하고 지정한 칸을 기준으로 오차를 잽니다.", "m": 0.4218409061431885, "d": [357.0976, 235.0997, 50.0]}, {"id": "753", "name": "나무 스툴", "q": "탁자 위의 작은 포장재와 같은 방식으로 옮겨도 될까요?", "a": "가장 긴 변과 다리 사이 공간, 질량을 확인합니다. 실제 이동을 시도하기 전에 운반 대상인지 작업장 장애물인지 결정합니다.", "m": 2.549999952316284, "d": [400.0, 320.0, 250.0]}, {"id": "453", "name": "흰색 사각 용기", "q": "흰 배경에서 높이를 확인할 단서는 무엇일까요?", "a": "단순 색상 분리로 윗면이 사라질 수 있습니다. 테두리의 명암과 깊이 관측을 함께 보고 유효한 측정값의 수를 기록합니다.", "m": 0.16300000250339508, "d": [96.012, 66.04, 107.95]}, {"id": "223", "name": "세로형 받침대", "q": "정면에서 보이는 얇은 판의 깊이를 어떻게 확인할까요?", "a": "옆에서 밑판의 길이를 확인합니다. 정면 윤곽보다 바닥에서 차지하는 범위가 넓을 수 있어 통로 폭 판단에 영향을 줍니다.", "m": 1.0, "d": [370.0, 90.0, 358.0323]}];
+const groupNames=['포장·출고','조립·부품','식기 분류','보관·배치'], groupCodes=['retail','assembly','tableware','storage'];
+const caseNames=['기준 장면','옆에서 보기','낮은 조도','앞쪽 가림'], caseCodes=['base','side','dim','occlusion'];
+const defectLabels=['부품 누락','정상','부품 누락','정상','표면 긁힘','정상','모서리 손상과 기공','정상','모서리 손상','정상','기공','정상','포장 방향 뒤집힘','정상','수량 초과','정상','수량 부족','정상'];
+const order=[9,4,14,3,13,6,11,16,0,15,1,8,10,5,17,2,7,12];
+const inspNames=['회로기판','금속 부품','소포장 상자'];
+const conditions=['기본 촬영','저녁 조명','아침 조명과 자동 화이트 밸런스','기본 촬영','주변 조명 변경','위치 변화','기본 촬영','저녁 조명','상자 색 변경'];
+let focusId=0,sc=0,photoIx=0,mask=false;
+function mm(n){return (+n).toFixed(1).replace(/\.0$/,'')}
+function pathName(g,c){return 'scenes/0'+(g+1)+'_'+groupCodes[g]+'_'+caseCodes[c]+'.usda'}
+function cite(){return '<details><summary>물체와 사진의 출처 및 사용 조건</summary><p>3D 물체와 다각도 미리보기는 <a href="https://huggingface.co/datasets/inspatio/R2S2R" target="_blank" rel="noopener">InSpatio R2S2R</a> 2026.12.14.1-rc5에서 가져왔습니다. 검사 사진과 결함 마스크는 <a href="https://huggingface.co/datasets/AmazonScience/RobustAD" target="_blank" rel="noopener">Amazon Science RobustAD</a>의 일부입니다. 두 자료에는 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>이 적용됩니다.</p><p>원본 물체, 사진, 마스크는 그대로 두고 수업용 장면과 질문을 만들었습니다. 원본 경로와 식별자는 SOURCES.csv에 있습니다. 아래 과제는 공개 연구 자료로 구성한 연습이며 특정 기업의 현장 승인 기준이나 배포 성능을 뜻하지 않습니다.</p></details>'}
+function newObj(){
+ const g=Math.floor(focusId/4),r=catalog[focusId],k='obj'+focusId,sel=catalog.slice(4*g,4*g+4);
+ const objectCount=catalog.filter((_,i)=>rec.notes['obj'+i]?.trim()).length;
+ let chosen=(n,a,b)=>'<button class="'+(a?'on':'')+'" onclick="'+b+'">'+n+'</button>';
+ return '<div class="spread"><h1>작업대 위의 물체 16종</h1><b class="cap" id="tally">관찰 기록 '+objectCount+' / 16</b></div><p class="muted">모든 팀이 네 작업대를 돌며 물체를 하나씩 확인합니다. 같은 물체의 여러 각도를 비교한 뒤, 자세가 바뀌어도 남아 있는 단서를 찾아보세요.</p><div class="row">'+groupNames.map((x,j)=>chosen((j+1)+'　'+x,j===g,'focusId='+j*4+';sc=0;draw()')).join('')+'</div><div class="cols"><section class="panel"><div class="row">'+sel.map((o,i)=>chosen((rec.notes['obj'+(g*4+i)]?.trim()?'✓ ':'')+o.name,g*4+i===focusId,'focusId='+(g*4+i)+';draw()')).join('')+'</div><div style="margin:14px 0"><a target="_blank" href="previews/'+r.id+'.jpg"><img style="max-height:405px;object-fit:contain" src="previews/'+r.id+'.jpg" alt="'+r.name+' 다각도 예시"></a></div><div class="spread"><small>R2S2R · obj_'+String(r.id).padStart(6,'0')+'　그림을 누르면 크게 볼 수 있습니다.</small><b>'+r.d.map(mm).join(' × ')+' mm</b></div><p class="muted">자료에 기록된 X·Y·Z 크기입니다. 각 물체의 그림 축척은 서로 다릅니다. 모델 질량은 '+mm(r.m*1000)+' g입니다.</p></section><aside class="panel"><div class="cap">'+groupNames[g]+'　/　'+(focusId+1)+'번 물체</div><h2>'+r.q+'</h2>'+note(k,'예상하는 실패와 다시 확인할 근거를 적으세요.')+'<details><summary>답을 적고 해설 보기</summary>'+r.a+'</details><h3>같은 작업대의 네 장면</h3><div class="row">'+caseNames.map((n,i)=>chosen(n,sc===i,'sc='+i+';draw()')).join('')+'</div><p style="word-break:break-all" class="feedback">'+pathName(g,sc)+'</p><p class="muted">'+['기준 카메라로 네 물체의 위치와 비율을 비교합니다.','물체의 위치는 그대로 두고 카메라만 옮겼습니다. 어떤 윤곽이 바뀌었나요?','광량만 낮췄을 때 사라지는 표면 단서를 찾으세요.','앞줄 왼쪽에 가림판을 뒀습니다. 다른 시점이 필요한 물체를 찾으세요.'][sc]+'</p>'+note('scene'+g+'_'+sc,'해당 장면에서 바뀐 점과 판단을 적으세요.')+'<div class="spread" style="margin-top:12px"><button onclick="focusId=(focusId+15)%16;draw()">이전 물체</button><button class="primary" onclick="'+(focusId===15?'openTab(7)':'focusId++;draw()')+'">'+(focusId===15?'품질 검사로':'다음 물체')+'</button></div></aside></div><details open><summary>Isaac Sim에서 작업대 장면을 여는 방법</summary><ol><li>압축을 모두 푼 뒤 models와 scenes 폴더를 같은 위치에 둡니다. 왼쪽의 그림은 원본 물체 미리보기입니다. 장면 버튼은 아래 실습에 사용할 파일명을 알려 줍니다.</li><li>Isaac Sim에서 File → Open을 누르고 위에 표시된 .usda 파일을 엽니다. 뷰포트의 카메라에서 /World/StudyCamera를 선택합니다.</li><li>기준 장면과 나머지 세 장면을 차례로 열어 같은 물체를 비교하세요. 관찰만 할 때는 재생할 필요가 없습니다. 별도 로봇이나 집기 정책은 포함하지 않았습니다.</li><li>렌더링에 쓰이는 일부 재질은 Isaac Sim의 기본 셰이더가 필요합니다. 실제 집기 전에 크기와 질량, 잡을 수 있는 폭을 확인하고 부적합한 물체는 관찰용으로 분류합니다.</li></ol></details>'+cite()
+}
+function numberFile(id){return 'inspection/'+String(order.indexOf(id)+1).padStart(2,'0')}
+function inspectTask(){
+ const f=order[photoIx],g=Math.floor(f/6),q=rec.quality||{},done=Object.keys(q).length,attempt=q[photoIx],label=defectLabels[f],mode=conditions[Math.floor(f/2)],key='inspection'+photoIx;
+ return '<div class="spread"><h1>검사 사진에서 이상 징후 찾기</h1><b class="cap">첫 판정 '+done+' / 18</b></div><p class="muted">사진을 눌러 확대해 보세요. 먼저 정상·이상·판단 보류 중 하나를 선택한 다음 공개 데이터의 분류와 비교합니다. 보류한 경우 필요한 추가 관측을 적습니다.</p><div class="cols"><section class="panel"><div class="spread"><b>'+inspNames[g]+'　·　'+mode+'</b><span class="muted">사진 '+(photoIx+1)+' / 18</span></div><a style="display:block;margin:12px auto;width:fit-content;max-width:100%;position:relative" target="_blank" href="'+numberFile(f)+'.jpg"><img style="width:auto;max-width:100%;max-height:495px;margin:auto" alt="검사 대상 사진" src="'+numberFile(f)+'.jpg">'+(mask&&attempt&&f<12&&f%2===0?'<img style="position:absolute;inset:0;width:100%;height:100%;object-fit:fill;opacity:.68;mix-blend-mode:screen" alt="결함 영역 마스크" src="'+numberFile(f)+'.png">':'')+'</a>'+
+ '<div class="row">'+['정상','이상','판단 보류'].map((v,i)=>'<button class="pick '+(attempt?.v===i?'on':'')+'" '+(attempt?'disabled':'')+' onclick="judge('+i+')">'+v+'</button>').join('')+'</div>'+
+ (attempt?'<div class="'+(attempt.v===2?'feedback':attempt.ok?'success':'warning')+'">첫 판정은 <b>'+['정상','이상','판단 보류'][attempt.v]+'</b>입니다. 원자료의 분류는 <b>'+label+'</b>입니다. '+(attempt.v===2?'추가 검사에 필요한 근거를 적어 보세요.':attempt.ok?'분류가 일치합니다.':'차이가 생긴 이유를 기록하세요.')+'</div>':'')+
+ (attempt&&f<12&&f%2===0?'<div class="row"><button onclick="mask=!mask;draw()">'+(mask?'강조 끄기':'결함 영역을 흰색으로 강조')+'</button><a target="_blank" href="'+numberFile(f)+'.png">원본 마스크</a></div>':'')+
+ '<div class="muted">Amazon Science · RobustAD · CC BY 4.0</div></section><aside class="panel"><h2>'+['평소와 다른 부품이나 선이 있나요?','설계된 구멍과 표면 결함을 구별할 수 있나요?','방향이 뒤집히거나 개수가 달라진 포장이 있나요?'][g]+'</h2><p class="muted">'+['같은 위치의 납땜 패드와 부품 모서리를 비교합니다. 색조가 달라진 것만으로 결함이라고 볼 수 있을까요?','조명의 반사와 표면 흠을 구분할 때 구멍의 대칭과 가장자리 모양을 확인하세요.','상자와 포장의 색에 의존하지 말고 행마다 놓인 포장 수와 방향을 살펴보세요. 이 자료는 사진 단위의 분류만 제공합니다.'][g]+'</p>'+note(key,'위치와 근거, 확신하기 어려웠던 지점을 적으세요.')+'<div class="cells">'+order.map((x,j)=>'<button class="'+(photoIx===j?'sel ':'')+(q[j]?(q[j].v===2?'':q[j].ok?'good':'bad'):'')+'" onclick="photoIx='+j+';mask=false;draw()">'+(j+1)+'</button>').join('')+'</div><p class="muted">일치 '+Object.values(q).filter(v=>v.ok).length+'건 · 보류 '+Object.values(q).filter(v=>v.v===2).length+'건 · 미응답 '+(18-done)+'건</p><div class="spread"><button onclick="photoIx=(photoIx+17)%18; mask=false;draw()">이전</button><button class="primary" onclick="nextPhoto()">'+(done===18?'결과 비교':'다음 미응답')+'</button></div><hr><p class="muted">공개 산업 검사 데이터에서 고른 표본입니다. 이 18장의 정답률을 제조 현장 전체의 불량 검출률로 해석하지 않습니다.</p></aside></div>'+cite()
+}
+function judge(v){(rec.quality??={})[photoIx]??={v,ok:v===(order[photoIx]%2===0?1:0)};persist();draw()}
+function nextPhoto(){mask=false;for(let i=1;i<=18;i++){let n=(photoIx+i)%18;if(!rec.quality?.[n]){photoIx=n;draw();return}}openTab(5)}
+function extras(data){
+ catalog.forEach((o,i)=>data.push([team,'3D 물체',i+1,o.name,'','','obj_'+String(o.id).padStart(6,'0'),'','','',rec.notes['obj'+i]]));
+ for(let g=0;g<4;g++)for(let i=0;i<4;i++)data.push([team,'작업대 비교',1+g*4+i,groupNames[g],'','',pathName(g,i),'','','',rec.notes['scene'+g+'_'+i]]);
+ order.forEach((n,j)=>{const q=rec.quality?.[j];data.push([team,'검사 사진',j+1,inspNames[Math.floor(n/6)],'','',conditions[Math.floor(n/2)],q?['정상','이상','판단 보류'][q.v]:'',q?defectLabels[n]:'',!q?'미응답':q.v===2?'보류':q.ok?'일치':'불일치',rec.notes['inspection'+j]])})
+}
+function industrySummary(){let x=Object.values(rec.quality||{});return '<section class="panel"><h2>3D 물체와 품질 검사</h2><p>관찰한 물체 '+catalog.filter((_,i)=>rec.notes['obj'+i]?.trim()).length+' / 16종　·　사진 판정 '+x.length+' / 18장　·　원자료와 일치 '+x.filter(v=>v.ok).length+'건　·　보류 '+x.filter(v=>v.v===2).length+'건</p><button onclick="openTab(6)">물체 비교</button> <button onclick="openTab(7)">검사 사진</button></section>'}
+
+const picker = $('lesson');
+for (const [code, entry] of Object.entries(lessons)) picker.add(new Option(entry.title, code));
+function updateMission() {
+  const code = picker.value, entry = lessons[code];
+  for (const key of ['activity','example','watch']) $(key).hidden = !entry;
+  $('sheet').href = 'worksheets.pdf' + (entry ? '#page=' + picker.selectedIndex : '');
+  if (!entry) return;
+  $('topic').textContent = entry.topic;
+  $('mission').textContent = tab === 3 && movie === entry.video ? entry.pause : entry.task;
+  $('journal').value = rec.notes['lesson-'+code] || '';
+}
+function startExample() {
+  const entry = lessons[picker.value];
+  if (!entry) return openTab(6);
+  const asset = entry.asset;
+  if (asset.startsWith('q')) {
+    photoIx = Number(asset.slice(1)) - 1;
+    return openTab(7);
+  }
+  if (asset.startsWith('r')) {
+    route = Number(asset.slice(1));
+    return openTab(2);
+  }
+  if (asset.startsWith('im')) {
+    movie = entry.video;
+    return openTab(3);
+  }
+  focusId = catalog.findIndex(o=>o.id === asset);
+  sc = 0;
+  openTab(6);
+}
+$('watch').onclick = () => { movie = lessons[picker.value].video; openTab(3); };
+$('example').onclick = startExample;
+$('journal').oninput = e => saveNote('lesson-'+picker.value, e.target.value);
+picker.onchange = () => { location.hash = picker.value; startExample(); };
+window.addEventListener('hashchange', () => {
+  const code = location.hash.slice(1);
+  if (code !== picker.value) {
+    picker.value = Object.hasOwn(lessons,code) ? code : '';
+    startExample();
+  }
+});
+chooseTeam(1);
+if (Object.hasOwn(lessons, location.hash.slice(1))) {
+  picker.value = location.hash.slice(1);
+  startExample();
+}
+
+</script></body></html>

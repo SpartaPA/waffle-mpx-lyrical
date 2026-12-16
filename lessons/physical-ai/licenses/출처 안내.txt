@@ -1,0 +1,28 @@
+공개 자료 출처
+
+InSpatio R2S2R, 2026.12.14.1-rc5
+https://huggingface.co/datasets/inspatio/R2S2R
+models, previews, 물체 목록의 치수·질량. 물체 ID와 파일별 원본은 SOURCES.csv를 참조하세요.
+배포 모델과 미리보기는 원본이며, 모델 폴더 이름을 간단히 바꿨습니다. 수업용 장면은 별도 제작했습니다.
+Isaac Sim의 기본 셰이더는 포함하지 않습니다.
+
+Amazon Science, RobustAD
+https://huggingface.co/datasets/AmazonScience/RobustAD
+inspection의 검사 사진 18장과 위치 마스크 6장. 공개 평가 표본 일부를 선택해 파일명을 변경했습니다.
+픽셀은 원본 그대로입니다. 브라우저에서 강조를 선택하면 원본 위에 마스크를 표시합니다.
+
+위 공개 자료의 라이선스는 Creative Commons Attribution 4.0 International입니다.
+https://creativecommons.org/licenses/by/4.0/
+제작자와 출처, 라이선스 및 변경 내역을 함께 남겨 주세요.
+
+다른 수업 자료
+01~04의 참고 영상과 화면은 기존 Waffle MPX 실습 자료에서 가져왔습니다.
+프로젝트 3 final16의 관측, Isaac Sim 에셋의 작업장 이미지, dialogue01에서 발췌한 파지·배치·확인 영상과 상태 전이도, Waffle 13강 빨간 블록 영상입니다.
+https://github.com/SpartaPA/waffle-mpx-lyrical
+위 두 공개 데이터셋의 라이선스가 이 수업 자료 전체에 적용되는 것은 아닙니다.
+
+참고 영상은 media/v0.mp4부터 v9.mp4까지 순서대로 배치했습니다.
+05는 19강 Open-RMF 모의 교차 주행 기록을 4배속으로 재구성한 화면입니다.
+06~09는 수업용 화면에서 외형, 산업 검사, 장애물 경로, 작업대와 시점을 비교한 녹화입니다.
+07에는 Amazon Science RobustAD, 09에는 InSpatio R2S2R 자료가 사용되었습니다. 버전과 원본은 SOURCES.csv에 있습니다.
+10은 RobotOps에서 모의 상태 갱신과 수신 지연을 비교한 화면입니다.

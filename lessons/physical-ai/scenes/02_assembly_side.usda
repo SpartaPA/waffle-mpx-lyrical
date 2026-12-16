@@ -1,0 +1,103 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary cameraSettings = {
+            string boundCamera = "/World/StudyCamera"
+        }
+        string sceneType = "Teaching layout, no controller or recorded episodes"
+    }
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World"
+{
+    def PhysicsScene "PhysicsScene"
+    {
+        vector3f physics:gravityDirection = (0, 0, -1)
+        float physics:gravityMagnitude = 9.81
+    }
+
+    def Cube "Bench" (
+        prepend apiSchemas = ["PhysicsCollisionAPI"]
+    )
+    {
+        color3f[] primvars:displayColor = [(0.24, 0.32, 0.4)]
+        double size = 1
+        float3 xformOp:scale = (0.462, 0.448, 0.04)
+        double3 xformOp:translate = (0, 0, -0.02)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def DomeLight "Sky"
+    {
+        float inputs:intensity = 530
+    }
+
+    def DistantLight "MainLight"
+    {
+        float inputs:angle = 6
+        float inputs:intensity = 1650
+        float3 xformOp:rotateXYZ = (30, -24, -12)
+        uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+    }
+
+    def Xform "Item_483"
+    {
+        double3 xformOp:translate = (-0.07, -0.07, 0.0006999984258888272)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+
+        def "Object" (
+            prepend references = @../models/483/model.usdc@
+        )
+        {
+        }
+    }
+
+    def Xform "Item_837"
+    {
+        double3 xformOp:translate = (0.07, -0.07, 0.000699220597146634)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+
+        def "Object" (
+            prepend references = @../models/837/model.usdc@
+        )
+        {
+        }
+    }
+
+    def Xform "Item_563"
+    {
+        double3 xformOp:translate = (-0.07, 0.07, 0.0007000000000000061)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+
+        def "Object" (
+            prepend references = @../models/563/model.usdc@
+        )
+        {
+        }
+    }
+
+    def Xform "Item_131"
+    {
+        double3 xformOp:translate = (0.07, 0.07, 0.0007000000000000222)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+
+        def "Object" (
+            prepend references = @../models/131/model.usdc@
+        )
+        {
+        }
+    }
+
+    def Camera "StudyCamera"
+    {
+        float2 clippingRange = (0.003, 40)
+        float focalLength = 37
+        float horizontalAperture = 36
+        float verticalAperture = 23
+        matrix4d xformOp:transform = ( (0.30850469803743646, 0.9512228189487626, 0, 0), (-0.5305292686440424, 0.17206354658725695, 0.8300197775040258, -0), (0.789533752540604, -0.25606500082397965, 0.5577339589375633, 0), (0.5180000000000001, -0.16799999999999998, 0.3736, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+}
