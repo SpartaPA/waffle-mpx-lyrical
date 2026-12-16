@@ -45,6 +45,8 @@ git pull --ff-only
 
 ## 산업 현장과 추가 실험
 
+[산업 현장 8곳과 장면 32개 비교 PDF](industry/gallery.pdf)에서 공정별 네 가지 조건과 실행 명령을 한 장씩 확인하세요.
+
 [산업 현장 8곳과 장면 32개](industry/README.md)에서 공정별 물체를 확인합니다. `index.html`에서 실습을 선택하면 산업 공정과 실습 방법이 나옵니다.
 
 ```bash
