@@ -1,0 +1,37 @@
+{
+  "success": true,
+  "picked": true,
+  "transported": true,
+  "released_low": true,
+  "stable_s": 2.2333,
+  "peak_lift_mm": 86.08,
+  "loaded_travel_mm": 495.11,
+  "load_displacement_mm": 499.32,
+  "dual_contact_s": 11.5,
+  "transport_s": 11.5,
+  "load_type": "cylinder",
+  "goal_xy_m": [
+    -0.30200000000000005,
+    0.008
+  ],
+  "initial_xyz_m": [
+    0.21499809622764587,
+    -0.023999810218811035,
+    0.049999985843896866
+  ],
+  "final_xyz_m": [
+    -0.3005006015300751,
+    0.00797602441161871,
+    0.009999985806643963
+  ],
+  "final_xy_error_mm": 1.5,
+  "sim_s": 36.0,
+  "task": "full",
+  "site": "dairy",
+  "part": 3,
+  "label": "알루미늄 캔",
+  "grams": 8.0,
+  "distance_m": 0.52,
+  "isaacsim": "6.1.0.0",
+  "trace_sha256": "bd9cb36c6db1392909631d66376aaa7b62c998e4118a2d6880372869aa7db173"
+}

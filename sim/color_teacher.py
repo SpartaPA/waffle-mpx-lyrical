@@ -3,16 +3,6 @@ import numpy as np
 
 
 def teacher_action(step, source, goal, tip, joints):
-    yaw, shoulder_pitch, elbow_pitch, wrist_pitch, _ = joints
-    forearm_pitch = shoulder_pitch + elbow_pitch
-    tool_pitch = forearm_pitch + wrist_pitch
-    # Use the physical tip and encoder values to locate the shoulder in the world.
-    reach = (.024 * np.cos(shoulder_pitch) + .128 * np.sin(shoulder_pitch)
-             + .124 * np.cos(forearm_pitch) + .126 * np.cos(tool_pitch))
-    height = (-.024 * np.sin(shoulder_pitch) + .128 * np.cos(shoulder_pitch)
-              - .124 * np.sin(forearm_pitch) - .126 * np.sin(tool_pitch))
-    shoulder = tip - [reach * np.cos(yaw), reach * np.sin(yaw), height]
-
     def progress(start, duration):
         return np.clip((step - start) / duration, 0., 1.)
 
@@ -23,6 +13,21 @@ def teacher_action(step, source, goal, tip, joints):
     lift = 1 - progress(10, 9) + progress(36, 9) - progress(58, 9) + progress(80, 9)
     target_z = source[2] + .006 + .061 * lift
     grip = -.0095 if 21 <= step < 69 else .012
+    return arm_action(destination, target_z, pitch, grip, tip, joints)
+
+
+def arm_action(destination, target_z, pitch, grip, tip, joints):
+    """Solve planar IK in the measured tip frame, with the base at rest."""
+    yaw, shoulder_pitch, elbow_pitch, wrist_pitch, _ = joints
+    forearm_pitch = shoulder_pitch + elbow_pitch
+    tool_pitch = forearm_pitch + wrist_pitch
+    # Use the physical tip and encoder values to locate the shoulder in the world.
+    reach = (.024 * np.cos(shoulder_pitch) + .128 * np.sin(shoulder_pitch)
+             + .124 * np.cos(forearm_pitch) + .126 * np.cos(tool_pitch))
+    height = (-.024 * np.sin(shoulder_pitch) + .128 * np.cos(shoulder_pitch)
+              - .124 * np.sin(forearm_pitch) - .126 * np.sin(tool_pitch))
+    shoulder = tip - [reach * np.cos(yaw), reach * np.sin(yaw), height]
+
     offset = destination - shoulder[:2]
     yaw = np.arctan2(offset[1], offset[0])
 

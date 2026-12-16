@@ -63,6 +63,7 @@ def main():
             preview = f"media/{asset}.png"
         for label in (lesson["title"], video, preview, f"worksheets.pdf#page={page}"):
             require(label in content, f"{code} - {label}")
+    guides.extend([ROOT / "isaac" / "README.md", ROOT / "isaac" / "evidence" / "README.md"])
     for guide in guides:
         for link in re.findall(r"\]\(([^)]+)\)", guide.read_text(encoding="utf-8")):
             url = urlsplit(link)

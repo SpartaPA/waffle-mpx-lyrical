@@ -1,0 +1,37 @@
+{
+  "success": false,
+  "picked": true,
+  "transported": true,
+  "released_low": false,
+  "stable_s": 0.0,
+  "peak_lift_mm": 80.56,
+  "loaded_travel_mm": 495.6,
+  "load_displacement_mm": 498.54,
+  "dual_contact_s": 11.25,
+  "transport_s": 11.25,
+  "load_type": "box",
+  "goal_xy_m": [
+    -0.30200000000000005,
+    0.008
+  ],
+  "initial_xyz_m": [
+    0.21499884128570557,
+    -0.024001501500606537,
+    0.04999999329447746
+  ],
+  "final_xyz_m": [
+    -0.30844077467918396,
+    -0.02227848768234253,
+    0.00999977346509695
+  ],
+  "final_xy_error_mm": 30.96,
+  "sim_s": 35.75,
+  "task": "full",
+  "site": "parcel",
+  "part": 1,
+  "label": "소형 택배",
+  "grams": 8.0,
+  "distance_m": 0.52,
+  "isaacsim": "6.1.0.0",
+  "trace_sha256": "437f9a458e546e3cf25737f36c3192afd7ef69f8b9e28a3253797d4e6843d83c"
+}

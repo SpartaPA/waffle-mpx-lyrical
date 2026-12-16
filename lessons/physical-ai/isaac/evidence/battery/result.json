@@ -1,0 +1,37 @@
+{
+  "success": true,
+  "picked": true,
+  "transported": true,
+  "released_low": true,
+  "stable_s": 2.2333,
+  "peak_lift_mm": 84.4,
+  "loaded_travel_mm": 570.95,
+  "load_displacement_mm": 573.97,
+  "dual_contact_s": 13.25,
+  "transport_s": 13.25,
+  "load_type": "fixture",
+  "goal_xy_m": [
+    -0.382,
+    0.008
+  ],
+  "initial_xyz_m": [
+    0.21499884128570557,
+    -0.024001501500606537,
+    0.04999999329447746
+  ],
+  "final_xyz_m": [
+    -0.3800903558731079,
+    0.008504212833940983,
+    0.009999988600611687
+  ],
+  "final_xy_error_mm": 1.98,
+  "sim_s": 37.75,
+  "task": "full",
+  "site": "battery",
+  "part": 2,
+  "label": "각형 셀",
+  "grams": 12.0,
+  "distance_m": 0.6,
+  "isaacsim": "6.1.0.0",
+  "trace_sha256": "3568db3716b3c1e2e0cea6ee41612894663d673e293b10386f1a74ce1ad3a114"
+}

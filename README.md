@@ -10,6 +10,8 @@ TurtleBot3 Waffle Pi에 OpenMANIPULATOR-X, LDS-03(COIN-D4), 전방 RealSense D43
 
 [Physical AI 학생용 실습 예제와 실행 가이드](lessons/physical-ai/)에서 19~26강과 모듈 04~07의 실습 40개를 진행합니다. 저장소의 `lessons/physical-ai`에서 `python3 lab.py 19`를 실행하고 `work/19.py`를 고쳐 다시 시험하세요. [산업 현장 8곳과 3D 장면 32개](lessons/physical-ai/industry/)도 함께 제공합니다.
 
+[Isaac Sim에서 직접 집고 운반하기](lessons/physical-ai/isaac/README.md)에서는 학생이 Python 제어 코드를 수정합니다. Waffle이 물체를 들고 후진한 뒤 초록색 구역에 내려놓습니다. 로봇 모델과 단계별 판정 코드가 들어 있습니다.
+
 ## 설치와 실습 순서
 
 1. [장치별 설치와 첫 실행](docs/install.md)에서 저장소를 클론하고 ROS 패키지 8개를 빌드합니다. 먼저 mock에서 팔을 움직여 제어 구성을 확인할 수 있습니다.

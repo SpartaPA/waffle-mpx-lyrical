@@ -1,0 +1,129 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    endTimeCode = 1000000
+    metersPerUnit = 1
+    startTimeCode = 0
+    timeCodesPerSecond = 60
+    upAxis = "Z"
+)
+
+over "OmniverseKit_Persp"
+{
+    float exposure:fStop = 5
+    float exposure:responsivity = 1.1026709
+    float exposure:time = 0.02
+}
+
+def Xform "World"
+{
+    def Xform "Robot" (
+        prepend references = @./waffle.usdc@
+    )
+    {
+        over "Geometry"
+        {
+            over "base_footprint"
+            {
+                def Camera "sensor_color" (
+                    prepend apiSchemas = ["OmniRtxCameraAutoExposureAPI_1", "OmniRtxCameraExposureAPI_1"]
+                )
+                {
+                    float exposure:fStop = 5
+                    float exposure:responsivity = 1.1026709
+                    float exposure:time = 0.02
+                    float focalLength = 14.3
+                    float horizontalAperture = 20
+                    float verticalAperture = 15
+                    matrix4d xformOp:transform = ( (1.1102230246251565e-16, -1, 0, 0), (-4.406877377903816e-17, 2.0394466101703364e-32, 1, 0), (-1, -1.6653345369377348e-16, 1.1442377452219667e-17, 0), (0.1167547, 0.0325, 0.0875, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+
+                def Camera "sensor_depth" (
+                    prepend apiSchemas = ["OmniRtxCameraAutoExposureAPI_1", "OmniRtxCameraExposureAPI_1"]
+                )
+                {
+                    float exposure:fStop = 5
+                    float exposure:responsivity = 1.1026709
+                    float exposure:time = 0.02
+                    float focalLength = 10.5
+                    float horizontalAperture = 20
+                    float verticalAperture = 15
+                    matrix4d xformOp:transform = ( (1.1102230246251565e-16, -1, 0, 0), (-4.406877377903816e-17, 2.0394466101703364e-32, 1, 0), (-1, -1.6653345369377348e-16, 1.1442377452219667e-17, 0), (0.1167547, 0.0175, 0.0875, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform"]
+                }
+            }
+        }
+    }
+
+    def PhysicsScene "Physics" (
+        prepend apiSchemas = ["NewtonSceneAPI", "PhysxSceneAPI"]
+    )
+    {
+    }
+
+    def DomeLight "Light"
+    {
+        float inputs:intensity = 800
+    }
+
+    def Cube "Floor" (
+        prepend apiSchemas = ["PhysicsCollisionAPI"]
+    )
+    {
+        double size = 1
+        float3 xformOp:scale = (6, 6, 0.1)
+        double3 xformOp:translate = (0, 0, -0.05)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cube "Back" (
+        prepend apiSchemas = ["PhysicsCollisionAPI"]
+    )
+    {
+        double size = 1
+        float3 xformOp:scale = (0.1, 4, 0.44)
+        double3 xformOp:translate = (-2, 0, 0.22)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cube "Front" (
+        prepend apiSchemas = ["PhysicsCollisionAPI"]
+    )
+    {
+        double size = 1
+        float3 xformOp:scale = (0.1, 4, 0.44)
+        double3 xformOp:translate = (2, 0, 0.22)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cube "Left" (
+        prepend apiSchemas = ["PhysicsCollisionAPI"]
+    )
+    {
+        double size = 1
+        float3 xformOp:scale = (4, 0.1, 0.44)
+        double3 xformOp:translate = (0, 2, 0.22)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cube "Right" (
+        prepend apiSchemas = ["PhysicsCollisionAPI"]
+    )
+    {
+        double size = 1
+        float3 xformOp:scale = (4, 0.1, 0.44)
+        double3 xformOp:translate = (0, -2, 0.22)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cube "Block" (
+        prepend apiSchemas = ["PhysicsCollisionAPI"]
+    )
+    {
+        double size = 1
+        float3 xformOp:scale = (0.4, 0.3, 0.36)
+        double3 xformOp:translate = (1, 0.4, 0.18)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+}

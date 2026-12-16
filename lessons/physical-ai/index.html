@@ -24,6 +24,11 @@
 <label for="view">조건</label><select id="view"></select></div>
 <img id="preview"><p id="parts"></p>
 <a id="scene" download>OpenUSD 장면 받기</a>
+<h3>Isaac Sim에서 집고 운반하기</h3>
+<label for="loadPart">운반 물체</label> <select id="loadPart"></select>
+<p>실습 폴더에서 학생 파일을 만들고 <code>work/isaac_pick.py</code>의 집기, 후진, 내려놓기 함수를 수정하세요. 위 조건은 작업대 미리보기에만 적용됩니다.</p>
+<pre id="pickCommand"></pre>
+<a href="https://github.com/SpartaPA/waffle-mpx-lyrical/tree/feature/lesson19-open-rmf/lessons/physical-ai/isaac" target="_blank" rel="noopener">설치와 단계별 코드 실습</a>
 <details><summary>물체 간격을 38 cm로 바꾸기</summary><pre id="generate"></pre><p>터미널에서 실행하고 results 폴더의 USDA를 Isaac Sim에서 확인하세요. 위 그림은 기본 간격 32 cm인 수업용 모형입니다.</p></details>
 </div></div></div>
 <div id="activity"  hidden><h2 id="topic"></h2><p id="mission"></p>
@@ -213,6 +218,10 @@ const sites = {"parcel": ["택배 분류", "orange", ["소형 택배", "완충 �
 const views = {"base": "정면", "side": "측면", "dim": "조도 저하", "occlusion": "가림"};
 for (const [id,[name]] of Object.entries(sites)) $('site').add(new Option(name,id));
 for (const [id,name] of Object.entries(views)) $('view').add(new Option(name,id));
+function pickCommand(){
+  $('pickCommand').textContent='python3 isaac/run.py --init\n~/isaacsim6_venv/bin/python isaac/run.py --show --site '+$('site').value+' --part '+$('loadPart').value;
+}
+$('loadPart').onchange=pickCommand;
 function plantPreview(){
   const site=$('site').value, view=$('view').value;
   const path='industry/'+site+'_'+view;
@@ -220,6 +229,10 @@ function plantPreview(){
   $('preview').alt=sites[site][0]+' · '+views[view]+' · 수업용 모의 장면';
   $('parts').textContent=sites[site][2].join(' · ');
   $('scene').href=path+'.usda';
+  const part=$('loadPart').value || '1';
+  $('loadPart').replaceChildren(...sites[site][2].map((s,i)=>new Option(s,i+1)));
+  $('loadPart').value=part;
+  pickCommand();
   $('generate').textContent='python3 factory.py '+site+' --view '+view+' --spacing 0.38';
 }
 $('site').onchange=plantPreview;
