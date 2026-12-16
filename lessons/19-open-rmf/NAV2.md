@@ -49,19 +49,55 @@ ros2 launch turtlebot3_manipulation_bringup robot.launch.py mode:=hardware robot
 
 ```bash
 source ~/waffle_mpx/src/tools/waffle_env.bash waffle1 &&
-ros2 launch turtlebot3_manipulation_bringup navigation.launch.py map:="$HOME/waffle_map.yaml"
+ros2 launch turtlebot3_manipulation_bringup navigation.launch.py \
+  map:="$HOME/waffle_map.yaml" use_composition:=False
 ```
 
-**관제 PC의 RViz 1 터미널**
+이 실습은 `use_composition:=False`로 Nav2 노드를 별도 프로세스에 띄웁니다. ROS 2 Lyrical에서 네 세트를 시험할 때 기본 구성은 종료 중 컨테이너가 멈추는 경우가 있었습니다. 별도 프로세스 구성은 CPU와 메모리 사용량이 달라지므로 한 대부터 확인합니다.
+
+### PC 한 대에서 4대의 초기 위치 지정하기
+
+각 Pi에서는 브링업을 실행합니다. **관제 PC에서 Nav2는 기체마다 하나씩 계속 실행하고, RViz는 한 번에 한 창만 열어도 됩니다.** 위 Nav2 명령을 터미널 4개에서 각각 `waffle1`, `waffle2`, `waffle3`, `waffle4`로 실행합니다. 처음에는 한 대씩 위치 확인까지 마친 뒤 다음 대를 추가하는 편이 좋습니다.
+
+각 RViz 프로세스는 실행할 때 지정한 도메인의 AMCL에만 `/initialpose`를 보냅니다. RMF 도메인 29에서는 51~54의 AMCL에 초기 위치를 보낼 수 없습니다. `fleet.py`는 각 기체의 위치를 읽으며 RViz의 초기 위치를 중계하지 않습니다.
+
+**관제 PC의 별도 RViz 터미널**에서 1호기부터 확인합니다. 출력에 `waffle1`, `ROS_DOMAIN_ID=51`, `/waffle1_state_publisher` 하나가 표시되고 `/amcl`이 `active`인지 봅니다.
 
 ```bash
-source ~/waffle_mpx/src/tools/waffle_env.bash waffle1
-ros2 lifecycle get /bt_navigator
-ros2 action info /navigate_to_pose
+source ~/waffle_mpx/src/tools/waffle_env.bash waffle1 &&
+ros2 node list --spin-time 3 | grep state_publisher &&
+ros2 lifecycle get /amcl --spin-time 3
+```
+
+처음 조회할 때는 ROS 노드를 발견하는 데 시간이 걸립니다. 목록이 비어 있거나 `Node not found`가 나오면 잠시 뒤 다시 조회하세요. 계속 보이지 않으면 먼저 Pi와 PC의 기체 이름, 도메인 번호, 네트워크를 대조합니다.
+
+이름과 상태가 맞으면 같은 터미널에서 실행합니다.
+
+```bash
 rviz2 -d "$(ros2 pkg prefix --share nav2_bringup)/rviz/nav2_default_view.rviz"
 ```
 
-`bt_navigator`가 `active`이고 액션 서버가 한 개여야 합니다. RViz의 **2D Pose Estimate**로 로봇 위치와 방향을 맞춥니다. 벽과 스캔이 지도에서 일치하는지 확인합니다. 관제 연결 전에 한 대씩 짧은 경로에서 Nav2 Goal과 취소를 확인하고 제자리로 돌아옵니다. 이후 RViz Goal, 텔레옵, 다른 작업 클라이언트를 동시에 사용하지 않습니다.
+1. 기체를 정지 상태로 두고 RViz의 Fixed Frame을 `map`으로 설정합니다. 지도와 기체 번호를 다시 확인합니다.
+2. **2D Pose Estimate**를 누릅니다. 지도에서 실제 기체의 중심을 누른 채 기체 전방으로 드래그한 뒤 놓습니다. **Nav2 Goal**은 주행 명령이므로 이 단계에서는 누르지 않습니다.
+3. 라이다 스캔과 지도 벽이 겹치고 로봇 화살표가 실제 방향과 맞으면 **RViz 창만** 닫습니다. 위치가 틀리면 2번부터 다시 지정합니다.
+4. 같은 터미널에서 아래를 실행합니다. `map → base_link` 변환이 생긴 뒤 `/bt_navigator`가 `active`, 액션 서버가 1개인지 확인합니다. 초기 위치 지정 전에는 Nav2가 이 변환을 기다릴 수 있습니다.
+
+```bash
+ros2 lifecycle get /bt_navigator
+ros2 action info /navigate_to_pose
+ros2 topic echo /amcl_pose geometry_msgs/msg/PoseWithCovarianceStamped \
+  --once --qos-reliability reliable --qos-durability transient_local --timeout 5
+```
+
+같은 RViz 터미널에서 첫 명령의 이름을 `waffle2`(52), `waffle3`(53), `waffle4`(54)로 바꾸며 위 과정을 반복합니다. 매번 **RViz를 새로 실행**합니다. 이미 열린 창은 다른 터미널의 환경변수 변경을 따라가지 않습니다. 4개 창을 동시에 쓰려면 각자 별도 터미널에서 해당 기체 환경을 불러온 후 실행합니다.
+
+RViz를 닫아도 각 Nav2의 AMCL이 계속 위치를 추정합니다. 이름을 지정한 실물용 실행에서는 AMCL의 위치 저장 파일도 기체별로 분리합니다. 기본 경로는 `~/.ros/waffle1_amcl_pose.yaml` 등이며 `ROS_HOME`을 설정했다면 그 디렉터리를 씁니다. 저장된 위치를 자동으로 불러오지 않으므로 Nav2를 다시 시작하면 초기 위치를 다시 지정합니다.
+
+**검증 범위** · 한 PC에서 모의 라이다와 오도메트리를 사용해 Nav2와 AMCL 네 세트를 실행했습니다. RViz와 같은 형식의 `/initialpose`를 51~54에 한 번씩 보냈을 때 각 도메인이 자기 메시지 한 건만 받았고 29에서는 수신하지 않았습니다. 위치 전송을 끝낸 뒤에도 `fleet.py`의 읽기 전용 검사에서 네 기체의 위치를 확인했습니다. 실물 Pi 간 통신, RViz 마우스 조작과 주행은 현장에서 확인해야 합니다.
+
+초기 위치 확인과 실제 주행 검증은 별개입니다. `Failed to transform initial pose in time`이 반복되면 Pi와 PC의 시간 동기화, `odom → base_footprint` 변환 시각을 확인합니다. `Inconsistent configuration in collision checking`이 뜨면 주행 전에 실제 차체 크기와 Nav2의 costmap `footprint`, 경로 추종기의 `consider_footprint` 설정을 대조합니다.
+
+관제 연결 전에는 한 대씩 짧은 경로에서 Nav2 Goal과 취소를 확인하고 제자리로 돌아옵니다. 이후 RViz Goal, 텔레옵, 다른 작업 클라이언트를 동시에 사용하지 않습니다.
 
 ## 3. 현장의 좌표로 경로 만들기
 

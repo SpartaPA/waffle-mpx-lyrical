@@ -2,11 +2,15 @@
 from contextlib import ExitStack, redirect_stderr
 from io import StringIO
 import os
+from pathlib import Path
+from runpy import run_path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
 from launch import LaunchContext
+import yaml
 
 import fleet
 from waffle_identity import check_publisher, configure_robot, DOMAINS
@@ -37,6 +41,31 @@ class IdentityTest(unittest.TestCase):
             self.configured('waffle1', ROS_DOMAIN_ID='52')
         with self.assertRaises(ValueError):
             self.configured(WAFFLE_NAME='waffle5')
+
+    def test_nav2_pose_files_are_private_to_each_robot(self):
+        bringup = Path(__file__).resolve().parents[2] / 'turtlebot3_manipulation_bringup'
+        configure = run_path(str(bringup / 'launch/navigation.launch.py'))['configure_navigation']
+        source = str(bringup / 'config/nav2.yaml')
+        cases = [(name, False) for name in DOMAINS] + [('', False), ('waffle1', True)]
+        with TemporaryDirectory() as home:
+            for name, simulated in cases:
+                env = {'ROS_HOME': home, 'WAFFLE_NAME': name}
+                with self.subTest(name=name, simulated=simulated), patch.dict(os.environ, env, clear=True):
+                    context = LaunchContext()
+                    context.launch_configurations.update(robot_name='', use_sim_time=str(simulated))
+                    for action in configure(context, source):
+                        action.execute(context)
+                    path = context.launch_configurations['waffle_nav2_params']
+                    if simulated or not name:
+                        self.assertEqual(path, source)
+                        continue
+                    self.assertNotEqual(path, source)
+                    self.addCleanup(Path(path).unlink)
+                    params = yaml.safe_load(Path(path).read_text())['amcl']['ros__parameters']
+                    expected = Path(home) / f'{name}_amcl_pose.yaml'
+                    self.assertEqual(Path(params['saved_pose_filepath']), expected)
+                    self.assertIs(params['initialize_at_saved_pose'], False)
+                    self.assertEqual(params['base_frame_id'], 'base_footprint')
 
     def test_description_publishers(self):
         a = SimpleNamespace(node_name='waffle3_state_publisher')
