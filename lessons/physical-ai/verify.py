@@ -40,9 +40,16 @@ def main():
     require(list(lessons) == codes, "실습 번호 또는 순서")
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     require('src="lessons.js"' in html, "실습 목록 연결")
-    guides = [ROOT / "README.md"]
+    tasks = json.loads((ROOT / "tasks.json").read_text(encoding="utf-8"))
+    require(list(tasks) == codes, "코드 실습 목록")
+    for name in ("lab.py", "factory.py"):
+        require((ROOT / name).is_file(), name)
+    guides = [ROOT / "README.md", ROOT / "industry" / "README.md"]
     for page, code in enumerate(codes, 1):
         lesson = lessons[code]
+        task = tasks[code]
+        for name in (f"starter/{code}.py", f"tests/cases/{code}.json", task["path"]):
+            require((ROOT / name).is_file(), name)
         guide = ROOT / "guides" / f"{code}.md"
         guides.append(guide)
         content = guide.read_text(encoding="utf-8")
@@ -66,7 +73,7 @@ def main():
         video = ROOT / "media" / f"v{i}.mp4"
         with video.open("rb") as stream:
             require(stream.read(8)[4:] == b"ftyp", video.name)
-    print(f"확인 완료: 실습 {len(codes)}개, 영상 10개, 장면과 모델 각 16개, 원본 {len(rows)}개")
+    print(f"확인 완료: 실습 {len(codes)}개, 영상 10개, 기본 장면 16개, 산업 장면 32개, 코드 과제 40개, 원본 {len(rows)}개")
 
 
 if __name__ == "__main__":

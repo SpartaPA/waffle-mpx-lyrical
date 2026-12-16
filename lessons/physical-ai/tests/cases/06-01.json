@@ -1,0 +1,52 @@
+[
+  {
+    "name": "재시도",
+    "inputs": {
+      "events": [
+        [
+          "A",
+          0
+        ],
+        [
+          "A",
+          1
+        ],
+        [
+          "B",
+          1
+        ]
+      ]
+    },
+    "expected": 0.5,
+    "initial": 1.0
+  },
+  {
+    "name": "중복",
+    "inputs": {
+      "events": [
+        [
+          "A",
+          1
+        ],
+        [
+          "B",
+          0
+        ],
+        [
+          "A",
+          1
+        ]
+      ]
+    },
+    "expected": 0.5,
+    "initial": 0.5
+  },
+  {
+    "name": "빈 입력",
+    "inputs": {
+      "events": []
+    },
+    "expected": null,
+    "initial": null
+  }
+]

@@ -1,20 +1,34 @@
 # Physical AI 학생 실습
 
-19~26강과 04-01~07-08의 브라우저 실습 40개입니다. Git과 최신 Chrome 또는 Edge로 시작할 수 있습니다. 기본 실습은 ROS 2나 GPU를 설치하지 않고 진행합니다.
+19~26강과 모듈 04~07의 **코드 실습 40개**입니다. 먼저 오류가 있는 함수를 실행하고 직접 수정합니다. 영상 없이도 148개 기본 시험과 추가 입력 실험을 실행할 수 있습니다. ROS 2와 GPU는 기본 과제에 필요하지 않습니다.
 
 ## 처음 받기
 
-Git이 없으면 [Git 설치 안내](https://git-scm.com/downloads)를 참고하세요. 작업 폴더에서 터미널을 열고 다음 명령을 한 번 실행합니다.
+[Python 3.10 이상](https://www.python.org/downloads/)을 준비하세요. 추가 패키지는 필요 없습니다. Git이 없으면 [Git 설치 안내](https://git-scm.com/downloads)를 참고하세요. 작업 폴더에서 터미널을 열고 다음 명령을 한 번 실행합니다.
 
 ```bash
 git clone --depth 1 -b feature/lesson19-open-rmf https://github.com/SpartaPA/waffle-mpx-lyrical.git
 cd waffle-mpx-lyrical/lessons/physical-ai
 ```
 
-**`index.html`을 더블클릭**하세요. GitHub 웹 화면에서 소스만 보이면 파일을 컴퓨터에 먼저 받으세요. Linux에서는 `xdg-open index.html`, macOS에서는 `open index.html`, Windows PowerShell에서는 `Start-Process .\index.html`로 열 수 있습니다.
+다른 실습은 번호만 바꾸세요. 예를 들어 04-06은 `python3 lab.py 04-06`입니다. Windows에서는 `python3` 대신 `py -3`을 쓰세요.
 
-- Git 없이 시작할 때는 [실습 브랜치 ZIP](https://github.com/SpartaPA/waffle-mpx-lyrical/archive/refs/heads/feature/lesson19-open-rmf.zip)을 내려받아 전부 풀고 `lessons/physical-ai/index.html`을 엽니다. 상대 경로를 사용하므로 폴더 전체를 함께 두세요.
-- 로컬 파일에서 미디어 재생이 제한되면 위 폴더에서 `python3 -m http.server 8019 --bind 127.0.0.1`을 실행하고 [실습 화면](http://127.0.0.1:8019/)을 여세요. Windows에서는 `py -m http.server 8019 --bind 127.0.0.1`을 쓸 수 있습니다. 종료는 Ctrl+C입니다.
+```bash
+python3 --version
+python3 verify.py
+python3 lab.py 19
+```
+
+1. **첫 실행**에서 '수정 필요'가 표시됩니다. 모의 기록 42.015초에서 두 로봇을 모두 주행으로 판정하는 이유를 찾으세요.
+2. **직접 구현**합니다. 편집기에서 `work/19.py`의 `# TODO` 아래를 수정하고 저장하세요. 함수 이름과 매개변수, 시험 파일은 유지하세요.
+3. **재실행**합니다. `python3 lab.py 19`를 다시 실행하면 기존 코드를 유지한 채 기댓값과 비교합니다. `results/19.html`을 열면 시작 코드, 내 코드, 기대값과 수정 내역이 나옵니다.
+4. **추가 실험**을 합니다. `work/19.json`의 WAIT를 DRIVE로 바꾸고 출력을 예측한 다음 명령을 다시 실행하세요. 자유 입력은 기본 시험에 영향을 주지 않습니다.
+5. **제출**할 파일은 `work/19.py`, `work/19.json`, `results/19.json`입니다. 결과가 달라진 이유도 한 줄 덧붙이세요. `work`와 `results`는 Git 추적에서 제외됩니다.
+
+`python3 lab.py`는 전체 목록을 보여 줍니다. 종료 코드는 0이면 기본 시험 통과, 1이면 수정 필요, 2이면 실행 또는 입력 오류입니다. 초기화하려면 작성한 파일을 다른 폴더에 옮기고 실행합니다. `starter`는 원본 보관용입니다. 기본 시험 통과 후에는 직접 만든 예외 입력도 확인하세요.
+
+- Git 없이 시작할 때는 [실습 브랜치 ZIP](https://github.com/SpartaPA/waffle-mpx-lyrical/archive/refs/heads/feature/lesson19-open-rmf.zip)을 내려받아 전부 풀고 `lessons/physical-ai`에서 위 Python 명령을 실행합니다. 상대 경로를 사용하므로 폴더 전체를 함께 두세요.
+- 로컬 파일에서 미디어 재생이 제한되면 실습 폴더에서 `python3 -m http.server 8019 --bind 127.0.0.1`을 실행하고 [실습 화면](http://127.0.0.1:8019/)을 여세요. Windows에서는 `py -m http.server 8019 --bind 127.0.0.1`을 쓸 수 있습니다. 종료는 Ctrl+C입니다.
 
 ## 19강에서 이미 받은 경우
 
@@ -27,14 +41,30 @@ git switch feature/lesson19-open-rmf
 git pull --ff-only
 ```
 
-갱신한 저장소에서 `lessons/physical-ai/index.html`을 엽니다. 기본 브랜치인 `main`에는 이 실습이 없습니다. 브랜치 전환이 어려우면 비어 있는 다른 폴더에서 처음 받기 절차를 사용하세요.
+갱신한 저장소에서 `lessons/physical-ai`에서 위 Python 명령을 실행합니다. 기본 브랜치인 `main`에는 이 실습이 없습니다. 브랜치 전환이 어려우면 비어 있는 다른 폴더에서 처음 받기 절차를 사용하세요.
 
-## 실습과 제출
+## 산업 현장과 추가 실험
+
+[산업 현장 8곳과 장면 32개](industry/README.md)에서 공정별 물체를 확인합니다. `index.html`에서 실습을 선택하면 산업 공정과 실습 방법이 나옵니다.
+
+```bash
+python3 factory.py smt --view occlusion --spacing 0.38
+python3 lab.py 19 --log ../19-open-rmf/example/states.csv
+```
+
+첫 명령은 전자 조립 작업대의 물체 간격을 38 cm로 바꿔 `results/smt_occlusion_0.380.usda`를 만듭니다. Isaac Sim에서 열고 /World/StudyCamera를 선택하세요. 두 번째는 **직접 고친 함수**로 19강 주행 기록 전체를 다시 판정해 `results/19-replay.csv`를 만듭니다. 실물 제어 명령은 보내지 않습니다.
+
+### 데이터의 범위
+
+- 19·26강은 [Open-RMF 모의 실행 기록](../19-open-rmf/example/states.csv)을, 20강은 [물체 목록의 질량](물체%20목록.csv)을, 07-08은 [기존 정책의 8회 평가](../../learning/color-heldout-8601.json)를 활용합니다. 나머지 시험 입력과 추가 경계 사례는 수업용으로 설계했습니다.
+- 시스템별 핵심 기능을 작은 함수로 구현합니다. 07-04에서는 선형 행동 정책을 학습하고 07-05에서는 GAIL의 판별기 한 단계만 다룹니다. 실제 ROS 노드, 장비, Isaac Sim 연동은 해당 환경에서 별도로 확인합니다.
+
+## 선택 활동과 기록
 
 1. **1~6팀** 중 소속 팀을 고르고 **실습 선택**에서 실습 번호를 찾으세요. 해당 경로, 물체 또는 사진이 열립니다.
 2. 기준 조건을 먼저 기록하고 한 번에 한 가지 조건을 바꿔 보세요. **참고 영상**에서 해당 장면을 멈추고 **현재 시각 적기**를 누르면 관찰 시각을 남길 수 있습니다.
 3. **실습 기록**에 바꾼 조건, 관찰한 사실, 판단 근거를 적습니다. 여러 실습에서 같은 사진을 쓰더라도 기록은 팀과 실습 번호별로 구분됩니다.
-4. **결과 CSV 저장**으로 제출용 표를 받고 **이어하기 파일 저장**으로 JSON을 보관합니다. 다른 PC에서는 **불러오기**로 JSON을 선택하세요. 기록은 브라우저와 파일 위치에 따라 달라집니다. 다른 팀과 자동 동기화되지 않습니다.
+4. **결과 CSV 저장**으로 관찰표를 받고 **이어하기 파일 저장**으로 JSON을 보관합니다. 다른 PC에서는 **불러오기**로 JSON을 선택하세요. 기록은 브라우저와 파일 위치에 따라 달라집니다. 다른 팀과 자동 동기화되지 않습니다.
 
 [실습지 40쪽](worksheets.pdf) · [실습 화면 사용 순서](practice.pdf)
 

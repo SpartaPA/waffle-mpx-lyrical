@@ -1,0 +1,72 @@
+[
+  {
+    "name": "우회",
+    "inputs": {
+      "routes": [
+        [
+          "A",
+          4,
+          0.62
+        ],
+        [
+          "B",
+          8,
+          0.92
+        ]
+      ],
+      "margin": 0.1
+    },
+    "expected": "B",
+    "initial": "A"
+  },
+  {
+    "name": "차단",
+    "inputs": {
+      "routes": [
+        [
+          "A",
+          4,
+          0.62
+        ]
+      ],
+      "margin": 0.12
+    },
+    "expected": "정지",
+    "initial": "A"
+  },
+  {
+    "name": "경계",
+    "inputs": {
+      "routes": [
+        [
+          "C",
+          7,
+          0.66
+        ]
+      ],
+      "margin": 0.1
+    },
+    "expected": "C",
+    "initial": "C"
+  },
+  {
+    "name": "동점",
+    "inputs": {
+      "routes": [
+        [
+          "B",
+          4,
+          0.8
+        ],
+        [
+          "A",
+          4,
+          0.8
+        ]
+      ],
+      "margin": 0.1
+    },
+    "expected": "A",
+    "initial": "A"
+  }
+]

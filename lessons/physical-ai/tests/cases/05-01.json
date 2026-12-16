@@ -1,0 +1,72 @@
+[
+  {
+    "name": "혼합",
+    "inputs": {
+      "signals": [
+        [
+          "live",
+          14,
+          2
+        ],
+        [
+          "prediction",
+          15,
+          3
+        ]
+      ],
+      "now": 15
+    },
+    "expected": 2,
+    "initial": 3
+  },
+  {
+    "name": "중단",
+    "inputs": {
+      "signals": [
+        [
+          "live",
+          11,
+          4
+        ]
+      ],
+      "now": 15
+    },
+    "expected": null,
+    "initial": 4
+  },
+  {
+    "name": "순서 뒤집힘",
+    "inputs": {
+      "signals": [
+        [
+          "live",
+          14,
+          5
+        ],
+        [
+          "live",
+          13,
+          3
+        ]
+      ],
+      "now": 15
+    },
+    "expected": 5,
+    "initial": 5
+  },
+  {
+    "name": "미래",
+    "inputs": {
+      "signals": [
+        [
+          "live",
+          16,
+          4
+        ]
+      ],
+      "now": 15
+    },
+    "expected": null,
+    "initial": 4
+  }
+]

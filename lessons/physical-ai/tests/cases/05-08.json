@@ -1,0 +1,89 @@
+[
+  {
+    "name": "초보자",
+    "inputs": {
+      "actions": [
+        [
+          true,
+          7
+        ],
+        [
+          false,
+          53
+        ],
+        [
+          true,
+          9
+        ]
+      ]
+    },
+    "expected": [
+      0.6666666666666666,
+      8.0
+    ],
+    "initial": [
+      1.0,
+      9
+    ]
+  },
+  {
+    "name": "전원 오답",
+    "inputs": {
+      "actions": [
+        [
+          false,
+          3
+        ]
+      ]
+    },
+    "expected": [
+      0.0,
+      null
+    ],
+    "initial": [
+      1.0,
+      3
+    ]
+  },
+  {
+    "name": "빈 기록",
+    "inputs": {
+      "actions": []
+    },
+    "expected": [
+      null,
+      null
+    ],
+    "initial": [
+      null,
+      null
+    ]
+  },
+  {
+    "name": "이상치",
+    "inputs": {
+      "actions": [
+        [
+          true,
+          60
+        ],
+        [
+          true,
+          4
+        ],
+        [
+          true,
+          5
+        ]
+      ]
+    },
+    "expected": [
+      1.0,
+      5
+    ],
+    "initial": [
+      1.0,
+      5
+    ]
+  }
+]

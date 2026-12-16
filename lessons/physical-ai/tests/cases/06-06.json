@@ -1,0 +1,92 @@
+[
+  {
+    "name": "이전 세대",
+    "inputs": {
+      "lease": [
+        "B",
+        8,
+        50
+      ],
+      "requests": [
+        [
+          "B",
+          7,
+          46
+        ],
+        [
+          "B",
+          8,
+          48
+        ]
+      ]
+    },
+    "expected": [
+      false,
+      true
+    ],
+    "initial": [
+      true,
+      true
+    ]
+  },
+  {
+    "name": "만료",
+    "inputs": {
+      "lease": [
+        "B",
+        8,
+        50
+      ],
+      "requests": [
+        [
+          "B",
+          8,
+          50
+        ],
+        [
+          "A",
+          8,
+          20
+        ]
+      ]
+    },
+    "expected": [
+      false,
+      false
+    ],
+    "initial": [
+      true,
+      false
+    ]
+  },
+  {
+    "name": "인계",
+    "inputs": {
+      "lease": [
+        "A",
+        9,
+        70
+      ],
+      "requests": [
+        [
+          "B",
+          8,
+          55
+        ],
+        [
+          "A",
+          9,
+          68
+        ]
+      ]
+    },
+    "expected": [
+      false,
+      true
+    ],
+    "initial": [
+      false,
+      true
+    ]
+  }
+]

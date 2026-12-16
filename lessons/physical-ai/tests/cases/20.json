@@ -1,0 +1,114 @@
+[
+  {
+    "name": "과자 상자",
+    "inputs": {
+      "kg": 0.679,
+      "fleet": [
+        [
+          "waffle1",
+          12,
+          20,
+          1
+        ],
+        [
+          "waffle2",
+          19,
+          3,
+          1
+        ],
+        [
+          "waffle3",
+          16,
+          4,
+          1
+        ]
+      ]
+    },
+    "expected": "waffle3",
+    "initial": "waffle1"
+  },
+  {
+    "name": "빨간 포장 상자",
+    "inputs": {
+      "kg": 2.791,
+      "fleet": [
+        [
+          "waffle1",
+          12,
+          20,
+          1
+        ],
+        [
+          "waffle2",
+          19,
+          3,
+          1
+        ],
+        [
+          "waffle3",
+          16,
+          4,
+          1
+        ]
+      ]
+    },
+    "expected": "보류",
+    "initial": "waffle1"
+  },
+  {
+    "name": "증설 후",
+    "inputs": {
+      "kg": 2.791,
+      "fleet": [
+        [
+          "waffle1",
+          12,
+          20,
+          1
+        ],
+        [
+          "waffle2",
+          19,
+          3,
+          1
+        ],
+        [
+          "waffle3",
+          16,
+          4,
+          1
+        ],
+        [
+          "waffle4",
+          25,
+          8,
+          3
+        ]
+      ]
+    },
+    "expected": "waffle4",
+    "initial": "waffle1"
+  },
+  {
+    "name": "동점",
+    "inputs": {
+      "kg": 1,
+      "fleet": [
+        [
+          "B",
+          1,
+          2,
+          1
+        ],
+        [
+          "A",
+          2,
+          1,
+          1
+        ]
+      ]
+    },
+    "expected": "A",
+    "initial": "B"
+  }
+]

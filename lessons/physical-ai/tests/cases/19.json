@@ -1,0 +1,116 @@
+[
+  {
+    "name": "모의 로그 42.015초",
+    "inputs": {
+      "robots": [
+        [
+          "waffle1",
+          "GAP",
+          "0"
+        ],
+        [
+          "waffle2",
+          "WAIT",
+          "0"
+        ]
+      ]
+    },
+    "expected": {
+      "waffle1": "보고 중단",
+      "waffle2": "대기"
+    },
+    "initial": {
+      "waffle1": "주행",
+      "waffle2": "주행"
+    }
+  },
+  {
+    "name": "시작 전",
+    "inputs": {
+      "robots": [
+        [
+          "waffle1",
+          "IDLE",
+          "-"
+        ],
+        [
+          "waffle2",
+          "IDLE",
+          "-"
+        ]
+      ]
+    },
+    "expected": {
+      "waffle1": "유휴",
+      "waffle2": "유휴"
+    },
+    "initial": {
+      "waffle1": "유휴",
+      "waffle2": "유휴"
+    }
+  },
+  {
+    "name": "운반 중",
+    "inputs": {
+      "robots": [
+        [
+          "waffle1",
+          "DRIVE",
+          "0"
+        ],
+        [
+          "waffle2",
+          "WAIT",
+          "0"
+        ]
+      ]
+    },
+    "expected": {
+      "waffle1": "주행",
+      "waffle2": "대기"
+    },
+    "initial": {
+      "waffle1": "주행",
+      "waffle2": "주행"
+    }
+  },
+  {
+    "name": "4대 통신 시험",
+    "inputs": {
+      "robots": [
+        [
+          "waffle1",
+          "GAP",
+          "2"
+        ],
+        [
+          "waffle2",
+          "DRIVE",
+          "2"
+        ],
+        [
+          "waffle3",
+          "FAULT",
+          "2"
+        ],
+        [
+          "waffle4",
+          "IDLE",
+          "2"
+        ]
+      ]
+    },
+    "expected": {
+      "waffle1": "보고 중단",
+      "waffle2": "주행",
+      "waffle3": "미확인",
+      "waffle4": "유휴"
+    },
+    "initial": {
+      "waffle1": "주행",
+      "waffle2": "주행",
+      "waffle3": "주행",
+      "waffle4": "주행"
+    }
+  }
+]

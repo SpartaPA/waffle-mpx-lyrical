@@ -1,0 +1,65 @@
+[
+  {
+    "name": "겹침",
+    "inputs": {
+      "spans": [
+        [
+          8,
+          12
+        ],
+        [
+          1,
+          10
+        ],
+        [
+          15,
+          20
+        ]
+      ]
+    },
+    "expected": 16,
+    "initial": 18
+  },
+  {
+    "name": "포함",
+    "inputs": {
+      "spans": [
+        [
+          4,
+          6
+        ],
+        [
+          0,
+          20
+        ]
+      ]
+    },
+    "expected": 20,
+    "initial": 22
+  },
+  {
+    "name": "맞닿음",
+    "inputs": {
+      "spans": [
+        [
+          0,
+          4
+        ],
+        [
+          4,
+          10
+        ]
+      ]
+    },
+    "expected": 10,
+    "initial": 10
+  },
+  {
+    "name": "빈 기록",
+    "inputs": {
+      "spans": []
+    },
+    "expected": 0,
+    "initial": 0
+  }
+]

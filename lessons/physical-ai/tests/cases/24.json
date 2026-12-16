@@ -1,0 +1,71 @@
+[
+  {
+    "name": "위치 미확인",
+    "inputs": {
+      "now": 9,
+      "expires": 8,
+      "clear": null,
+      "exit_free": true,
+      "queue": [
+        "B"
+      ]
+    },
+    "expected": "대기",
+    "initial": "B"
+  },
+  {
+    "name": "출구 막힘",
+    "inputs": {
+      "now": 9,
+      "expires": 8,
+      "clear": true,
+      "exit_free": false,
+      "queue": [
+        "B"
+      ]
+    },
+    "expected": "대기",
+    "initial": "B"
+  },
+  {
+    "name": "만료 경계",
+    "inputs": {
+      "now": 8,
+      "expires": 8,
+      "clear": true,
+      "exit_free": true,
+      "queue": [
+        "B",
+        "A"
+      ]
+    },
+    "expected": "B",
+    "initial": "B"
+  },
+  {
+    "name": "예약 중",
+    "inputs": {
+      "now": 7,
+      "expires": 8,
+      "clear": true,
+      "exit_free": true,
+      "queue": [
+        "B"
+      ]
+    },
+    "expected": "대기",
+    "initial": "대기"
+  },
+  {
+    "name": "빈 대기열",
+    "inputs": {
+      "now": 9,
+      "expires": 8,
+      "clear": true,
+      "exit_free": true,
+      "queue": []
+    },
+    "expected": "대기",
+    "initial": "대기"
+  }
+]

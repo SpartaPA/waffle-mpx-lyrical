@@ -1,0 +1,91 @@
+[
+  {
+    "name": "재전송",
+    "inputs": {
+      "events": [
+        [
+          "A",
+          "START",
+          0
+        ],
+        [
+          "A",
+          "DONE",
+          8
+        ],
+        [
+          "B",
+          "TF_FAIL",
+          2
+        ]
+      ]
+    },
+    "expected": [
+      0.5,
+      8.0
+    ],
+    "initial": [
+      0.3333333333333333,
+      8.0
+    ]
+  },
+  {
+    "name": "성공 없음",
+    "inputs": {
+      "events": [
+        [
+          "A",
+          "TF_FAIL",
+          4
+        ]
+      ]
+    },
+    "expected": [
+      0.0,
+      null
+    ],
+    "initial": [
+      0.0,
+      null
+    ]
+  },
+  {
+    "name": "두 성공",
+    "inputs": {
+      "events": [
+        [
+          "A",
+          "DONE",
+          2
+        ],
+        [
+          "B",
+          "DONE",
+          6
+        ]
+      ]
+    },
+    "expected": [
+      1.0,
+      4.0
+    ],
+    "initial": [
+      1.0,
+      4.0
+    ]
+  },
+  {
+    "name": "빈 로그",
+    "inputs": {
+      "events": []
+    },
+    "expected": [
+      null,
+      null
+    ],
+    "initial": [
+      null,
+      null
+    ]
+  }
+]

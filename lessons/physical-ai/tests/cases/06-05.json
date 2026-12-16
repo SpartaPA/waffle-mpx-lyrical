@@ -1,0 +1,65 @@
+[
+  {
+    "name": "재시작만",
+    "inputs": {
+      "events": [
+        [
+          "DOWN",
+          3
+        ],
+        [
+          "RESTART",
+          7
+        ]
+      ]
+    },
+    "expected": null,
+    "initial": 4
+  },
+  {
+    "name": "검증 성공",
+    "inputs": {
+      "events": [
+        [
+          "DOWN",
+          4
+        ],
+        [
+          "RESTART",
+          14
+        ],
+        [
+          "VERIFY_OK",
+          33
+        ]
+      ]
+    },
+    "expected": 29,
+    "initial": 10
+  },
+  {
+    "name": "이전 기록",
+    "inputs": {
+      "events": [
+        [
+          "VERIFY_OK",
+          3
+        ],
+        [
+          "DOWN",
+          5
+        ],
+        [
+          "DOWN",
+          8
+        ],
+        [
+          "VERIFY_OK",
+          37
+        ]
+      ]
+    },
+    "expected": 32,
+    "initial": null
+  }
+]

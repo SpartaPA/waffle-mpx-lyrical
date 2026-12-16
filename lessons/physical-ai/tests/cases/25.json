@@ -1,0 +1,70 @@
+[
+  {
+    "name": "다른 기체",
+    "inputs": {
+      "ticket": [
+        "A",
+        3
+      ],
+      "request": [
+        "B",
+        3
+      ],
+      "now": 32,
+      "expires": 40
+    },
+    "expected": "대상 불일치",
+    "initial": "승인"
+  },
+  {
+    "name": "다른 설정",
+    "inputs": {
+      "ticket": [
+        "A",
+        3
+      ],
+      "request": [
+        "A",
+        2
+      ],
+      "now": 35,
+      "expires": 40
+    },
+    "expected": "버전 불일치",
+    "initial": "승인"
+  },
+  {
+    "name": "만료 경계",
+    "inputs": {
+      "ticket": [
+        "A",
+        3
+      ],
+      "request": [
+        "A",
+        3
+      ],
+      "now": 40,
+      "expires": 40
+    },
+    "expected": "만료",
+    "initial": "승인"
+  },
+  {
+    "name": "정상",
+    "inputs": {
+      "ticket": [
+        "A",
+        3
+      ],
+      "request": [
+        "A",
+        3
+      ],
+      "now": 39,
+      "expires": 40
+    },
+    "expected": "승인",
+    "initial": "승인"
+  }
+]

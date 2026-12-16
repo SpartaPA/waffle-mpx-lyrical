@@ -1,0 +1,86 @@
+[
+  {
+    "name": "섞인 조합",
+    "inputs": {
+      "approved": [
+        "M2",
+        "C7",
+        "A"
+      ],
+      "previous": [
+        "M1",
+        "C5"
+      ],
+      "request": [
+        "M2",
+        "C5",
+        "A"
+      ]
+    },
+    "expected": "보류",
+    "initial": "배포"
+  },
+  {
+    "name": "범위 밖",
+    "inputs": {
+      "approved": [
+        "M2",
+        "C7",
+        "A"
+      ],
+      "previous": [
+        "M1",
+        "C5"
+      ],
+      "request": [
+        "M2",
+        "C7",
+        "B"
+      ]
+    },
+    "expected": "보류",
+    "initial": "배포"
+  },
+  {
+    "name": "검증 조합",
+    "inputs": {
+      "approved": [
+        "M2",
+        "C7",
+        "A"
+      ],
+      "previous": [
+        "M1",
+        "C5"
+      ],
+      "request": [
+        "M1",
+        "C5",
+        "A"
+      ]
+    },
+    "expected": "복구",
+    "initial": "보류"
+  },
+  {
+    "name": "정상",
+    "inputs": {
+      "approved": [
+        "M2",
+        "C7",
+        "A"
+      ],
+      "previous": [
+        "M1",
+        "C5"
+      ],
+      "request": [
+        "M2",
+        "C7",
+        "A"
+      ]
+    },
+    "expected": "배포",
+    "initial": "배포"
+  }
+]

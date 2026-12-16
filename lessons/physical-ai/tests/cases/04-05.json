@@ -1,0 +1,66 @@
+[
+  {
+    "name": "정상",
+    "inputs": {
+      "cells": 80,
+      "resolution": 0.05,
+      "drift": 0.05
+    },
+    "expected": [
+      true,
+      true
+    ],
+    "initial": [
+      false,
+      true
+    ]
+  },
+  {
+    "name": "재시작",
+    "inputs": {
+      "cells": 80,
+      "resolution": 0.05,
+      "drift": 0.3
+    },
+    "expected": [
+      true,
+      false
+    ],
+    "initial": [
+      false,
+      true
+    ]
+  },
+  {
+    "name": "축척",
+    "inputs": {
+      "cells": 80,
+      "resolution": 0.1,
+      "drift": 0.02
+    },
+    "expected": [
+      false,
+      true
+    ],
+    "initial": [
+      false,
+      true
+    ]
+  },
+  {
+    "name": "경계",
+    "inputs": {
+      "cells": 79,
+      "resolution": 0.05,
+      "drift": 0.1
+    },
+    "expected": [
+      true,
+      true
+    ],
+    "initial": [
+      false,
+      true
+    ]
+  }
+]

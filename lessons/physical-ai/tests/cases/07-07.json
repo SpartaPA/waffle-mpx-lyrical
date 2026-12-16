@@ -1,0 +1,71 @@
+[
+  {
+    "name": "단위",
+    "inputs": {
+      "pairs": [
+        [
+          0.1,
+          105
+        ],
+        [
+          0.23,
+          215
+        ]
+      ]
+    },
+    "expected": [
+      5.0,
+      -15.0
+    ],
+    "initial": [
+      104.9,
+      214.77
+    ]
+  },
+  {
+    "name": "결측",
+    "inputs": {
+      "pairs": [
+        [
+          null,
+          10
+        ],
+        [
+          0.7,
+          null
+        ],
+        [
+          0.02,
+          0
+        ]
+      ]
+    },
+    "expected": [
+      null,
+      null,
+      -20.0
+    ],
+    "initial": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "name": "동일",
+    "inputs": {
+      "pairs": [
+        [
+          0.25,
+          250
+        ]
+      ]
+    },
+    "expected": [
+      0.0
+    ],
+    "initial": [
+      249.75
+    ]
+  }
+]

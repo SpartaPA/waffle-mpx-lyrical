@@ -1,0 +1,42 @@
+[
+  {
+    "name": "긴 전송",
+    "inputs": {
+      "made": 900,
+      "received": 1780,
+      "now": 1800
+    },
+    "expected": "지연",
+    "initial": "최신"
+  },
+  {
+    "name": "화면 대기",
+    "inputs": {
+      "made": 100,
+      "received": 130,
+      "now": 800
+    },
+    "expected": "지연",
+    "initial": "지연"
+  },
+  {
+    "name": "순서 오류",
+    "inputs": {
+      "made": 120,
+      "received": 110,
+      "now": 130
+    },
+    "expected": "시계 오류",
+    "initial": "최신"
+  },
+  {
+    "name": "경계",
+    "inputs": {
+      "made": 1300,
+      "received": 1700,
+      "now": 1800
+    },
+    "expected": "최신",
+    "initial": "최신"
+  }
+]

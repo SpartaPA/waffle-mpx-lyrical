@@ -1,0 +1,99 @@
+[
+  {
+    "name": "조기 정지",
+    "inputs": {
+      "actions": [
+        "A",
+        "STOP",
+        "C"
+      ],
+      "k": 3,
+      "period_ms": 50
+    },
+    "expected": [
+      [
+        "A"
+      ],
+      50
+    ],
+    "initial": [
+      [
+        "A",
+        "STOP",
+        "C"
+      ],
+      150
+    ]
+  },
+  {
+    "name": "짧은 예측",
+    "inputs": {
+      "actions": [
+        "A",
+        "B"
+      ],
+      "k": 5,
+      "period_ms": 40
+    },
+    "expected": [
+      [
+        "A",
+        "B"
+      ],
+      80
+    ],
+    "initial": [
+      [
+        "A",
+        "B"
+      ],
+      80
+    ]
+  },
+  {
+    "name": "재관측",
+    "inputs": {
+      "actions": [
+        "A",
+        "B",
+        "C"
+      ],
+      "k": 1,
+      "period_ms": 20
+    },
+    "expected": [
+      [
+        "A"
+      ],
+      20
+    ],
+    "initial": [
+      [
+        "A",
+        "B",
+        "C"
+      ],
+      60
+    ]
+  },
+  {
+    "name": "즉시 정지",
+    "inputs": {
+      "actions": [
+        "STOP"
+      ],
+      "k": 1,
+      "period_ms": 20
+    },
+    "expected": [
+      [],
+      0
+    ],
+    "initial": [
+      [
+        "STOP"
+      ],
+      20
+    ]
+  }
+]

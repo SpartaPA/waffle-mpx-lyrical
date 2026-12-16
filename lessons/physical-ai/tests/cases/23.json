@@ -1,0 +1,90 @@
+[
+  {
+    "name": "90도",
+    "inputs": {
+      "leader": [
+        2,
+        3
+      ],
+      "offset": [
+        0.5,
+        -1
+      ],
+      "degrees": 90
+    },
+    "expected": [
+      3.0,
+      3.5
+    ],
+    "initial": [
+      2.5,
+      2
+    ]
+  },
+  {
+    "name": "0도",
+    "inputs": {
+      "leader": [
+        2,
+        3
+      ],
+      "offset": [
+        0.5,
+        -1
+      ],
+      "degrees": 0
+    },
+    "expected": [
+      2.5,
+      2.0
+    ],
+    "initial": [
+      2.5,
+      2
+    ]
+  },
+  {
+    "name": "-90도",
+    "inputs": {
+      "leader": [
+        2,
+        3
+      ],
+      "offset": [
+        0.5,
+        -1
+      ],
+      "degrees": -90
+    },
+    "expected": [
+      1.0,
+      2.5
+    ],
+    "initial": [
+      2.5,
+      2
+    ]
+  },
+  {
+    "name": "37도",
+    "inputs": {
+      "leader": [
+        2,
+        3
+      ],
+      "offset": [
+        0.5,
+        -1
+      ],
+      "degrees": 37
+    },
+    "expected": [
+      3.0011,
+      2.5023
+    ],
+    "initial": [
+      2.5,
+      2
+    ]
+  }
+]

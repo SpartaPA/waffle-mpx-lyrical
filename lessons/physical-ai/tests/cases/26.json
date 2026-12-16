@@ -1,0 +1,81 @@
+[
+  {
+    "name": "1대",
+    "inputs": {
+      "done": 4,
+      "seconds": 123.9,
+      "wait": 3.3,
+      "count": 1
+    },
+    "expected": [
+      1.94,
+      3.3
+    ],
+    "initial": [
+      0.03,
+      3.3
+    ]
+  },
+  {
+    "name": "2대",
+    "inputs": {
+      "done": 4,
+      "seconds": 68.1,
+      "wait": 18.0,
+      "count": 2
+    },
+    "expected": [
+      3.52,
+      9.0
+    ],
+    "initial": [
+      0.06,
+      18.0
+    ]
+  },
+  {
+    "name": "3대",
+    "inputs": {
+      "done": 4,
+      "seconds": 75.4,
+      "wait": 55.1,
+      "count": 3
+    },
+    "expected": [
+      3.18,
+      18.37
+    ],
+    "initial": [
+      0.05,
+      55.1
+    ]
+  },
+  {
+    "name": "4대",
+    "inputs": {
+      "done": 4,
+      "seconds": 67.6,
+      "wait": 75.8,
+      "count": 4
+    },
+    "expected": [
+      3.55,
+      18.95
+    ],
+    "initial": [
+      0.06,
+      75.8
+    ]
+  },
+  {
+    "name": "빈 기록",
+    "inputs": {
+      "done": 0,
+      "seconds": 0,
+      "wait": 0,
+      "count": 0
+    },
+    "expected": null,
+    "initial": null
+  }
+]

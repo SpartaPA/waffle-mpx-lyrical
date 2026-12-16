@@ -1,0 +1,71 @@
+[
+  {
+    "name": "경계 반복",
+    "inputs": {
+      "values": [
+        80,
+        79,
+        80,
+        70,
+        69
+      ]
+    },
+    "expected": [
+      true,
+      true,
+      true,
+      true,
+      false
+    ],
+    "initial": [
+      true,
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  {
+    "name": "낮은 값",
+    "inputs": {
+      "values": [
+        69,
+        70,
+        75
+      ]
+    },
+    "expected": [
+      false,
+      false,
+      false
+    ],
+    "initial": [
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "name": "회복",
+    "inputs": {
+      "values": [
+        91,
+        72,
+        63,
+        71
+      ]
+    },
+    "expected": [
+      true,
+      true,
+      false,
+      false
+    ],
+    "initial": [
+      true,
+      false,
+      false,
+      false
+    ]
+  }
+]

@@ -1,0 +1,47 @@
+[
+  {
+    "name": "비정렬",
+    "inputs": {
+      "physics": 120,
+      "sensors": [
+        30,
+        20
+      ]
+    },
+    "expected": 12,
+    "initial": 6
+  },
+  {
+    "name": "정렬",
+    "inputs": {
+      "physics": 120,
+      "sensors": [
+        30,
+        15
+      ]
+    },
+    "expected": 8,
+    "initial": 8
+  },
+  {
+    "name": "불가",
+    "inputs": {
+      "physics": 120,
+      "sensors": [
+        25,
+        30
+      ]
+    },
+    "expected": null,
+    "initial": null
+  },
+  {
+    "name": "장치 없음",
+    "inputs": {
+      "physics": 60,
+      "sensors": []
+    },
+    "expected": null,
+    "initial": null
+  }
+]
