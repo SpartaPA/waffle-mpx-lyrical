@@ -51,12 +51,8 @@ python3 demo.py --robots 4 --web
 
 ```bash
 # 관제용 터미널 A, B, C마다
-source ~/waffle_mpx/src/tools/lyrical_env.bash
 cd ~/waffle_mpx/src/lessons/19-open-rmf
-source ./env.bash
-unset ROS_AUTOMATIC_DISCOVERY_RANGE ROS_LOCALHOST_ONLY
-export ROS_DOMAIN_ID=29
-export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+source ../../tools/waffle_env.bash rmf
 ```
 
 ```bash
@@ -67,9 +63,9 @@ ros2 launch "$PWD/core.launch.py" web:=true
 
 ```bash
 # B에서 읽기 전용 확인
-python3 fleet.py --mode nav2 --robots 1 --graph lab.site.yaml
+python3 fleet.py --mode nav2 --names waffle1 --graph lab.site.yaml
 # 현장 점검 후에만 주행 허용
-python3 fleet.py --mode nav2 --robots 1 --graph lab.site.yaml --web --enable-motion
+python3 fleet.py --mode nav2 --names waffle1 --graph lab.site.yaml --web --enable-motion
 ```
 
 C 또는 웹에서 한 번만 요청합니다. 실물 주행 중에는 수업 담당자 한 명이 요청과 취소를 관리합니다. 작업을 종료하고 정지를 확인한 뒤 B와 A를 순서대로 닫고 아래 명령으로 웹도 종료합니다.

@@ -4,9 +4,11 @@
 
 ## 1. 로봇마다 ROS 도메인을 분리하기
 
+[설치와 빌드](INSTALL.md#7-실물-장비)를 마치고 새 Bash 터미널에서 시작합니다. Pi마다 번호 스티커를 붙이고 한 네트워크에서 한 번호를 한 번만 씁니다. 실습용 이름은 사용자가 정합니다. 하드웨어 시리얼 번호와 자동으로 연결되지는 않습니다.
+
 모든 Waffle이 `/tf`, `/odom`, `/scan`, `/navigate_to_pose`를 사용합니다. 각 Pi와 해당 Nav2만 같은 도메인을 공유합니다. 관제 PC의 `fleet.py`가 로봇마다 독립적인 `rclpy.Context`와 TF 버퍼를 만들어 연결합니다.
 
-| 대상 | ROS_DOMAIN_ID 예시 | 어디서 실행하나 |
+| 대상 | 기본 ROS_DOMAIN_ID | 어디서 실행하나 |
 |---|---:|---|
 | Open-RMF 코어, 어댑터, 작업 요청 | 29 | 관제 PC |
 | waffle1 / home1 | 51 | Pi 1과 PC의 Nav2 1, RViz 1 |
@@ -15,39 +17,45 @@
 | waffle4 / home4 | 54 | Pi 4와 PC의 Nav2 4, RViz 4 |
 
 - [관제 PC와 Pi의 설치·빌드·확인](INSTALL.md#7-실물-장비)과 [실물 기동과 펌웨어 준비](../../README.md#실물-기동과-펌웨어)를 완료합니다. Open-RMF는 관제 PC에 설치합니다.
-- 같은 네트워크에서 다른 조와 겹치지 않는 번호를 고릅니다. 모의 실습에 쓴 `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`는 **실물용 터미널에서 해제**합니다. 동일한 DDS 설정을 쓰고 모든 PC와 Pi의 시계를 동기화합니다. 인터넷으로 로봇을 제어하는 구성은 이 실습에서 다루지 않습니다.
+- 같은 네트워크에서 다른 조와 도메인이 겹치면 먼저 네트워크를 분리합니다. 모의 실습에 쓴 `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`는 **실물용 터미널에서 해제**합니다. 동일한 DDS 설정을 쓰고 모든 PC와 Pi의 시계를 동기화합니다. 인터넷으로 로봇을 제어하는 구성은 이 실습에서 다루지 않습니다.
 - 팔을 접고 작업 공간을 비웁니다. 실제 로봇을 볼 수 있고 즉시 정지시킬 수 있는 담당자를 둡니다. 시동 시 팔이 움직일 수 있습니다. 자신의 장비에서 사용할 정지 수단을 먼저 확인합니다.
 - [저장소의 지도 작성·저장 절차](../../README.md#주행과-조작)를 따라 한 번 만든 지도 YAML과 이미지 파일을 모든 Nav2 인스턴스에 사용합니다. 원점, 축 방향, 해상도가 모두 같아야 합니다. 매핑용 Cartographer를 종료합니다.
 
 ## 2. 각 Pi와 Nav2 시작
 
-아래는 waffle1 예시입니다. 다른 로봇은 **세 터미널 모두** 번호를 52, 53, 54로 바꿉니다. 로봇별로 Nav2 한 세트만 띄웁니다. 장치 경로는 각 Pi에서 확인합니다.
+[waffle_env.bash](../../tools/waffle_env.bash)는 ROS와 워크스페이스를 읽고 현재 터미널의 `WAFFLE_NAME`, `ROS_DOMAIN_ID`, Fast DDS 설정을 맞춥니다. 모의 실습 전용 통신 범위도 해제합니다. `rmf`를 선택하면 기체 이름을 해제하고 관제 도메인 29와 RMF 환경을 불러옵니다. 스크립트 자체는 모터를 구동하지 않습니다.
+
+**Pi에 번호 저장하기 (선택)** · Pi 1의 `~/.bashrc`에 아래 한 줄을 넣습니다. 이미 같은 변수가 있으면 그 줄을 고칩니다. Pi 2~4는 각각 `waffle2`, `waffle3`, `waffle4`로 바꿉니다. 여러 대를 띄우는 관제 PC에는 한 기체 이름을 고정하지 않습니다.
+
+```bash
+export WAFFLE_NAME=waffle1
+```
+
+새 터미널에서 `source ~/waffle_mpx/src/tools/waffle_env.bash`만 실행하면 저장한 이름을 읽습니다. 이름을 직접 지정하면 그 터미널에 지정한 값이 적용됩니다. 환경을 바꾸기 전에는 기존 로봇 프로세스를 정상 종료합니다. 다른 셸에서 환경을 바꿔도 이미 실행 중인 노드는 바뀌지 않습니다.
+
+아래는 waffle1 예시입니다. 다른 로봇은 **세 터미널 모두** 같은 이름으로 바꿉니다. 로봇별로 Nav2 한 세트만 띄웁니다. `ls -l /dev/serial/by-id /dev/serial/by-path`로 장치 포트를 대조하세요. 각 단계에서 환경 설정이 실패하면 다음 명령을 실행하지 않습니다.
 
 **Pi 1**
 
 ```bash
-source ~/waffle_mpx/src/tools/lyrical_env.bash
-unset ROS_AUTOMATIC_DISCOVERY_RANGE ROS_LOCALHOST_ONLY
-export ROS_DOMAIN_ID=51
-ros2 launch turtlebot3_manipulation_bringup robot.launch.py mode:=hardware \
+source ~/waffle_mpx/src/tools/waffle_env.bash waffle1 &&
+ros2 launch turtlebot3_manipulation_bringup robot.launch.py mode:=hardware robot_name:="$WAFFLE_NAME" \
   opencr_port:=/dev/ttyACM0 lidar_port:=/dev/ttyUSB0
 ```
+
+`robot_name`을 생략하면 `WAFFLE_NAME`을 읽습니다. 두 값이 다르거나 현재 도메인이 선택한 기체와 다르면 기동을 거부합니다. 기존의 이름 없는 단독 기동도 지원합니다. 번호를 쓰는 실습에서는 반드시 위 설정을 적용합니다. 기체가 올라간 후 해당 도메인에서 `ros2 node list`에 `/waffle1_state_publisher`가 하나 보이는지 확인합니다.
 
 **관제 PC의 Nav2 1 터미널**
 
 ```bash
-source ~/waffle_mpx/src/tools/lyrical_env.bash
-unset ROS_AUTOMATIC_DISCOVERY_RANGE ROS_LOCALHOST_ONLY
-export ROS_DOMAIN_ID=51
+source ~/waffle_mpx/src/tools/waffle_env.bash waffle1 &&
 ros2 launch turtlebot3_manipulation_bringup navigation.launch.py map:="$HOME/waffle_map.yaml"
 ```
 
 **관제 PC의 RViz 1 터미널**
 
 ```bash
-source ~/waffle_mpx/src/tools/lyrical_env.bash
-unset ROS_AUTOMATIC_DISCOVERY_RANGE ROS_LOCALHOST_ONLY
-export ROS_DOMAIN_ID=51
+source ~/waffle_mpx/src/tools/waffle_env.bash waffle1
 ros2 lifecycle get /bt_navigator
 ros2 action info /navigate_to_pose
 rviz2 -d "$(ros2 pkg prefix --share nav2_bringup)/rviz/nav2_default_view.rviz"
@@ -77,17 +85,18 @@ cp -n config/graph.yaml lab.site.yaml
 관제 PC에서 **RMF용 터미널 A, B, C마다** 아래를 실행합니다. 로봇의 51~54와 구분합니다. 모의 실습 프로세스는 먼저 종료합니다.
 
 ```bash
-source ~/waffle_mpx/src/tools/lyrical_env.bash
-unset ROS_AUTOMATIC_DISCOVERY_RANGE ROS_LOCALHOST_ONLY
-export ROS_DOMAIN_ID=29
 cd ~/waffle_mpx/src/lessons/19-open-rmf
-source ./env.bash
+source ../../tools/waffle_env.bash rmf
 ```
+
+**번호만 먼저 확인하기** · 현장 그래프 작성 전에도 Nav2와 위치 추정이 준비되어 있다면 `python3 fleet.py --mode nav2 --names waffle3`로 3호기만 확인할 수 있습니다. 이때 출력하는 `home_error`는 예제 지도 기준입니다. 현장 지도 적용 후 다시 확인합니다.
+
+`--names`는 기체별 도메인에서 `/robot_description` 발행 노드 이름과 수를 검사합니다. 누락·중복·불일치가 있으면 등록을 거부합니다. 등록 후에도 이 조건을 확인합니다. 같은 기체에 붙인 번호가 실제 스티커와 일치하는지 확인하고 각 Pi를 한 대씩 켜서 검증하세요.
 
 **B에서 먼저 연결 확인** · 코어가 없어도 동작합니다. 아래 명령은 Nav2 목표를 보내지 않고 종료합니다.
 
 ```bash
-python3 fleet.py --mode nav2 --robots 1 --graph lab.site.yaml
+python3 fleet.py --mode nav2 --names waffle1 --graph lab.site.yaml
 ```
 
 `domain`, `map=(x,y,yaw)`, `age`, `home_error`를 RViz와 대조합니다. 읽기 전용에서는 출발점 오차가 커도 값을 보여 줍니다. 목표 전송을 허용할 때는 각 출발점에서 0.35m 이내여야 합니다. 이 검사는 좌표 보정이나 장애물 검사를 대신할 수 없습니다.
@@ -101,7 +110,7 @@ ros2 launch "$PWD/core.launch.py"
 **B에서 주행 허용** · 원본 예제 그래프와 내용이 같은 복사본은 거부합니다. `READY nav2 waffle1`이 나오면 이 도메인의 RMF 요청이 실제 이동을 시작할 수 있습니다.
 
 ```bash
-python3 fleet.py --mode nav2 --robots 1 --graph lab.site.yaml --enable-motion
+python3 fleet.py --mode nav2 --names waffle1 --graph lab.site.yaml --enable-motion
 ```
 
 **C에서 1번 로봇에 지시**
@@ -112,16 +121,18 @@ python3 task.py cross 1
 
 작업이 끝나고 로봇이 실제로 도착했는지 확인합니다. 복귀 경로도 확인한 뒤 `python3 task.py patrol home1 --robot waffle1`으로 복귀시킬 수 있습니다. 새 회차에서는 모든 로봇이 정지한 뒤 B를 종료하고, 출발점에 다시 배치합니다.
 
-**2~4대로 확대** · 예시는 4대입니다. 2대면 `--robots 2`와 `--domains 51 52`를 사용합니다. 기본 번호라면 `--domains`를 생략할 수 있습니다. 아래 명령은 같은 PC에서 순서대로 실행합니다.
+**2~4대로 확대** · 아래는 4대 예시입니다. 1호기와 2호기만 쓰면 `--names waffle1 waffle2`로 줄입니다. 두 명령에 같은 이름 목록을 사용하세요.
 
 ```bash
 # B에서 먼저 확인
-python3 fleet.py --mode nav2 --robots 4 --domains 51 52 53 54 --graph lab.site.yaml
+python3 fleet.py --mode nav2 --names waffle1 waffle2 waffle3 waffle4 --graph lab.site.yaml
 # B에서 모든 로봇의 위치와 경로를 확인한 뒤
-python3 fleet.py --mode nav2 --robots 4 --domains 51 52 53 54 --graph lab.site.yaml --enable-motion
+python3 fleet.py --mode nav2 --names waffle1 waffle2 waffle3 waffle4 --graph lab.site.yaml --enable-motion
 # C에서 READY에 4대가 모두 표시된 뒤
 python3 task.py cross 4
 ```
+
+**3호기와 4호기만 사용할 경우** · `--names waffle3 waffle4`는 53번과 54번 도메인, home3과 home4를 사용합니다. `cross 2`와 `home 2`는 항상 1, 2호기를 지시합니다. 일부 기체만 선택했다면 실제 이름을 지정해 `python3 task.py patrol goal3 --robot waffle3`처럼 한 대씩 요청합니다. 기존 수동 도메인 방식인 `--robots N --domains ...`는 기체 이름 검사 기능이 없고 `--names`와 함께 쓸 수 없습니다.
 
 ## 5. 취소·종료·복구
 

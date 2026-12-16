@@ -26,7 +26,10 @@ FLEET = ROOT / 'config/fleet.yaml'
 def options():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--mode', choices=('mock', 'gazebo', 'nav2'), default='mock')
-    parser.add_argument('--robots', type=int, choices=range(1, 5), default=2)
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument('--robots', type=int, choices=range(1, 5))
+    selection.add_argument('--names', nargs='+', choices=[f'waffle{i}' for i in range(1, 5)],
+                           help='Nav2 only: select named Pi bringups and verify their identities')
     parser.add_argument('--domains', type=int, nargs='+', help='one ROS domain per Waffle')
     parser.add_argument('--graph', type=Path, default=GRAPH)
     parser.add_argument('--web', action='store_true', help='connect to local Open-RMF Web')
@@ -34,7 +37,20 @@ def options():
                         help='nav2 only: join RMF and allow goals after preflight')
     parser.add_argument('--drop-once', metavar='ROBOT', help='mock only: omit reports for 4s')
     args = parser.parse_args()
-    args.names = [f'waffle{i+1}' for i in range(args.robots)]
+    args.verify_identity = args.names is not None
+    if args.verify_identity:
+        if args.mode != 'nav2' or args.domains:
+            parser.error('--names requires --mode nav2 and selects its own domains')
+        if len(set(args.names)) != len(args.names):
+            parser.error('each robot name must be unique')
+        from waffle_identity import DOMAINS
+        if os.environ.get('WAFFLE_NAME') or int(os.environ.get('ROS_DOMAIN_ID', '0')) in DOMAINS.values():
+            parser.error('use a separate RMF terminal: source ../../tools/waffle_env.bash rmf')
+        args.domains = [DOMAINS[name] for name in args.names]
+        args.robots = len(args.names)
+    else:
+        args.robots = args.robots or 2
+        args.names = [f'waffle{i+1}' for i in range(args.robots)]
     if args.drop_once and args.mode != 'mock':
         parser.error('--drop-once is mock only')
     if args.mode != 'nav2':
@@ -157,7 +173,7 @@ def preflight(robots, homes, require_home):
             try:
                 drive.read()
             except RuntimeError as exc:
-                issues.append(str(exc))
+                issues.append(f'{robot.name} domain={drive.domain}: {exc}')
                 continue
             distance = math.dist(drive.pose[:2], home)
             if drive.active_goals:
@@ -200,7 +216,8 @@ def cancel_all(robots):
 
 
 def run(args, files):
-    homes = load_homes(args.graph)
+    all_homes = load_homes(args.graph)
+    homes = [all_homes[int(name[-1]) - 1] for name in args.names]
     limits = yaml.safe_load(FLEET.read_text())['rmf_fleet']['limits']
     robots = []
     if args.mode == 'gazebo':
@@ -211,7 +228,7 @@ def run(args, files):
     for i, name in enumerate(args.names):
         if args.mode == 'nav2':
             from nav2_robot import Nav2Robot
-            drive = Nav2Robot(name, args.domains[i])
+            drive = Nav2Robot(name, args.domains[i], verify_identity=args.verify_identity)
             files.callback(drive.close)
         elif args.mode == 'gazebo':
             drive = GazeboRobot(world, name, limits)

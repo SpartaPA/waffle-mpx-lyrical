@@ -18,7 +18,8 @@ from tf2_ros import Buffer, TransformException, TransformListener
 class Nav2Robot:
     stale = False  # Missing feedback on hardware raises a fleet-wide fault.
 
-    def __init__(self, name, domain):
+    def __init__(self, name, domain, verify_identity=False):
+        self.identity = name if verify_identity else None
         self.domain = domain
         self.context = Context()
         self.context.init(args=[], domain_id=domain)
@@ -45,6 +46,9 @@ class Nav2Robot:
     def read(self):
         if not self.thread.is_alive():
             raise RuntimeError(f'domain {self.domain}: executor stopped')
+        if self.identity:
+            from waffle_identity import check_publisher
+            check_publisher(self.identity, self.node.get_publishers_info_by_topic('/robot_description'))
         count = self.node.count_publishers('/navigate_to_pose/_action/status')
         if count != 1 or not self.client.server_is_ready():
             raise RuntimeError(f'domain {self.domain}: NavigateToPose not ready '

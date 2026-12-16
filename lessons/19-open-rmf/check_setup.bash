@@ -50,6 +50,7 @@ if [[ "$mode" == web || "$mode" == full ]]; then
 fi
 if [[ "$mode" == nav2 || "$mode" == pi ]]; then
   check 'Waffle 워크스페이스' ros2 pkg prefix turtlebot3_manipulation_bringup
+  check '기체 이름 설정 모듈' python3 -c 'from waffle_identity import DOMAINS, RMF_DOMAIN'
   if [[ "$mode" == nav2 ]]; then
     check 'Nav2와 TF Python 모듈' python3 -c 'import nav2_robot'
     check 'Nav2 실행 패키지' ros2 pkg prefix nav2_bringup

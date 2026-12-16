@@ -1,5 +1,7 @@
 # 19강 · Open-RMF로 Waffle 1~4대 운영하기
 
+**[실기체 번호 설정과 연결 검사](NAV2.md)** · 각 Pi와 해당 Nav2에서 `source ~/waffle_mpx/src/tools/waffle_env.bash waffle1`처럼 기체를 선택합니다. 관제 터미널은 `rmf`를 사용합니다. 3호기만 따로 점검하려면 `python3 fleet.py --mode nav2 --names waffle3`를 실행합니다.
+
 **[실습 순서표 열기](PRACTICE.md)** · 세팅 → 지도·도메인 설정 → 1대 주행 → 2·4대 교차 주행 → 자동 배정 → [속도 튜닝과 실측 결과](PRACTICE.md#6-튜닝) → 보고 지연 → 실물 Nav2 → 종료와 복구
 
 **서로 마주 오는 두 로봇 중 누가 먼저 통로 C를 지나갈까?** 같은 지도를 두고 작업 배정, 통행 순서, 개별 로봇의 주행을 구분합니다. [Open-RMF Web](web/README.md)에서 통로 점유자와 대기자를 보고, 위치 보고가 끊겼을 때도 작업 담당자가 유지되는지 확인합니다.

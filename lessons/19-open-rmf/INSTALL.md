@@ -221,6 +221,16 @@ python3 view.py --replay example --speed 3
 
 ## 7. 실물 장비
 
+**기존 설치를 갱신하는 경우** Pi와 관제 PC 모두 19강 브랜치를 갱신한 뒤 아래 명령을 한 번 실행합니다. 새 터미널에서 [기체 이름을 선택](NAV2.md#2-각-pi와-nav2-시작)합니다.
+
+```bash
+cd ~/waffle_mpx
+source /opt/ros/lyrical/setup.bash
+colcon build --symlink-install --packages-select turtlebot3_manipulation_bringup
+source src/tools/lyrical_env.bash
+ros2 launch turtlebot3_manipulation_bringup robot.launch.py --show-args | grep robot_name
+```
+
 실물 실습의 설치 범위와 모의 실습의 설치 범위가 다릅니다. 로봇이 네 대라면 Pi 쪽 작업만 네 번 반복합니다.
 
 | 장치 | 설치 순서 | 설치 후 확인 |

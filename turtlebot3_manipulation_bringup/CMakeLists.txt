@@ -8,6 +8,8 @@ project(turtlebot3_manipulation_bringup)
 # Find and load build settings from external packages
 ################################################################################
 find_package(ament_cmake REQUIRED)
+find_package(ament_cmake_python REQUIRED)
+ament_python_install_module(waffle_identity.py)
 
 ################################################################################
 # Install

@@ -296,11 +296,11 @@ ros2 run tf2_ros tf2_echo map base_link
 
 **새 RMF용 터미널 세 개**를 열고 [실물 관제 환경 설정](NAV2.md#4-주행-없이-확인한-뒤-한-대부터-실행)을 각각 적용합니다. 세 터미널은 모두 29번 도메인입니다. 51~54번에서 실행 중인 Nav2는 그대로 둡니다.
 
-1. **B에서 읽기 전용 확인** · `python3 fleet.py --mode nav2 --robots 1 --graph lab.site.yaml`을 실행합니다. 목표 전송 없이 종료됩니다. `map`과 `age`를 확인합니다. 주행 허용 시 `home_error`는 0.35m 이내여야 하며, 이 수치만으로 위치가 맞다고 판단하지 않습니다.
+1. **B에서 읽기 전용 확인** · `python3 fleet.py --mode nav2 --names waffle1 --graph lab.site.yaml`을 실행합니다. 목표 전송 없이 종료됩니다. `map`과 `age`를 확인합니다. 주행 허용 시 `home_error`는 0.35m 이내여야 하며, 이 수치만으로 위치가 맞다고 판단하지 않습니다.
 2. **A에서 코어 기동** · `ros2 launch "$PWD/core.launch.py"`를 실행합니다.
-3. **B에서 주행 허용** · 현장 확인 후에만 `python3 fleet.py --mode nav2 --robots 1 --graph lab.site.yaml --enable-motion`을 실행합니다. 이때부터 관제 요청이 실제 이동으로 이어질 수 있습니다.
+3. **B에서 주행 허용** · 현장 확인 후에만 `python3 fleet.py --mode nav2 --names waffle1 --graph lab.site.yaml --enable-motion`을 실행합니다. 이때부터 관제 요청이 실제 이동으로 이어질 수 있습니다.
 4. **C에서 1대 주행** · `READY nav2 waffle1` 확인 후 `python3 task.py cross 1`을 한 번 실행합니다. 실제 정지와 통로 이탈을 확인한 뒤 복귀 경로가 비었을 때 `python3 task.py home 1`을 사용합니다.
-5. **2대 → 3대 → 4대** · 각 회차를 끝내고 모두 출발점에서 정지한 뒤 B를 종료합니다. 다음 회차마다 B의 읽기 전용 확인과 주행 허용에서 `--robots` 숫자를 같이 바꾸고, C에서는 해당 대수로 `cross`를 요청합니다. 한 대라도 위치가 불안정하면 대수를 늘리지 않습니다.
+5. **2대 → 3대 → 4대** · 각 회차를 끝내고 모두 출발점에서 정지한 뒤 B를 종료합니다. 다음 회차마다 B의 읽기 전용 확인과 주행 허용에서 `--names`에 1번부터 순서대로 이름을 추가하고, C에서는 해당 대수로 `cross`를 요청합니다. 한 대라도 위치가 불안정하면 대수를 늘리지 않습니다.
 
 실물의 웹 사용은 [공식 웹 분리 실행](web/README.md#실물-또는-분리-실행)을 따릅니다. 한국어 버튼 화면은 모의 실습용입니다.
 

@@ -9,6 +9,7 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
+from waffle_identity import configure_robot, publisher_name, robot_argument
 
 
 def camera_options(config_dir, mode, project3, stereo, wrist_near):
@@ -37,6 +38,7 @@ def start(context):
         return LaunchConfiguration(name).perform(context)
 
     mode = arg('mode')
+    name, setup = configure_robot(context) if mode == 'hardware' else ('', [])
     config_dir = Path(share('turtlebot3_manipulation_bringup')) / 'config'
     camera = camera_options(config_dir, mode, arg('project3_cameras'), arg('stereo'), arg('wrist_near'))
     simulated = mode == 'isaac'
@@ -53,7 +55,9 @@ def start(context):
     config = str(config_dir / 'hardware_controller_manager.yaml')
     controllers = ['joint_state_broadcaster', 'diff_drive_controller', 'arm_controller', 'gripper_controller']
     nodes = [
+        *setup,
         Node(package='robot_state_publisher', executable='robot_state_publisher',
+             name=publisher_name(name) if name else None,
              parameters=[clock, {'robot_description': ParameterValue(model, value_type=str)}]),
         Node(package='controller_manager', executable='ros2_control_node', parameters=[clock, config]),
     ]
@@ -77,6 +81,7 @@ def start(context):
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('mode', default_value='hardware', choices=['hardware', 'mock', 'isaac']),
+        robot_argument(),
         DeclareLaunchArgument('stereo', default_value='false'),
         DeclareLaunchArgument('opencr_port', default_value='/dev/ttyACM0'),
         DeclareLaunchArgument('lidar_port', default_value='/dev/ttyUSB0'),
