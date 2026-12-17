@@ -85,10 +85,60 @@ aside{display:flex;flex-direction:column}.key{gap:12px}
 const el = id => document.getElementById(id);
 const colors = ['#007f96','#da5325','#8253c1','#158259'];
 const phases = {IDLE:'대기 중', DRIVE:'이동 중', WAIT:'배정 후 대기', GAP:'보고 끊김', CANCEL:'취소 중'};
-const coord = (x,y) => [380+92*x,215-75*y];
+let coord = (x,y) => [380+92*x,215-75*y];
 const commands = ['cross','home','workload'];
 let graphReady = false, sending = false, messageUntil = 0;
+let arena = false;
+const waypoint = {nw:'북서 합류',ne:'북동 합류',sw:'남서 합류',se:'남동 합류',
+  ne_turn:'북동 코너',sw_turn:'남서 코너',north_in:'C 입구',north_out:'C 출구',
+  south_in:'D 입구',south_out:'D 출구',east:'동쪽 E',west:'서쪽 W'};
+function drawArena(graph){
+  coord = (x,y) => [380+136*(x-2.069),288-136*(y-1.5305)];
+  document.title='20강 · 터틀봇 4대 작업 배정';
+  document.querySelector('nav span').textContent='20강 · Open-RMF';
+  document.querySelector('h1').textContent='터틀봇 4대 작업 배정';
+  document.querySelector('section h2').textContent='경기장 L1';
+  el('plan').setAttribute('viewBox','0 0 760 576');
+  el('plan').setAttribute('aria-label','일방통행 순환 경로와 네 대의 위치');
+  el('plan').querySelector('rect[fill="url(#grid)"]').setAttribute('height','576');
+  el('owner').style.fontSize='13px';
+  el('cross').textContent='▶　지정 배정';
+  const captions=[['01　지정 배정','H1~H4에서 같은 번호의 G1~G4로 갑니다. 벽을 돌아 시계 방향으로 이동하는 경로를 추적하세요.'],
+    ['02　두 회차 분리','4/4 완료 후 기록을 저장하고 시뮬레이터를 다시 켜세요. 복귀 버튼은 별도 연습에만 사용합니다.'],
+    ['03　자동 배정','처음 위치에서 목적지 네 곳을 다시 요청하세요. 지정 배정과 이동 거리, 대기 시간을 비교합니다.']];
+  document.querySelectorAll('.steps article').forEach((a,i)=>{
+    a.querySelector('b').textContent=captions[i][0]; a.querySelector('p').textContent=captions[i][1];
+  });
+  let svg='';
+  for(const [a,b,c,d] of graph.walls){
+    const [x,y]=coord(a,d);
+    svg+=`<rect x="${x}" y="${y}" width="${136*(c-a)}" height="${136*(d-b)}" fill="#344b62"/>`;
+  }
+  const pts=graph.vertices.map(([x,y])=>coord(x,y));
+  let arrows='';
+  for(const [a,b,opts] of graph.lanes){
+    if(b<8) continue;
+    const [x,y]=pts[a], [u,v]=pts[b];
+    svg+=`<path d="M${x} ${y} L${u} ${v}" stroke="${opts.mutex?'#ffe1a2':'#dce6ed'}" stroke-width="25" stroke-linecap="round"/>`;
+    if(a>=8) arrows+=`<path transform="translate(${(x+u)/2} ${(y+v)/2}) rotate(${Math.atan2(v-y,u-x)*180/Math.PI})" fill="#53687b" d="M-7 -7L7 0L-7 7Z"/>`;
+  }
+  for(const [x,y,label] of [[2.07,3.055,'C'],[2.07,-.007,'D'],[3.158,1.53,'E'],[.98,1.53,'W']]){
+    const [u,v]=coord(x,y);
+    arrows+=`<circle cx="${u}" cy="${v}" r="16" fill="#ffc964"/><text x="${u}" y="${v+6}" font-size="17">${label}</text>`;
+  }
+  pts.slice(0,8).forEach(([x,y],i)=>{
+    const label=(i<4?'H':'G')+(i%4+1);
+    const dx=[-37,37,-37,37,-40,-40,40,40][i];
+    const dy=[-36,-36,38,38,0,0,0,0][i];
+    svg+=`<g transform="translate(${x} ${y})"><rect x="-21" y="-21" width="42" height="42" rx="9" fill="white" stroke="${colors[i%4]}" stroke-width="2.5" ${i<4?'stroke-dasharray="5 3"':''}/><text font-size="17" x="${dx}" y="${dy+6}">${label}</text></g>`;
+  });
+  el('roads').innerHTML=svg+arrows;
+  document.querySelector('.legend').innerHTML='<span>H 출발점</span><span>G 목적지</span><span>▶ 일방통행</span><span><i class="sw lane"></i>공용 구간</span>';
+  graphReady=true;
+}
 function drawGraph(graph){
+  arena=!!graph.walls;
+  if(arena) return drawArena(graph);
   const pos = graph.vertices.map(([x,y])=>coord(x,y));
   let lines = '';
   for(const [a,b,opts] of graph.lanes){
@@ -115,6 +165,10 @@ function render(data){
   el('subtitle').textContent=(data.mode==='gazebo'?'Gazebo 물리 시뮬레이션':'모의 주행')+'  ·  Waffle '+robots.length+'대  ·  실물 제어 없음';
   el('count').textContent='이동 중 '+robots.filter(r=>r.phase==='DRIVE').length+'대';
   el('owner').textContent='통로 C　'+(data.owner==='-'?'비어 있음':data.owner==='?'?'확인 중':data.owner.replace('waffle','')+'번 점유 중');
+  if(arena) el('owner').textContent=['C','E','D','W'].map(g=>{
+    const name=data.owners[g];
+    return g+' '+(name==='-'?'비어 있음':name==='?'?'확인 중':name.replace('waffle','')+'호');
+  }).join('　');
   el('done').textContent=data.completed+' / '+data.total;
   el('markers').innerHTML=robots.map((r,i)=>{
     const [x,y]=coord(r.x,r.y);
@@ -123,12 +177,19 @@ function render(data){
       <text y="7" style="fill:white;font-size:21px">${i+1}</text></g>`;
   }).join('');
   el('rows').innerHTML=robots.map((r,i)=>{
-    const goal = r.goal==='west'?'서쪽 입구':r.goal==='east'?'동쪽 입구':
+    const goal = arena && waypoint[r.goal] ? waypoint[r.goal] : r.goal==='west'?'서쪽 입구':r.goal==='east'?'동쪽 입구':
         /^home[1-4]$/.test(r.goal)?'출발 '+r.goal.at(-1):/^goal[1-4]$/.test(r.goal)?'목적지 '+r.goal.at(-1):'';
     return `<div class="robotRow"><div class="row"><div class="key"><b class="no" style="background:${colors[i]}">${i+1}</b><b>Waffle ${i+1}</b></div>
       <span class="phase ${r.phase}">${phases[r.phase]}</span></div><div class="data">${goal?'→ '+goal+'　':''}위치 (${r.x.toFixed(2)}, ${r.y.toFixed(2)}) m</div></div>`;
   }).join('');
   for (const id of commands) el(id).disabled = sending || !online || data.busy || (id==='home')===data.home;
+  if(arena && Date.now()>messageUntil) {
+    el('feedback').textContent=!online?'위치 보고가 늦습니다. 실습 터미널을 확인하세요.':
+      data.busy?'공용 구간의 점유자와 실제 위치를 비교하세요. C → E → D → W 순으로 순환합니다.':
+      data.home?'네 대가 출발점에 있습니다. 한 회차에 지정 또는 자동 배정을 한 번만 누르세요.':
+      '주행이 끝났습니다. 결과를 기록한 뒤 다음 회차는 새로 시작하세요.';
+    return;
+  }
   if(Date.now()>messageUntil) el('feedback').textContent=!online?'위치 보고가 늦습니다. 실습 터미널을 확인하세요.':
     data.busy?'작업 진행 중입니다. 통로 C 점유자와 로봇의 실제 위치를 비교하세요.':
     data.home?'모든 로봇이 출발점에 있습니다. 교차 주행 시작 또는 자동 배정을 선택하세요.':

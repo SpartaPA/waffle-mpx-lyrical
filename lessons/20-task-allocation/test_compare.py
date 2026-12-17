@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from compare import summarize
+from compare import measurements, summarize
 
 EXAMPLE = Path(__file__).resolve().parent / "example"
 
@@ -12,8 +12,9 @@ EXAMPLE = Path(__file__).resolve().parent / "example"
 class ComparisonTest(unittest.TestCase):
     def test_cross_and_auto(self):
         for run, owners, route, elapsed, wait in (
-            ("cross", "1234", ["home1", "west", "east", "goal1"], 122.4, 170.2),
-            ("auto", "4321", ["home4", "east", "goal1"], 66.9, 73.2),
+            ("cross", "1234", ["nw", "north_in", "north_out", "ne_turn", "ne", "se",
+                                "south_in", "south_out", "goal1"], 75.6, 21.2),
+            ("auto", "4121", ["se", "south_in", "south_out", "goal1"], 49.0, 3.4),
         ):
             with self.subTest(run=run):
                 goals, duration, total_wait = summarize(EXAMPLE / run)
@@ -22,6 +23,14 @@ class ComparisonTest(unittest.TestCase):
                 self.assertEqual(goals["goal1"][1], route)
                 self.assertEqual(round(duration, 1), elapsed)
                 self.assertEqual(round(total_wait, 1), wait)
+
+    def test_nav2_results(self):
+        for mode, length, requests in [('cross', 34.07, 36), ('auto', 12.11, 14)]:
+            travel, nearest, counts = measurements(EXAMPLE / mode)
+            self.assertEqual(round(sum(travel.values()), 2), length)
+            self.assertGreater(nearest, 0.9)
+            self.assertEqual(sum(x[0] for x in counts.values()), requests)
+            self.assertTrue(all(sent == ok and not cancel for sent, ok, cancel in counts.values()))
 
     def test_task_count(self):
         cross = (EXAMPLE / "cross/tasks.csv").read_text().splitlines()

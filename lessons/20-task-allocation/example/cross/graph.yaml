@@ -1,36 +1,56 @@
-# L1 and Nav2's map frame use the same origin, metres and axis directions.
-# For a real site copy this file and survey ALL ten positions in RViz.
+# L1 coordinates are in the original Nav2 map frame, in metres.
+# Parking spurs are bidirectional. The central loop is clockwise only.
 lifts: {}
 doors: {}
 levels:
   L1:
     vertices:
-      - [-3.0,  2.0, {name: home1, is_charger: true, is_holding_point: true}]  # 0
-      - [ 3.0,  2.0, {name: home2, is_charger: true, is_holding_point: true}]  # 1
-      - [-3.0, -2.0, {name: home3, is_charger: true, is_holding_point: true}]  # 2
-      - [ 3.0, -2.0, {name: home4, is_charger: true, is_holding_point: true}]  # 3
-      - [ 1.2,  2.0, {name: goal1, is_holding_point: true}]                   # 4
-      - [-1.2,  2.0, {name: goal2, is_holding_point: true}]                   # 5
-      - [ 1.2, -2.0, {name: goal3, is_holding_point: true}]                   # 6
-      - [-1.2, -2.0, {name: goal4, is_holding_point: true}]                   # 7
-      - [-1.2,  0.0, {name: west, mutex: C}]                                 # 8
-      - [ 1.2,  0.0, {name: east, mutex: C}]                                 # 9
+      - [0.260, 2.440, {name: home1, is_charger: true, is_holding_point: true}]
+      - [3.878, 2.590, {name: home2, is_charger: true, is_holding_point: true}]
+      - [0.260, 0.471, {name: home3, is_charger: true, is_holding_point: true}]
+      - [3.878, 0.621, {name: home4, is_charger: true, is_holding_point: true}]
+      - [1.678, 1.141, {name: goal1, is_holding_point: true}]
+      - [1.680, 2.360, {name: goal2, is_holding_point: true}]
+      - [2.458, 0.701, {name: goal3, is_holding_point: true}]
+      - [2.460, 1.920, {name: goal4, is_holding_point: true}]
+      - [0.980, 2.440, {name: nw, is_holding_point: true}]
+      - [1.240, 3.055, {name: north_in, mutex: C}]
+      - [2.460, 3.055, {name: north_out, mutex: C}]
+      - [2.460, 2.590, {name: ne_turn, is_holding_point: true}]
+      - [3.158, 2.590, {name: ne, mutex: E}]
+      - [3.158, 1.531, {name: east, mutex: E}]
+      - [3.158, 0.621, {name: se, is_holding_point: true}]
+      - [2.898, -0.007, {name: south_in, mutex: D}]
+      - [1.678, -0.007, {name: south_out, mutex: D}]
+      - [1.678, 0.471, {name: sw_turn, is_holding_point: true}]
+      - [0.980, 0.471, {name: sw, mutex: W}]
+      - [0.980, 1.530, {name: west, mutex: W}]
     lanes:
       - [0, 8, {}]
       - [8, 0, {}]
-      - [2, 8, {}]
-      - [8, 2, {}]
+      - [1, 12, {}]
+      - [12, 1, {}]
+      - [2, 18, {}]
+      - [18, 2, {}]
+      - [3, 14, {}]
+      - [14, 3, {}]
+      - [4, 17, {}]
+      - [17, 4, {}]
       - [5, 8, {}]
       - [8, 5, {}]
-      - [7, 8, {}]
-      - [8, 7, {}]
-      - [8, 9, {mutex: C}]
-      - [9, 8, {mutex: C}]
-      - [1, 9, {}]
-      - [9, 1, {}]
-      - [3, 9, {}]
-      - [9, 3, {}]
-      - [4, 9, {}]
-      - [9, 4, {}]
-      - [6, 9, {}]
-      - [9, 6, {}]
+      - [6, 14, {}]
+      - [14, 6, {}]
+      - [7, 11, {}]
+      - [11, 7, {}]
+      - [8, 9, {}]
+      - [9, 10, {mutex: C}]
+      - [10, 11, {}]
+      - [11, 12, {}]
+      - [12, 13, {mutex: E}]
+      - [13, 14, {mutex: E}]
+      - [14, 15, {}]
+      - [15, 16, {mutex: D}]
+      - [16, 17, {}]
+      - [17, 18, {}]
+      - [18, 19, {mutex: W}]
+      - [19, 8, {mutex: W}]

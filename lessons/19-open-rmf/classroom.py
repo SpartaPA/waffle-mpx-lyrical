@@ -13,6 +13,8 @@ from rclpy.qos import DurabilityPolicy, QoSProfile
 from rmf_traffic_msgs.msg import Participants
 import yaml
 
+from arena_map import is_arena, wall_boxes
+
 ROOT = Path(__file__).resolve().parent
 HOSTS = ('localhost:3019', '127.0.0.1:3019')
 
@@ -79,6 +81,8 @@ class Classroom:
         self.log = log
         self.mode = args.mode
         self.graph = yaml.safe_load(args.graph.read_text())['levels']['L1']
+        if is_arena(self.graph):
+            self.graph['walls'] = list(wall_boxes())
         self.names = {}
         self.snapshot = {}
         self.next_request = self.updated = 0
@@ -101,11 +105,11 @@ class Classroom:
         busy |= any(status in ('queued', 'standby', 'underway', 'paused') for _, status in tasks)
         home = all(math.dist((r['x'], r['y']), v[:2]) < 0.1
                    for r, v in zip(robots, self.graph['vertices']))
-        claimant = self.log.claimant
+        owners = {g: self.names.get(v, v) for g, v in self.log.owners.items()}
         self.snapshot = dict(
             robots=robots, graph=self.graph, mode=self.mode, home=home,
             busy=busy or self.lock.locked() or time.monotonic() < self.next_request,
-            owner=self.names.get(claimant, claimant), time=time.time(),
+            owner=owners['C'], owners=owners, time=time.time(),
             completed=sum(status == 'completed' for _, status in tasks), total=len(tasks))
         self.updated = time.monotonic()
 

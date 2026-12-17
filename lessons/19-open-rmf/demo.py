@@ -42,8 +42,13 @@ def main():
     parser.add_argument('--web', action='store_true')
     parser.add_argument('--gazebo', action='store_true', help='use Gazebo Jetty physics and GUI')
     parser.add_argument('--domain', type=int, default=19)
+    parser.add_argument('--arena', action='store_true', help='lesson 20, arena_1216_final')
     parser.add_argument('--drop-once', metavar='ROBOT')
     args = parser.parse_args()
+    if args.arena and (args.robots != 4 or args.domain in range(81, 85)):
+        parser.error('Arena needs four robots and an RMF domain outside 81–84')
+    if args.arena and not args.gazebo:
+        parser.error('--arena requires --gazebo')
     if args.gazebo and args.drop_once:
         parser.error('--drop-once requires the kinematic mock')
     if args.drop_once and args.drop_once not in [f'waffle{i+1}' for i in range(args.robots)]:
@@ -73,16 +78,23 @@ def main():
             os.environ.update(GZ_PARTITION=f'waffle19_{os.getuid()}_{os.getpid()}',
                               GZ_IP='127.0.0.1')
             folder = Path(cleanup.enter_context(TemporaryDirectory(prefix='waffle19-')))
-            scene = build_world(folder, args.robots)
-            gazebo = start(['gz', 'sim', '-r', '--gui-config', str(ROOT / 'config/lesson19.gui'),
+            from arena_map import ARENA
+            gui = ARENA / 'arena.gui' if args.arena else ROOT / 'config/lesson19.gui'
+            scene = build_world(folder, args.robots, args.arena)
+            gazebo = start(['gz', 'sim', '-r', '--gui-config', str(gui),
                             str(scene)])
 
+        nav = None
+        if args.arena:
+            nav = start(['ros2', 'launch', str(ARENA / 'navigation.launch.py')])
         core = start(['ros2', 'launch', str(ROOT / 'core.launch.py'),
                       'web:=' + str(args.web).lower()])
         time.sleep(2)
         cmd = [sys.executable, '-u', 'fleet.py', '--robots', str(args.robots)]
         if gazebo:
             cmd.extend(['--mode', 'gazebo'])
+        if args.arena:
+            cmd.extend(['--graph', str(ARENA / 'graph.yaml')])
         if args.drop_once:
             cmd.extend(['--drop-once', args.drop_once])
         if args.web:
@@ -90,6 +102,8 @@ def main():
         print(f'관제 도메인 {args.domain}에서 준비 중입니다. READY 표시를 기다리세요.', flush=True)
         fleet = start(cmd)
         while core.poll() is None and fleet.poll() is None:
+            if nav and nav.poll() is not None:
+                raise SystemExit('Nav2 launch exited')
             if gazebo and gazebo.poll() is not None:
                 print('Gazebo exited. Stopping the lesson.')
                 return

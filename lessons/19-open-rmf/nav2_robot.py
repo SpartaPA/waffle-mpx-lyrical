@@ -18,8 +18,11 @@ from tf2_ros import Buffer, TransformException, TransformListener
 class Nav2Robot:
     stale = False  # Missing feedback on hardware raises a fleet-wide fault.
 
-    def __init__(self, name, domain, verify_identity=False):
+    def __init__(self, name, domain, verify_identity=False, world=None):
         self.identity = name if verify_identity else None
+        self.name = name
+        self.log_action = None
+        self.map_check = None
         self.domain = domain
         self.context = Context()
         self.context.init(args=[], domain_id=domain)
@@ -30,6 +33,10 @@ class Nav2Robot:
         self.active_goals = False
         self.node.create_subscription(GoalStatusArray, '/navigate_to_pose/_action/status',
                                       self.status, qos_profile_action_status_default)
+        self.bridge = None
+        if world is not None:
+            from arena_bridge import ArenaBridge
+            self.bridge = ArenaBridge(self.node, world, name)
         self.executor = SingleThreadedExecutor(context=self.context)
         self.executor.add_node(self.node)
         self.thread = threading.Thread(target=self.executor.spin, daemon=True)
@@ -37,6 +44,16 @@ class Nav2Robot:
         self.pending = self.handle = self.result = self.cancel_request = None
         self.cancelling = False
         self.deadline = 0.0
+
+    def expect_arena_map(self):
+        from nav_msgs.msg import OccupancyGrid
+        from rclpy.qos import DurabilityPolicy, QoSProfile
+        from arena_map import verify_map
+        self.map_check = 'waiting for arena map'
+        def receive_map(msg):
+            self.map_check = verify_map(msg)
+        self.node.create_subscription(OccupancyGrid, '/map', receive_map,
+                                      QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
 
     def status(self, msg):
         self.active_goals = any(
@@ -46,6 +63,13 @@ class Nav2Robot:
     def read(self):
         if not self.thread.is_alive():
             raise RuntimeError(f'domain {self.domain}: executor stopped')
+        if self.map_check:
+            raise RuntimeError(self.map_check)
+        if self.bridge and not self.bridge.fresh():
+            now = time.monotonic()
+            age = now - self.bridge.world.poses[self.bridge.name][1]
+            laser = now-self.bridge.last_scan if self.bridge.last_scan else -1
+            raise RuntimeError(f'Gazebo pose age={age:.2f} lidar age={laser:.2f}')
         if self.identity:
             from waffle_identity import check_publisher
             check_publisher(self.identity, self.node.get_publishers_info_by_topic('/robot_description'))
@@ -85,10 +109,18 @@ class Nav2Robot:
         pose.orientation.z, pose.orientation.w = math.sin(yaw/2), math.cos(yaw/2)
         self.cancelling = False
         self.deadline = time.monotonic() + 120
+        self.destination = (x, y, yaw)
         self.pending = self.client.send_goal_async(goal)
+        if self.log_action:
+            self.log_action(self, 'send')
+        if self.bridge:
+            self.bridge.enabled = True
+            print(f'NAV2 {self.domain} SEND {x:.3f} {y:.3f} {yaw:.3f}', flush=True)
 
     def cancel(self):
         # Even an unacknowledged goal may have reached the robot.
+        if self.bridge:
+            self.bridge.stop()
         if self.busy and not self.cancelling:
             self.cancelling = True
             self.deadline = time.monotonic() + 5
@@ -113,6 +145,11 @@ class Nav2Robot:
 
         if self.result is not None and self.result.done():
             reply = self.result.result()
+            if self.log_action:
+                self.log_action(self, 'result', reply.status, reply.result.error_code)
+            if self.bridge:
+                self.bridge.stop()
+                print(f'NAV2 {self.domain} RESULT {reply.status} error={reply.result.error_code}', flush=True)
             self.handle = self.result = self.cancel_request = None
             if self.cancelling and reply.status in (
                     GoalStatus.STATUS_CANCELED, GoalStatus.STATUS_SUCCEEDED):
@@ -129,6 +166,8 @@ class Nav2Robot:
     def close(self):
         self.executor.shutdown()
         self.thread.join()
+        if self.bridge:
+            self.bridge.close()
         self.client.destroy()
         self.node.destroy_node()
         self.context.try_shutdown()

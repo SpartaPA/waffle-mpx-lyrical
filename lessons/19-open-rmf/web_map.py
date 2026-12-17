@@ -9,6 +9,33 @@ from rmf_building_map_msgs.msg import (
 )
 import yaml
 
+from arena_map import is_arena, wall_boxes
+
+
+def arena_drawing(level):
+    image = Image.new('RGB', (1200, 900), '#f6f9fb')
+    canvas = ImageDraw.Draw(image)
+    font = ImageFont.truetype('DejaVuSans-Bold.ttf', 21)
+    left, top, scale = -.931, 3.7805, .005
+    def pt(x, y):
+        return round((x-left)/scale), round((top-y)/scale)
+    points = [pt(x, y) for x, y, _ in level['vertices']]
+    for x0, y0, x1, y1 in wall_boxes():
+        canvas.rectangle([pt(x0, y1), pt(x1, y0)], '#394f64')
+    for a, b, opts in level['lanes']:
+        canvas.line((points[a], points[b]), fill='#ffd990' if opts else '#dce7ee', width=32)
+    for i, (x, y) in enumerate(points):
+        if i < 8:
+            canvas.ellipse((x-19,y-19,x+19,y+19), fill='white', outline='#177e87', width=4)
+            canvas.text((x, y-48 if i<4 else y+42), level['vertices'][i][2]['name'],
+                        font=font, anchor='mm', fill='#143f55')
+    for x, y, name in [(2.07,3.05,'C'),(2.07,-.007,'D'),(3.158,1.53,'E'),(.98,1.53,'W')]:
+        canvas.text(pt(x,y), name, font=font, anchor='mm', fill='#79410c')
+    buffer = BytesIO()
+    image.save(buffer, format='PNG')
+    return AffineImage(name='arena_1216_final', x_offset=left, y_offset=top, scale=scale,
+                       encoding='png', data=buffer.getvalue())
+
 
 def drawing(graph):
     # RMF's AffineImage offset denotes the top left corner, in metres.
@@ -44,15 +71,18 @@ def drawing(graph):
 def publish_map(node, path):
     level = yaml.safe_load(path.read_text())['levels']['L1']
     graph = Graph(name='waffle')
-    for x, y, opts in level['vertices']:
+    for idx, (x, y, opts) in enumerate(level['vertices']):
         # Only the eight parking positions should appear in the Patrol place picker.
-        name = '' if opts.get('mutex') else opts['name']
+        name = opts['name'] if idx < 8 else ''
         graph.vertices.append(GraphNode(x=float(x), y=float(y), name=name))
+    edges = {(a, b) for a, b, _ in level['lanes']}
     for a, b, _ in level['lanes']:
-        if a < b:  # The lesson graph contains both directions of every edge.
-            graph.edges.append(GraphEdge(v1_idx=a, v2_idx=b,
-                                         edge_type=GraphEdge.EDGE_TYPE_BIDIRECTIONAL))
-    floor = Level(name='L1', images=[drawing(graph)], nav_graphs=[graph])
+        both = (b, a) in edges
+        if not both or a < b:
+            kind = GraphEdge.EDGE_TYPE_BIDIRECTIONAL if both else GraphEdge.EDGE_TYPE_UNIDIRECTIONAL
+            graph.edges.append(GraphEdge(v1_idx=a, v2_idx=b, edge_type=kind))
+    image = arena_drawing(level) if is_arena(level) else drawing(graph)
+    floor = Level(name='L1', images=[image], nav_graphs=[graph])
     qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
     publisher = node.create_publisher(BuildingMap, '/map', qos)
     publisher.publish(BuildingMap(name='Waffle19', levels=[floor]))

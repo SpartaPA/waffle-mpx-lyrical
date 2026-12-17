@@ -186,10 +186,64 @@ def arena(world, texture):
                     (0.24, 0.09, 0.01), '#e6eced')
 
 
-def build_world(directory, count):
-    graph = yaml.safe_load((ROOT / 'config/graph.yaml').read_text())['levels']['L1']
+def venue20(world, graph, texture):
+    from arena_map import validate_arena, wall_boxes
+    validate_arena(graph)
+    # Pillow draws a new metric plan for the floor. The supplied map stays unchanged.
+    canvas = Image.new('RGB', (2400, 2100), '#dce5eb')
+    ink = ImageDraw.Draw(canvas)
+    def xy(x, y):
+        return round(1200 + (x-2.069)*500), round(1050 - (y-1.5305)*500)
+    def label(u, v, text, size, color):
+        font = ImageFont.truetype('DejaVuSans-Bold.ttf', size)
+        ink.text((u, v), text, font=font, fill=color, anchor='mm')
+
+    for i in range(-1, 10):
+        ink.line([xy(i/2, -1), xy(i/2, 4)], fill='#c6d1da', width=3)
+        ink.line([xy(-1, i/2), xy(5, i/2)], fill='#c6d1da', width=3)
+    pts = [xy(x, y) for x, y, _ in graph['vertices']]
+    for a, b, opts in graph['lanes']:
+        ink.line([pts[a], pts[b]], '#ffda85' if opts else '#f7fafc', 110)
+    for a, b, opts in graph['lanes']:
+        u, v = pts[a]
+        x, y = pts[b]
+        ink.line([(u, v), (x, y)], '#80919d', 5)
+        if min(a, b) < 8:
+            continue
+        angle = math.atan2(y-v, x-u)
+        dx, dy = math.cos(angle), math.sin(angle)
+        mx, my = (u+x)/2, (v+y)/2
+        ink.polygon([(mx+dx*r-dy*l, my+dy*r+dx*l) for r, l in
+                     [(25, 0), (-16, -23), (-16, 23)]], '#263f50')
+    for i, (u, v) in enumerate(pts[:8]):
+        color = COLORS[i%4]
+        ink.rounded_rectangle((u-91, v-91, u+91, v+91), 24,
+                              color if i<4 else 'white', color, 11)
+        label(u, v, ('H' if i<4 else 'G') + str(i%4+1), 67, 'white' if i<4 else color)
+    for x, y, text in [(2.065, 3.055, 'C'), (2.073, -.007, 'D'),
+                       (3.158, 1.53, 'E'), (.98, 1.53, 'W')]:
+        u, v = xy(x, y)
+        ink.ellipse((u-57, v-57, u+57, v+57), '#f9be53')
+        label(u, v, text, 70, '#593510')
+    canvas.transpose(Image.Transpose.ROTATE_90).save(texture)
+    model = element(world, 'model', name='arena_1216_final')
+    element(model, 'static', 'true')
+    room = element(model, 'link', name='arena')
+    floor = box(room, 'floor', (2.069, 1.5305, -.05), (4.8, 4.2, .1), '#ffffff', True)
+    metal = element(element(floor.find('material'), 'pbr'), 'metal')
+    element(metal, 'albedo_map', texture.as_uri())
+    element(metal, 'roughness', 0.96)
+    element(metal, 'metalness', 0)
+    for i, (a, b, c, d) in enumerate(wall_boxes()):
+        box(room, f'wall_{i}', ((a+c)/2, (b+d)/2, .105),
+            (c-a, d-b, .21), '#344b62', True)
+
+
+def build_world(directory, count, arena20=False):
+    from arena_map import GRAPH20
+    path = GRAPH20 if arena20 else ROOT / 'config/graph.yaml'
+    graph = yaml.safe_load(path.read_text())['levels']['L1']
     texture = directory / 'floor.png'
-    floor_plan(graph, texture)
     sdf = ET.Element('sdf', version='1.10')
     world = element(sdf, 'world', name='lesson19')
     physics = element(world, 'physics', name='classroom', type='ignored')
@@ -207,10 +261,14 @@ def build_world(directory, count):
     element(light, 'diffuse', '0.88 0.86 0.8 1')
     element(light, 'direction', '-0.4 0.38 -1')
     element(light, 'cast_shadows', 'true')
-    arena(world, texture)
+    if arena20:
+        venue20(world, graph, texture)
+    else:
+        floor_plan(graph, texture)
+        arena(world, texture)
     for i in range(count):
         waffle(world, i+1, graph['vertices'][i][:2])
-    path = directory / 'lesson19.sdf'
+    path = directory / ('arena_1216_final.sdf' if arena20 else 'lesson19.sdf')
     ET.indent(sdf)
     ET.ElementTree(sdf).write(path, encoding='unicode')
     return path

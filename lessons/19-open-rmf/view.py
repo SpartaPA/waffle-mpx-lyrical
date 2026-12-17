@@ -9,6 +9,8 @@ import tkinter as tk
 
 import yaml
 
+from arena_map import is_arena, wall_boxes
+
 COLORS = ['#0a7591', '#c34c28', '#8263bb', '#238461']
 INK = '#122f43'
 MUTED = '#49687d'
@@ -23,6 +25,12 @@ def draw_graph(canvas, graph):
     def screen(x, y):
         return 336+(x-cx)*scale, 312-(y-cy)*scale
 
+    arena = is_arena(graph)
+    if arena:
+        scale = 111
+        cx, cy = 2.069, 1.5305
+        for x0, y0, x1, y1 in wall_boxes():
+            canvas.create_rectangle(*screen(x0, y0), *screen(x1, y1), fill=INK, outline='')
     seen = set()
     for a, b, opts in graph['lanes']:
         if (b, a) in seen:
@@ -32,6 +40,19 @@ def draw_graph(canvas, graph):
         canvas.create_line(*ends, width=22, fill='#fde8b6' if opts.get('mutex')
                            else '#e4edf1', capstyle=tk.ROUND)
         canvas.create_line(*ends, width=2, fill='#8eabba', dash=(4, 5))
+        if arena and min(a, b) >= 8:
+            x, y, u, v = ends
+            canvas.create_line(x, y, (x+u)/2, (y+v)/2, arrow=tk.LAST, width=2, fill=MUTED)
+    if arena:
+        for i, (x, y, opts) in enumerate(points[:8]):
+            u, v = screen(x, y)
+            canvas.create_rectangle(u-17, v-17, u+17, v+17, outline=COLORS[i%4], width=2)
+            dx = [-36, 36, -36, 36, -36, -36, 36, 36][i]
+            canvas.create_text(u+dx, v-26 if i < 4 else v, text=('H' if i<4 else 'G')+str(i%4+1),
+                               fill=INK, font=('Sans', 11, 'bold'))
+        for x,y,name in [(2.07,3.05,'C'),(2.07,-.007,'D'),(.98,1.53,'W'),(3.158,1.53,'E')]:
+            canvas.create_text(*screen(x,y), text=name, fill='#925700', font=('Sans', 12, 'bold'))
+        return screen
     for x, y, opts in points:
         u, v = screen(x, y)
         canvas.create_oval(u-6, v-6, u+6, v+6, fill='white', outline=MUTED, width=2)
@@ -55,7 +76,7 @@ def main():
     board = tk.Canvas(root, width=1000, height=600, bg='#f7fafb', highlightthickness=0)
     board.pack()
     board.create_rectangle(0, 0, 1000, 68, fill=INK, width=0)
-    board.create_text(26, 34, anchor='w', text='19    /    WAFFLE    +    OPEN-RMF',
+    board.create_text(26, 34, anchor='w', text=('20' if is_arena(graph) else '19') + '    /    WAFFLE    +    OPEN-RMF',
                       font=('Sans', 16, 'bold'), fill='white')
     board.create_rectangle(680, 68, 1000, 600, fill='#e9f0f5', width=0)
     screen = draw_graph(board, graph)
@@ -91,7 +112,9 @@ def main():
                 mode = ('REPLAY' if pending else 'END') if args.replay else (
                     'LIVE' if now-last_change < 2 else 'NO DATA')
                 label(519, 34, f"{mode}    {float(current['t_s']):6.1f} s", '#a0e8ea', 13)
-                label(710, 34, 'C    /    participant   ' + current['claimant_C'], '#ffda83', 13)
+                owners = '   '.join(g + ' ' + current['claimant_' + g] for g in 'CEDW'
+                                    if 'claimant_' + g in current)
+                label(690, 34, 'ID    ' + owners, '#ffda83', 11)
                 for i, (name, row) in enumerate(sorted(latest.items())):
                     color = COLORS[i]
                     x, y = screen(float(row['x']), float(row['y']))
