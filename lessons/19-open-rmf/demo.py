@@ -15,13 +15,25 @@ COMPOSE = ['docker', 'compose', '-f', str(ROOT / 'web/compose.yaml')]
 
 
 def shutdown(process):
-    if process.poll() is None:
-        process.send_signal(signal.SIGINT)
+    # start_new_session isolates each launcher and its children. Gazebo's GUI
+    # also needs the interrupt, otherwise it can survive the server and launcher.
+    if process.poll() is not None:
+        return
+    for sig, timeout in ((signal.SIGINT, 12), (signal.SIGTERM, 5)):
         try:
-            process.wait(timeout=12)
+            os.killpg(process.pid, sig)
+            process.wait(timeout=timeout)
+            return
+        except ProcessLookupError:
+            process.wait()
+            return
         except subprocess.TimeoutExpired:
-            process.terminate()
-            process.wait(timeout=5)
+            continue
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    process.wait()
 
 
 def main():
