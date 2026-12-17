@@ -16,6 +16,7 @@ import fleet
 from waffle_identity import check_publisher, configure_robot, DOMAINS
 
 
+# 환경을 불러온 뒤 python3 -m unittest -v test_identity로 검사합니다. 기체를 띄우지 않고 입력 조합을 검증합니다.
 class IdentityTest(unittest.TestCase):
     def configured(self, argument='', **env):
         with patch.dict(os.environ, env, clear=True):
@@ -26,6 +27,7 @@ class IdentityTest(unittest.TestCase):
                 action.execute(context)
             return name, os.environ.get('ROS_DOMAIN_ID')
 
+    # 브링업과 Nav2에서 같은 이름을 선택했을 때 같은 도메인으로 해석되는지 확인합니다.
     def test_bringup_and_navigation(self):
         for i in range(1, 5):
             name = f'waffle{i}'
@@ -42,6 +44,7 @@ class IdentityTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.configured(WAFFLE_NAME='waffle5')
 
+    # 한 컴퓨터에서 여러 Nav2가 동작하므로 AMCL 위치 파일이 기체마다 달라야 합니다.
     def test_nav2_pose_files_are_private_to_each_robot(self):
         bringup = Path(__file__).resolve().parents[2] / 'turtlebot3_manipulation_bringup'
         configure = run_path(str(bringup / 'launch/navigation.launch.py'))['configure_navigation']
@@ -67,6 +70,7 @@ class IdentityTest(unittest.TestCase):
                     self.assertIs(params['initialize_at_saved_pose'], False)
                     self.assertEqual(params['base_frame_id'], 'base_footprint')
 
+    # 이름이 다른 발행자 또는 중복 발행자를 정상 기체로 등록하지 않는지 검사합니다.
     def test_description_publishers(self):
         a = SimpleNamespace(node_name='waffle3_state_publisher')
         b = SimpleNamespace(node_name='waffle2_state_publisher')
@@ -80,6 +84,7 @@ class IdentityTest(unittest.TestCase):
             os.environ.pop('WAFFLE_NAME', None)
             return fleet.options()
 
+    # 일부 기체만 골라도 실제 번호에 해당하는 출발점과 연결되는지 확인합니다.
     def test_selection_and_preflight_homes(self):
         import nav2_robot
         chosen = ['waffle4', 'waffle2']

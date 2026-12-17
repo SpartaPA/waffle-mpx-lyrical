@@ -2,6 +2,7 @@
 # Inspect local dependencies only. No package installation, containers or motion.
 set -eo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
+# bash check_setup.bash full로 전체 모의 환경을 확인합니다. 인자를 생략해도 full입니다.
 mode="${1:-full}"
 case "$mode" in
   replay|mock|web|gazebo|full|nav2|pi) ;;
@@ -9,6 +10,7 @@ case "$mode" in
 esac
 
 failed=0
+# 첫 인자는 학생에게 표시할 이름입니다. shift로 이름을 빼고 나머지 인자들을 명령으로 실행합니다.
 check() {
   local description="$1"
   shift
@@ -20,6 +22,7 @@ check() {
   fi
 }
 
+# replay는 저장 기록 재생만 점검합니다. 다른 모드에서는 ROS를 먼저 불러옵니다.
 if [[ "$mode" == replay ]]; then
   check '기록 재생용 Python 모듈' python3 -c 'import tkinter, yaml'
   check '예제 기록' test -r example/states.csv
@@ -30,6 +33,7 @@ else
     check 'Open-RMF Python 모듈' python3 -c 'import fleet, task'
     for executable in rmf_traffic_ros2/rmf_traffic_schedule rmf_traffic_ros2/rmf_traffic_blockade \
                       rmf_task_ros2/rmf_task_dispatcher rmf_fleet_adapter/mutex_group_supervisor; do
+      # 마지막 슬래시부터 뒤를 떼어 패키지 이름만 얻습니다. prefix는 그 패키지의 설치 경로입니다.
       package="${executable%/*}"
       prefix="$(ros2 pkg prefix "$package" 2>/dev/null || true)"
       check "$executable" test -x "$prefix/lib/$executable"
@@ -41,6 +45,7 @@ if [[ "$mode" == gazebo || "$mode" == full ]]; then
   check 'Gazebo Transport와 월드 생성 모듈' python3 -c 'import gazebo_robot, gazebo_world'
   check 'Waffle 메시' test -r ../../turtlebot3_manipulation_description/meshes/turtlebot3_waffle_pi/base.stl
 fi
+# 실습 웹과 Docker Compose가 준비됐는지 확인합니다. 컨테이너를 실행하는 단계는 demo.py에 있습니다.
 if [[ "$mode" == web || "$mode" == full ]]; then
   check '웹 지도와 관제 모듈' python3 -c 'import web_map, classroom'
   check '웹 이미지 실행 환경 (amd64)' test "$(uname -m)" = x86_64
@@ -48,6 +53,7 @@ if [[ "$mode" == web || "$mode" == full ]]; then
   check 'Docker Compose와 설정' env ROS_DOMAIN_ID=19 docker compose -f web/compose.yaml config --quiet
   check 'Compose의 --wait 지원' bash -c 'docker compose up --help | grep -q -- --wait'
 fi
+# 실기체 실습에서는 노트북에서 nav2, 각 라즈베리파이에서 pi로 필요한 패키지를 확인합니다.
 if [[ "$mode" == nav2 || "$mode" == pi ]]; then
   check 'Waffle 워크스페이스' ros2 pkg prefix turtlebot3_manipulation_bringup
   check '기체 이름 설정 모듈' python3 -c 'from waffle_identity import DOMAINS, RMF_DOMAIN'
@@ -64,6 +70,7 @@ fi
 if [[ "$mode" == replay || "$mode" == gazebo || "$mode" == full ]]; then
   check '그래픽 세션' test -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}"
 fi
+# 개별 검사에 실패한 항목이 있으면 종료 코드 1을 반환해 다음 단계에서 감지할 수 있게 합니다.
 if (( failed )); then
   echo 'INSTALL.md에서 표시된 항목의 설치 방법을 확인하세요.' >&2
   exit 1

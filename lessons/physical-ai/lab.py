@@ -1,5 +1,8 @@
 """학생용 Python 실습. 시작할 때 python3 lab.py 19 를 실행하세요."""
 
+# 이 폴더에서 python3 lab.py 20을 실행합니다. 번호를 생략하면 실습 목록을 출력합니다.
+# 첫 실행 → work/20.py 편집 → 재실행 → results/20.html 새로고침 순서로 확인하세요.
+
 import argparse
 import copy
 import csv
@@ -12,10 +15,12 @@ import sys
 import traceback
 from pathlib import Path
 
+# __file__은 이 파일의 경로입니다. .parent를 기준으로 잡으면 다른 폴더에서 실행해도 같은 자료를 찾습니다.
 ROOT = Path(__file__).resolve().parent
 
 
 def read(path):
+    # JSON 객체는 dict, 배열은 list로 읽습니다. JSON에는 주석을 쓸 수 없으므로 값만 바꾸세요.
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
@@ -37,8 +42,10 @@ def matches(a, b):
 def evaluate(solve, cases):
     rows = []
     for case in cases:
+        # 각 시험에 입력 사본을 넘겨서 함수가 목록을 바꿔도 원래 시험 데이터가 유지되도록 합니다.
         kwargs = copy.deepcopy(case["inputs"])
         try:
+            # **는 딕셔너리의 키를 인자 이름으로 풉니다. 20강에서는 kg과 fleet이 solve에 전달됩니다.
             value = solve(**kwargs)
             dump(value)
             passed = matches(value, case["expected"])
@@ -54,6 +61,7 @@ def replay(path, solve):
     frames = {}
     with path.open(encoding="utf-8-sig", newline="") as fp:
         for row in csv.DictReader(fp):
+            # setdefault는 처음 보는 시각에만 빈 목록을 만듭니다. 같은 시각의 네 행을 한 묶음으로 봅니다.
             frames.setdefault(row["t_s"], []).append(
                 [row["robot"], row["phase"], row["claimant_C"]]
             )
@@ -74,6 +82,7 @@ def save_report(code, task, rows, custom, changed):
     (folder / f"{code}.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
+    # 코드 속 <, > 등을 브라우저가 HTML 태그로 해석하지 않도록 이스케이프합니다.
     escape = html.escape
     fmt = lambda x: escape(dump(x))
     passed = sum(row["passed"] for row in rows)
@@ -109,6 +118,7 @@ thead{{background:#1e3c55;color:white}} .s1{{color:#006544}} .s0{{color:#a62e12}
 
 def run(code, log=None):
     task = read(ROOT / "tasks.json")[code]
+    # 기본 시험은 tests/cases에서, 직접 바꾼 입력은 아래 work 폴더에서 별개로 읽습니다.
     cases = read(ROOT / "tests" / "cases" / f"{code}.json")
     starter = ROOT / "starter" / f"{code}.py"
     work = ROOT / "work"
@@ -116,9 +126,11 @@ def run(code, log=None):
     (ROOT / "results").mkdir(exist_ok=True)
     script = work / starter.name
     extra = work / f"{code}.json"
+    # 파일이 없을 때만 생성합니다. open의 x 모드는 기존 파일을 덮어쓰지 않습니다.
     if not script.exists():
         with script.open("x", encoding="utf-8") as fp:
             fp.write(starter.read_text(encoding="utf-8"))
+    # 첫 시험의 입력을 한 번만 복사합니다. 이후 work/20.json에서 한 조건씩 바꾸세요.
     if not extra.exists():
         with extra.open("x", encoding="utf-8") as fp:
             json.dump(cases[0]["inputs"], fp, ensure_ascii=False, indent=2)
@@ -128,6 +140,7 @@ def run(code, log=None):
     print(f"수정할 파일    work/{code}.py")
     print(f"실험할 입력    work/{code}.json")
     print(f"다시 실행      python3 lab.py {code}\n")
+    # run_path는 파일을 실행하고 그 안에서 정의된 이름을 돌려줍니다. solve라는 함수를 꺼내 호출합니다.
     solve = runpy.run_path(str(script)).get("solve")
     if not callable(solve):
         raise ValueError("solve 함수를 찾을 수 없습니다. 함수 이름을 확인하세요.")
@@ -138,6 +151,7 @@ def run(code, log=None):
         if not row["passed"]:
             print("  입력   ", dump(row["inputs"]))
         print("  내 출력", dump(row["result"]), "   기대값", dump(row["expected"]))
+    # 기본 시험을 마친 다음 직접 실험을 한 번 더 실행합니다. 이 출력은 통과 개수에 합산하지 않습니다.
     inputs = read(extra)
     experiment = {"input": inputs}
     try:
@@ -148,12 +162,14 @@ def run(code, log=None):
         experiment.pop("output", None)
     print("\n직접 실험", dump(experiment))
     print(task["tune"])
+    # 결과 화면의 -는 시작 파일의 줄, +는 수정한 파일의 줄입니다. 이 기호를 코드에 붙여 넣지 마세요.
     diff = "".join(difflib.unified_diff(
         starter.read_text(encoding="utf-8").splitlines(True),
         script.read_text(encoding="utf-8").splitlines(True),
         fromfile=f"starter/{code}.py", tofile=f"work/{code}.py"
     ))
     save_report(code, task, rows, experiment, diff)
+    # True는 합산할 때 1이 됩니다. 종료 코드 0은 기본 시험 통과, 1은 재시도, 2는 실행 오류입니다.
     passed = sum(row["passed"] for row in rows)
     print(f"\n기본 시험 {passed}/{len(rows)} 통과   ·   결과 비교 results/{code}.html")
     if log:
@@ -171,6 +187,7 @@ def run(code, log=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     tasks = read(ROOT / "tasks.json")
+    # nargs='?'는 번호를 생략할 수 있다는 뜻입니다. choices는 허용할 번호를 제한합니다.
     parser.add_argument("lesson", nargs="?", choices=list(tasks))
     parser.add_argument("--log", type=Path, help="19강의 states.csv 경로")
     args = parser.parse_args()

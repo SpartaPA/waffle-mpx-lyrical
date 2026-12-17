@@ -1,27 +1,50 @@
+# 20강 Gazebo와 실물 경기장에서 함께 읽는 설정입니다. 19-open-rmf/fleet.py의 run()에서 선택합니다.
+# 시뮬레이션에서만 한 번에 한 값씩 바꾸고 매번 터미널 A를 재시작하세요. 실물 연결 전 원래 값으로 복구하세요.
+# YAML은 들여쓰기로 소속을 정합니다. 같은 단계의 키는 같은 열에 두고 탭 대신 공백을 쓰세요.
 rmf_fleet:
+  # task.py가 기체를 지정할 때 쓰는 플릿 이름입니다. 네 대는 한 플릿에 등록됩니다.
   name: waffle
   # Nominal planning speeds and accelerations, not hardware limits.
+  # RMF가 구간의 소요 시간을 계획할 때 씁니다. 대괄호 안 순서는 [속도, 가속도]입니다.
   limits:
+    # 직진 [m/s, m/s²]. 첫 값만 0.185 → 0.16으로 바꾸고 같은 workload를 비교한 뒤 복원하세요.
+    # 1.48 m를 등속으로만 계산하면 8초 → 9.25초입니다. 실제 계획에는 가감속과 회전도 들어갑니다.
+    # 이 값을 바꿔도 Nav2의 max_linear_vel과 arena_cost.py의 --speed는 그대로입니다.
     linear: [0.185, 0.35]
+    # 회전 [rad/s, rad/s²]. 90도는 약 1.57 rad입니다. 직선 길이가 같아도 회전이 많으면 더 오래 걸립니다.
     angular: [0.62, 1.0]
+  # 중괄호는 키와 값을 한 줄에 묶습니다. footprint는 차체 반경, vicinity는 주변 여유를 포함한 반경(m)입니다.
+  # 둘 다 RMF 교통 계획에 쓰입니다. 통행 대기를 줄이려고 차체 크기를 축소하지 마세요.
   profile: {footprint: 0.27, vicinity: 0.31}
+  # false이면 RMF는 기체가 뒤로 달리는 경로를 계획하지 않습니다.
   reversible: false
   # Required by RMF. The lesson does not model charging or read a battery.
+  # 배터리 모델의 전압(V), 용량(Ah), 충전 전류(A)입니다. 이 예제는 state()에서 충전 비율을 1.0으로 보고합니다.
   battery_system: {voltage: 11.1, capacity: 1.8, charging_current: 1.0}
+  # mass는 로봇 질량(kg)입니다. work/20.py의 가상 화물 한도는 별도 입력입니다.
   mechanical_system: {mass: 3.0, moment_of_inertia: 0.1, friction_coefficient: 0.22}
   ambient_system: {power: 10.0}
   tool_system: {power: 0.0}
   recharge_threshold: 0.1
   recharge_soc: 1.0
+  # 현재 배터리 소모를 계획에 반영하지 않습니다. 위 전력 수치를 바꿔도 배정 비용 실험이 되지 않습니다.
   account_for_battery_drain: false
+  # null은 값이 없다는 뜻입니다. 충전기로 돌아갈지 주기적으로 검사하는 간격을 지정하지 않습니다.
   retreat_to_charger_interval: null
+  # 플릿 상태 발행 주파수(Hz)입니다. 5 Hz는 약 0.2초마다 한 번입니다. Nav2 제어 주기와 구분하세요.
   publish_fleet_state: 5.0
+  # patrol 요청을 처리합니다. task.py가 보내는 category와 일치해야 합니다.
   task_capabilities: {patrol: true}
+  # 작업 종료 시 자동 귀환 요청을 추가하지 않습니다. 다음 실험은 같은 출발 위치에서 시작하세요.
   finishing_request: "nothing"
+  # 유휴 로봇의 교통 협상 참여 방식입니다. 공용 구간의 mutex 예약과 진입 검사는 별도로 동작합니다.
   responsive_wait: false
   use_parking_reservations: false
+  # 보고 위치를 그래프의 정점 또는 차선과 연결할 때 쓰는 거리 기준(m)입니다.
+  # 도착 판정은 Nav2의 xy_goal_tolerance에서 확인하세요.
   max_merge_waypoint_distance: 0.14
   max_merge_lane_distance: 0.17
+  # waffle1의 charger는 graph.yaml의 home1을 가리킵니다. 통신 도메인은 fleet.py에서 따로 연결합니다.
   robots:
     waffle1: {charger: home1}
     waffle2: {charger: home2}

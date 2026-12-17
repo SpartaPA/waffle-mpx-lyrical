@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- READY 표시 후 http://localhost:3019/ 에서 확인합니다. 같은 작업은 웹과 터미널 중 한 곳에서만 요청하세요. -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -82,8 +83,10 @@ aside{display:flex;flex-direction:column}.key{gap:12px}
 </div></section>
 </main>
 <script>
+// 화살표 함수입니다. el("home")은 id가 home인 HTML 요소를 찾습니다.
 const el = id => document.getElementById(id);
 const colors = ['#007f96','#da5325','#8253c1','#158259'];
+// record.py의 phase를 한글로 표시합니다. WAIT는 작업을 받은 상태에서 주행 명령을 수행하지 않는 구간입니다.
 const phases = {IDLE:'대기 중', DRIVE:'이동 중', WAIT:'배정 후 대기', GAP:'보고 끊김', CANCEL:'취소 중'};
 let coord = (x,y) => [380+92*x,215-75*y];
 const commands = ['cross','home','workload'];
@@ -92,6 +95,7 @@ let arena = false;
 const waypoint = {nw:'북서 합류',ne:'북동 합류',sw:'남서 합류',se:'남동 합류',
   ne_turn:'북동 코너',sw_turn:'남서 코너',north_in:'C 입구',north_out:'C 출구',
   south_in:'D 입구',south_out:'D 출구',east:'동쪽 E',west:'서쪽 W'};
+// 20강 경기장입니다. 그래프와 벽 좌표(m)를 화면 위치로 변환합니다.
 function drawArena(graph){
   coord = (x,y) => [380+136*(x-2.069),288-136*(y-1.5305)];
   document.title='20강 · 터틀봇 4대 작업 배정';
@@ -110,10 +114,12 @@ function drawArena(graph){
     a.querySelector('b').textContent=captions[i][0]; a.querySelector('p').textContent=captions[i][1];
   });
   let svg='';
+  // 구조 분해 문법으로 벽의 양 끝 좌표 네 개를 한 번에 읽습니다.
   for(const [a,b,c,d] of graph.walls){
     const [x,y]=coord(a,d);
     svg+=`<rect x="${x}" y="${y}" width="${136*(c-a)}" height="${136*(d-b)}" fill="#344b62"/>`;
   }
+  // map은 모든 정점에 같은 좌표 변환을 적용해 화면 좌표 배열을 만듭니다.
   const pts=graph.vertices.map(([x,y])=>coord(x,y));
   let arrows='';
   for(const [a,b,opts] of graph.lanes){
@@ -136,6 +142,7 @@ function drawArena(graph){
   document.querySelector('.legend').innerHTML='<span>H 출발점</span><span>G 목적지</span><span>▶ 일방통행</span><span><i class="sw lane"></i>공용 구간</span>';
   graphReady=true;
 }
+// 19강 기본 그래프를 그립니다. 20강은 위의 drawArena를 사용합니다.
 function drawGraph(graph){
   arena=!!graph.walls;
   if(arena) return drawArena(graph);
@@ -158,6 +165,7 @@ function drawGraph(graph){
 }
 function render(data){
   if (!graphReady) drawGraph(data.graph);
+  // Date.now()는 밀리초입니다. 1000으로 나누어 서버가 보낸 초 단위 시각과 비교합니다.
   const online=Date.now()/1000-data.time<2;
   const robots=data.robots;
   el('live').textContent=online?'● 실시간':'● 보고 지연';
@@ -182,6 +190,7 @@ function render(data){
     return `<div class="robotRow"><div class="row"><div class="key"><b class="no" style="background:${colors[i]}">${i+1}</b><b>Waffle ${i+1}</b></div>
       <span class="phase ${r.phase}">${phases[r.phase]}</span></div><div class="data">${goal?'→ '+goal+'　':''}위치 (${r.x.toFixed(2)}, ${r.y.toFixed(2)}) m</div></div>`;
   }).join('');
+  // 전송 중이거나 연결이 끊겼거나 작업 중이면 버튼을 잠급니다. 출발점 복귀 여부도 확인합니다.
   for (const id of commands) el(id).disabled = sending || !online || data.busy || (id==='home')===data.home;
   if(arena && Date.now()>messageUntil) {
     el('feedback').textContent=!online?'위치 보고가 늦습니다. 실습 터미널을 확인하세요.':
@@ -195,6 +204,7 @@ function render(data){
     data.home?'모든 로봇이 출발점에 있습니다. 교차 주행 시작 또는 자동 배정을 선택하세요.':
     '작업이 끝났습니다. 출발점 복귀를 누르면 다시 실습할 수 있습니다.';
 }
+// await는 응답이 올 때까지 이 함수의 다음 단계를 미룹니다. /state에서는 화면 갱신용 데이터만 받습니다.
 async function update(){
   try{
     const data=await (await fetch('/state',{signal:AbortSignal.timeout(1800)})).json();
@@ -206,6 +216,7 @@ async function update(){
   }
   setTimeout(update,250);
 }
+// 버튼 ID가 명령의 이름입니다. POST 요청은 classroom.py에서 task.py의 같은 이름 명령으로 이어집니다.
 for(const id of commands) el(id).onclick=async()=>{
   sending=true; messageUntil=Infinity;
   commands.forEach(key=>el(key).disabled=true);

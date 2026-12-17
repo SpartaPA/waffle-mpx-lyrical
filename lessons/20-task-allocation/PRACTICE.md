@@ -4,6 +4,8 @@
 
 [Python 과제](../physical-ai/guides/20.md) · [실기체 연결](HARDWARE.md) · [지정 배정 영상](media/cross.mp4) · [자동 배정 영상](media/auto.mp4)
 
+[비용 가중치 실험](#같은-입력에서-대기-비용만-바꾸기) · [RMF·Nav2 튜닝 실험](#10-gazebo에서-rmf와-nav2-설정-비교하기)
+
 ## 장치별 실행 위치
 
 **이 실습의 실기체 구성에서는 관제 노트북 한 대에 Nav2 네 세트를 띄웁니다.** 각 세트는 로봇 한 대의 위치를 추정하고 경로와 속도를 계산합니다. 라즈베리파이 네 대는 각각 자기 로봇의 센서와 구동 장치를 연결합니다.
@@ -95,6 +97,8 @@ nano work/20.py
 
 첫 실행은 이동 시간만 비교하므로 일부 시험이 실패합니다. 이전에 수정한 파일이 있으면 기존 코드가 유지됩니다. `starter/20.py`는 원본이고 수정할 파일은 `work/20.py`입니다.
 
+이미 `work/20.py`가 있으면 업데이트 후에도 그대로 남습니다. [주석이 달린 시작 코드](../physical-ai/starter/20.py)를 옆에 열거나 `diff -u starter/20.py work/20.py`로 차이만 확인하세요. `-`는 시작 파일에만 있는 줄, `+`는 작업 파일에만 있는 줄입니다. 파일을 복사해 덮어쓰면 본인이 작성한 내용이 사라집니다.
+
 | 입력 | 의미 |
 |---|---|
 | `kg` | 이번에 운반할 물체의 질량 |
@@ -125,6 +129,16 @@ python3 arena_cost.py goal1 --wait 0 0 0 30
 ```
 
 두 명령은 `work/20.py`의 `solve()`를 호출합니다. 대기 시간을 바꾼 뒤 결과를 비교하세요. 이 단계에서는 RMF 설정을 바꾸거나 로봇에 목표를 전송하지 않습니다.
+
+### 같은 입력에서 대기 비용만 바꾸기
+
+[arena_cost.py](arena_cost.py)는 [일방통행 경로](arena/graph.yaml)의 구간 길이를 더한 뒤 속도로 나눕니다. 예를 들어 1.2 m를 0.2 m/s로 가는 데 6초가 걸립니다. 대기 3초가 있다면 예상 시간은 9초입니다. 대기 1초에 2점을 부여하면 점수는 `6 + 2 × 3 = 12`입니다.
+
+1. 터미널 C의 `20-task-allocation`에서 `python3 arena_cost.py goal1 --wait 0 0 0 6`을 실행합니다. 숫자 네 개는 1~4호기의 대기 초입니다.
+2. `nano ../physical-ai/work/20.py`로 열고 본인이 작성한 비용 계산식에서 대기 항만 `2 * wait`로 바꿉니다. 첫 명령을 다시 실행하고 2호기와 4호기의 점수와 담당자를 비교합니다.
+3. 출력 표의 합계는 항상 초 단위입니다. 가중치는 아래의 담당자 선택에만 쓰입니다. 원래 식으로 돌리고 `(cd ../physical-ai && python3 lab.py 20)`으로 다시 검사합니다.
+
+이 계산은 출발점에서 목적지 한 곳까지의 예측입니다. RMF의 자동 배정에서는 [요청 생성](../19-open-rmf/task.py) → [디스패처](../19-open-rmf/core.launch.py) → [플릿 어댑터](../19-open-rmf/fleet.py) 순으로 따라가 보세요. `--robot`으로 지정한 작업은 이미 담당자가 정해져 있습니다.
 
 ## 4. 터미널 A에서 Gazebo와 관제 시작
 
@@ -176,6 +190,13 @@ ros2 action info /navigate_to_pose
 ```
 
 두 노드가 `active`이고 액션 서버가 1개인지 확인합니다. 탐색 직후 0개가 보이면 잠시 뒤 다시 조회합니다. 다른 로봇을 보려면 **C에서만** `export ROS_DOMAIN_ID=82`, `83`, `84` 중 원하는 번호로 바꿉니다.
+
+설정 파일을 바꿨다면 같은 C에서 실행 중인 1호기의 값도 확인하세요. YAML에서 `FollowPath` 아래에 들여쓴 키는 조회할 때 점으로 잇습니다. 아래 두 명령은 설정을 읽기만 합니다.
+
+```bash
+ros2 param get /controller_server FollowPath.max_linear_vel --no-daemon
+ros2 param get /controller_server FollowPath.lookahead_dist --no-daemon
+```
 
 다음 명령을 켜 둔 뒤 B로 이동하세요. 아직 속도 메시지가 오지 않아도 됩니다.
 
@@ -270,6 +291,42 @@ python3 ../20-task-allocation/compare.py "$CROSS" "$AUTO"
 cd ~/waffle-mpx-lyrical/lessons/20-task-allocation
 python3 compare.py example/cross example/auto
 ```
+
+## 10. Gazebo에서 RMF와 Nav2 설정 비교하기
+
+**기본값과 변경값 모두 자동 배정 `workload`로 실행합니다.** `cross 4`는 담당자와 방문 지점이 미리 정해져 있어 튜닝 비교에서 제외합니다. 아래 표에서 한 줄만 골라 한 쌍의 기록을 만드세요.
+
+| 실험 | 수정 파일과 키 | 기본값 → 실험값 | 비교할 항목 |
+|---|---|---|---|
+| RMF의 직진 시간 예측 | [arena/fleet.yaml](arena/fleet.yaml) `limits.linear`의 첫 값 | `[0.185, 0.35]` → `[0.16, 0.35]` | 목적지별 담당자, WAIT 합계, 마지막 완료까지 걸린 시간 |
+| 디스패처가 입찰을 받는 시간 | [core.launch.py](../19-open-rmf/core.launch.py) `bidding_time_window` | `2.0` → `3.0`초 | 요청 명령이 돌아올 때까지 걸린 시간 |
+| Nav2의 직진 속도 상한 | [arena/nav2.yaml](arena/nav2.yaml) `FollowPath.max_linear_vel` | `0.20` → `0.16` m/s | 모서리에서의 위치와 방향, 구간 성공·취소 수, 주행 시간 |
+
+1. **A**에서 4단계처럼 기본 설정으로 시작합니다. **B**에서 5단계 환경을 설정하고 아래 명령을 실행합니다. `time` 뒤의 명령은 실제로 네 건을 보냅니다. 웹 버튼은 누르지 마세요.
+
+   ```bash
+   cd ~/waffle-mpx-lyrical/lessons/19-open-rmf
+   python3 ../20-task-allocation/check_nav2.py && { time python3 task.py workload; }
+   ```
+
+2. **B**에서 `real` 시간을 기록합니다. 이 값에는 ROS 연결과 네 건의 순차 응답 대기가 포함됩니다. 완료 **4/4**를 기다려 **A**의 `LOG` 경로를 기록하고 **A**에서 Ctrl+C로 종료합니다.
+3. **C**에서 `cd ~/waffle-mpx-lyrical/lessons/20-task-allocation`을 실행합니다. 예를 들어 첫 실험은 `nano arena/fleet.yaml`로 첫 수치만 바꿉니다. 두 번째 실험의 경로는 `../19-open-rmf/core.launch.py`입니다. `git diff -- arena/fleet.yaml arena/nav2.yaml ../19-open-rmf/core.launch.py`로 변경한 값을 확인하세요.
+4. **A**에서 같은 도메인으로 재시작해 H1~H4와 **0/0**을 확인합니다. 같은 명령으로 한 번 더 실행한 뒤 2번처럼 종료합니다. **B**에서 두 폴더를 실행 순서대로 지정합니다.
+
+   ```bash
+   read -r -p "기본값 LOG 경로 > " BEFORE
+   read -r -p "변경값 LOG 경로 > " AFTER
+   python3 ../20-task-allocation/compare.py "$BEFORE" "$AFTER"
+   ```
+
+5. **C**에서 바꾼 값 하나를 원래 값으로 돌리고 같은 `git diff`로 확인합니다. `core.launch.py`는 19강과 공유하고 [실물용 실행기](real_nav2.bash)도 경기장의 제어기 설정을 읽습니다. 실물 연결 전에 반드시 복구하세요.
+
+**기록을 해석하는 방법**
+
+- [플릿의 기본 비용 계산](https://github.com/open-rmf/rmf_task/blob/main/rmf_task/src/rmf_task/BinaryPriorityCostCalculator.cpp)에서 같은 우선순위의 일반 작업을 모두 배정한 계획은 각 작업의 `예상 완료 시각 − 가장 이른 시작 가능 시각`을 합산합니다. [디스패처](https://github.com/open-rmf/rmf_ros2/blob/main/rmf_task_ros2/src/rmf_task_ros2/Dispatcher.cpp)의 [기본 평가 방식](https://github.com/open-rmf/rmf_ros2/blob/main/rmf_task_ros2/src/rmf_task_ros2/bidding/Auctioneer.cpp)은 플릿별 제안에서 요청한 작업의 예상 완료 시각을 비교합니다. 이 실습은 한 플릿에 네 대가 등록되어 있어 플릿 내부에서 담당자를 계획합니다.
+- [compare.py](compare.py)의 경과 시간은 첫 작업 이벤트부터 마지막 완료까지입니다. 첫 이벤트 전의 입찰 대기는 빠질 수 있습니다. [기록 코드](../19-open-rmf/record.py)에서 `WAIT`는 작업이 있으나 구동기가 주행 목표를 처리하지 않는 상태입니다. 두 기체가 동시에 3초씩 기다리면 WAIT 합계는 6초입니다.
+- 정체가 보이면 `states.csv`의 `t_s`, `goal`, `claimant_C` 등과 `nav2.csv`의 `send`, `result`를 대조하세요. [진입 검사](../19-open-rmf/arena_guard.py)의 `acquire()`가 보류하면 다음 주기에 다시 검사합니다. `FLEET STOP`이 뜨면 직전 오류부터 확인하세요. 충돌 검사와 차체 크기는 유지합니다.
+- 담당자가 같아도 이동 시간과 대기가 달라질 수 있습니다. 모서리에서 흔들리면 `states.csv`의 `x`, `y`, `yaw` 변화를 같은 구간에서 비교하고 [Nav2 경로 추종 설정](https://docs.nav2.org/configuration/packages/configuring-regulated-pp.html)에서 `lookahead_dist`와 `rotate_to_heading_min_angle`의 역할을 확인하세요.
 
 ## 부록. 실기체로 옮길 때 입력할 장치 구분
 

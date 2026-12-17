@@ -10,14 +10,17 @@ from launch.substitutions import LaunchConfiguration
 from waffle_identity import configure_robot, robot_argument
 
 
+# 일반 Nav2 실행용입니다. 경기장 실물용 설정은 lessons/20-task-allocation/real_nav2.bash에서 따로 조립합니다.
 def configure_navigation(context, params):
     actions = []
     if not IfCondition(LaunchConfiguration('use_sim_time')).evaluate(context):
         name, actions = configure_robot(context)
+        # 이름이 지정된 실기체라면 도메인뿐 아니라 AMCL 위치 파일도 기체마다 분리합니다.
         if name:
             # ROS domains isolate topics, but AMCL otherwise shares one pose file.
             ros_home = Path(context.environment.get('ROS_HOME') or Path.home() / '.ros').expanduser()
             ros_home.mkdir(parents=True, exist_ok=True)
+            # RewrittenYaml은 필요한 키를 바꾼 설정을 만듭니다. 원본 config/nav2.yaml은 유지합니다.
             params = RewrittenYaml(source_file=params, param_rewrites={
                 'amcl.ros__parameters.saved_pose_filepath': str(ros_home / f'{name}_amcl_pose.yaml'),
                 'amcl.ros__parameters.initialize_at_saved_pose': 'false',
@@ -35,6 +38,7 @@ def generate_launch_description():
         DeclareLaunchArgument('map', description='Absolute path to the saved map YAML'),
         DeclareLaunchArgument('use_sim_time', default_value='false'),
         robot_argument(),
+        # OpaqueFunction은 실행 시점의 인자와 환경을 읽고 여기서 만든 설정을 아래 bringup에 전달합니다.
         OpaqueFunction(function=configure_navigation, args=[params]),
         IncludeLaunchDescription(PythonLaunchDescriptionSource(
             str(Path(share('nav2_bringup')) / 'launch/bringup_launch.py')), launch_arguments={

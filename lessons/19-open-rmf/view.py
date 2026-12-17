@@ -16,6 +16,7 @@ INK = '#122f43'
 MUTED = '#49687d'
 
 
+# 저장된 graph.yaml로 화면을 그립니다. 현재 설정을 수정해도 과거 기록의 좌표계는 유지됩니다.
 def draw_graph(canvas, graph):
     points = graph['vertices']
     xs, ys = [p[0] for p in points], [p[1] for p in points]
@@ -61,11 +62,13 @@ def draw_graph(canvas, graph):
     return screen
 
 
+# python3 view.py --replay example --speed 2로 예제를 두 배속으로 재생합니다. 재생 속도가 기체 속도를 바꾸지는 않습니다.
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--replay', type=Path, metavar='RUN')
     parser.add_argument('--speed', type=float, default=1.0)
     args = parser.parse_args()
+    # --replay가 없으면 runs에서 가장 최근 states.csv를 찾아 실시간으로 읽습니다.
     folder = args.replay or max((Path(__file__).parent / 'runs').glob('*/states.csv'),
                                 default=Path('missing')).parent
     if not (folder / 'states.csv').exists() or args.speed <= 0:
@@ -97,6 +100,7 @@ def main():
         def refresh():
             nonlocal pending, last_change
             now = time.monotonic()
+            # 기록 시작 시각에 실제 경과 시간 × 배속을 더해 현재 화면에 보일 행을 정합니다.
             limit = origin+(now-start)*args.speed if args.replay else math.inf
             while True:
                 if pending is None:
@@ -123,6 +127,7 @@ def main():
                                       outline='white', width=2, tags='live')
                     board.create_line(x, y, x+16*math.cos(angle), y-16*math.sin(angle),
                                       fill='white', width=3, arrow=tk.LAST, tags='live')
+                    # GAP 중 mock 좌표가 있으면 마지막 보고 위치와 모의 기체 위치를 각각 표시합니다.
                     if row['phase'] == 'GAP' and row['mock_x']:
                         u, v = screen(float(row['mock_x']), float(row['mock_y']))
                         board.create_oval(u-19, v-19, u+19, v+19, outline=color,

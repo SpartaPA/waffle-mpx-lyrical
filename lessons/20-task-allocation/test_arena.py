@@ -1,5 +1,6 @@
 """Offline regressions for the lesson 20 arena (no ROS or running robots required)."""
 import csv
+# python3 -m unittest -v test_arena로 실행합니다. 기체에 명령을 보내지 않고 월드와 진입 조건을 검사합니다.
 import math
 from pathlib import Path
 import sys
@@ -27,6 +28,7 @@ class Body:
 
 
 class ArenaTest(unittest.TestCase):
+    # 임시 폴더에서 SDF를 생성해 바퀴 관절과 구동 플러그인 개수를 확인합니다.
     def test_sdf_matches_every_pgm_cell(self):
         params = yaml.safe_load(MAP.read_text())
         ox, oy, _ = params['origin']
@@ -35,6 +37,7 @@ class ArenaTest(unittest.TestCase):
             sdf = ET.parse(build_world(Path(tmp), 4, arena20=True))
         self.assertEqual(len(sdf.findall(".//joint[@type='revolute']")), 8)
         self.assertEqual(len(sdf.findall(".//plugin[@filename='gz-sim-diff-drive-system']")), 4)
+        # 벽이 차지한 격자를 집합으로 만들고 PGM의 검은 칸과 좌표까지 대조합니다.
         cells = set()
         for shape in sdf.findall(".//model[@name='arena_1216_final']/link/collision"):
             if not shape.get('name').startswith('wall_'):
@@ -50,6 +53,7 @@ class ArenaTest(unittest.TestCase):
         self.assertEqual(len(expected), 2012)
         self.assertSetEqual(cells, expected)
 
+    # 일방통행 거리를 확인한 뒤 벽을 가로지르는 연결을 메모리에서만 추가해 검사 실패를 확인합니다.
     def test_one_way_route_and_wall_rejection(self):
         graph = yaml.safe_load(GRAPH20.read_text())['levels']['L1']
         validate_arena(graph)
@@ -59,6 +63,7 @@ class ArenaTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_arena(graph)
 
+    # 선행 기체가 있을 때 진입 보류 → 통과 후 진입 허용 → 너무 가까우면 예외 순으로 검사합니다.
     def test_turn_and_merge(self):
         lead = Body("waffle4", .98, .47)
         follow = Body("waffle2", 1.678, .47)
@@ -73,6 +78,7 @@ class ArenaTest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             guard.check()
 
+    # 정면에 기체를 두었을 때 스캔 거리가 짧아지는지와 저장된 예제의 최소 벽 간격을 확인합니다.
     def test_scan_and_recorded_clearance(self):
         hit = scan_ranges((.26,2.44,0.), [])
         self.assertAlmostEqual(hit[0], .391, places=4)

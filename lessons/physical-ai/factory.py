@@ -1,10 +1,14 @@
 """산업 작업대와 물체를 OpenUSD로 생성합니다. Python 표준 라이브러리만 사용합니다."""
+# python3 factory.py machine --view base --spacing 0.38
+# results/machine_base_0.380.usda를 Isaac Sim에서 열고 /World/StudyCamera를 선택하세요.
+# 여기서 바꾸는 값은 정적 작업대의 배치입니다. RMF 로봇 사이의 거리와는 별개입니다.
 import argparse
 import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 # 현장 이름, 설비 색, 왼쪽부터 놓인 물체의 수업용 명칭
+# 공정 키 하나에 (한글 이름, 색상 키, 왼쪽부터 물체 네 개)를 묶습니다. 명령의 machine이 이 키입니다.
 SITES = {
     "parcel": ("택배 분류", "orange", ["소형 택배", "완충 봉투", "보냉 상자", "합포장 상자"]),
     "machine": ("기계 가공", "blue", ["단차 축", "플랜지", "풀리", "금속 블록"]),
@@ -30,12 +34,14 @@ def rgb(color):
     return tuple(round((int(h[i:i+2], 16)/255)**2.2, 5) for i in (0, 2, 4))
 
 
+# 인자를 생략하면 정면, 중심 간격 0.32 m입니다. 길이는 m 단위로 통일합니다.
 def layout(site, view="base", spacing=0.32):
     """단위는 m. 원점은 벨트 가운데, +z는 위쪽입니다."""
     _, accent, _ = SITES[site]
     parts = []
     group = "Station"
 
+    # 함수 안에 정의한 도형 함수가 같은 부품 목록을 채웁니다. w, d, h는 가로, 깊이, 높이입니다.
     def box(x, y, z, w, d, h, color, kind="Cube"):
         parts.append((group, kind, (x, y, z), (w, d, h), color))
 
@@ -119,6 +125,7 @@ def layout(site, view="base", spacing=0.32):
                 can(x-.135+.064*i, .467, .246, .026, .075, "steel")
     for i in range(3):
         can(.84, .25, .603+.057*i, .033, .052, ["green","yellow","red"][i])
+    # 작업대 중앙을 0으로 두고 네 물체를 같은 간격으로 배치합니다. enumerate의 i는 0부터 시작합니다.
     for i, x in enumerate((-1.5*spacing, -.5*spacing, .5*spacing, 1.5*spacing)):
         group = "Part_%02d" % (i+1)
         y = (.047, -.062, .04, -.038)[i]
@@ -148,6 +155,7 @@ def layout(site, view="base", spacing=0.32):
             box(x-.028,y-.023,h+.003,.102,.081,.002,"white")
             for a in range(11):
                 box(x-.065+a*.007,y-.026,h+.0045,.002+a%3*.001,.034,.001,"ink")
+        # machine의 i는 왼쪽부터 단차 축, 플랜지, 풀리, 금속 블록을 구분합니다.
         elif site == "machine":
             if i == 0:
                 for z,r,h in [(.025,.095,.05),(.108,.056,.116),(.19,.032,.048)]:
@@ -219,6 +227,7 @@ def layout(site, view="base", spacing=0.32):
             bottle(*{"pharma":[(.056,.11,"brown","orange"),None,(.039,.095,"ice","blue")],
                      "dairy":[(.067,.185,"white","blue"),(.071,.204,"orange","green")],
                      "recycle":[(.087,.192,"lime","red"),None,None,(.064,.223,"ice","blue")]}[site][i])
+    # occlusion은 물체 앞에 가림판을 추가합니다. 카메라 위치만 바꾸려면 side를 사용하세요.
     if view=="occlusion":
         group = "Divider"
         box(-spacing*.5,-.25,.101,.26,.024,.202,"orange")
@@ -230,6 +239,7 @@ def layout(site, view="base", spacing=0.32):
 
 def export(site, view, path, spacing=.32):
     parts, eye, target = layout(site,view,spacing)
+    # 파이썬의 A if 조건 else B 문법으로 조명의 세기를 고릅니다.
     light = 145 if view=="dim" else 950
     rows = ['#usda 1.0','(','    defaultPrim = "World"','    metersPerUnit = 1',
             '    upAxis = "Z"',')','def Xform "World"','{',
@@ -266,8 +276,10 @@ if __name__ == "__main__":
     parser.add_argument("--view",choices=VIEWS,default="base")
     parser.add_argument("--spacing",type=float,default=.32,help="중심 간격(m), 0.30~0.40")
     args = parser.parse_args()
+    # 양 끝값을 포함하는 범위 검사입니다. 예를 들어 38 cm는 0.38로 입력합니다.
     if not .30 <= args.spacing <= .40:
         parser.error("간격은 0.30~0.40 m입니다.")
+    # :.3f는 소수점 아래 세 자리로 파일명을 만듭니다. 조건이 같으면 같은 경로에 다시 저장합니다.
     output = ROOT / "results" / f"{args.site}_{args.view}_{args.spacing:.3f}.usda"
     export(args.site,args.view,output,args.spacing)
     print(output)

@@ -1,8 +1,11 @@
 #!/bin/sh
 # The pinned upstream demo exposes only the server URLs at runtime. Customize
 # its example workspace in the disposable container, never the original image.
+# 대시보드 컨테이너가 시작할 때 실행됩니다. 호스트 터미널에서 직접 실행하지 마세요.
 set -eu
 cd /opt/dashboard/assets
+# 아래 JS 구분자 안은 Node.js 코드입니다. 빌드된 파일을 찾아 패널 위치와 표시 크기, 작업 메뉴를 조정합니다.
+# panel의 x, y는 시작 위치, w, h는 패널의 너비와 높이입니다. 화면의 표시 크기는 RMF 차체 설정과 별개입니다.
 node <<'JS'
 const fs = require('node:fs');
 const files = fs.readdirSync('.');
@@ -38,4 +41,5 @@ if (source.includes('defaultRobotZoom:20,defaultZoom:6}')) {
   fs.writeFileSync(map, layer);
 }
 JS
+# 화면 구성을 마친 뒤 원래 대시보드의 시작 명령을 실행합니다.
 exec /usr/local/bin/docker-entrypoint.sh

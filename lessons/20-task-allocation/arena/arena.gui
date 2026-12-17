@@ -6,6 +6,7 @@
   <style material_theme="Dark" material_primary="BlueGrey" material_accent="Amber"/>
   <dialog_on_exit>false</dialog_on_exit>
 </window>
+<!-- Gazebo 화면 설정입니다. 이 파일에서 시점을 바꿔도 로봇 위치와 주행 경로는 그대로입니다. -->
 <plugin filename="MinimalScene" name="3D View">
   <gz-gui>
     <title>3D View</title>
@@ -14,6 +15,7 @@
   </gz-gui>
   <engine>ogre2</engine>
   <scene>scene</scene>
+  <!-- 카메라 위치 x, y, z(m)와 자세 roll, pitch, yaw(rad) 순입니다. -->
   <camera_pose>2.069 0.69 3.64 0 1.355 1.57079633</camera_pose>
 </plugin>
 <plugin filename="GzSceneManager" name="Scene Manager">
@@ -28,6 +30,7 @@
     <property key="height" type="double">1</property>
     <property key="showTitleBar" type="bool">false</property></gz-gui>
 </plugin>
+<!-- 시뮬레이션을 일시 정지하면 물리 동작이 멈춥니다. 비교할 때는 두 회차 모두 재생 상태로 유지하세요. -->
 <plugin filename="WorldControl" name="World control">
   <gz-gui>
     <property key="state" type="string">floating</property>
@@ -40,6 +43,7 @@
   <play_pause>true</play_pause><step>true</step><start_paused>false</start_paused>
   <use_event>true</use_event>
 </plugin>
+<!-- 시뮬레이션 시간과 진행 속도를 확인하는 창입니다. -->
 <plugin filename="WorldStats" name="World stats">
   <gz-gui>
     <property key="state" type="string">floating</property>

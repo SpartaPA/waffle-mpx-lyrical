@@ -12,6 +12,7 @@ import yaml
 from arena_map import is_arena, wall_boxes
 
 
+# Open-RMF Web에 보일 경기장 배경입니다. 지도 좌표를 픽셀로 바꿔 차선과 벽을 표시합니다.
 def arena_drawing(level):
     image = Image.new('RGB', (1200, 900), '#f6f9fb')
     canvas = ImageDraw.Draw(image)
@@ -37,6 +38,7 @@ def arena_drawing(level):
                        encoding='png', data=buffer.getvalue())
 
 
+# 기본 19강은 정점 전체가 들어가도록 그래프의 가로·세로 범위로 축척을 정합니다.
 def drawing(graph):
     # RMF's AffineImage offset denotes the top left corner, in metres.
     xs = [v.x for v in graph.vertices]
@@ -68,6 +70,7 @@ def drawing(graph):
                        encoding='png', data=buffer.getvalue())
 
 
+# 웹용 그래프와 이미지를 한 층(L1)으로 묶어 관제 도메인의 /map으로 보냅니다.
 def publish_map(node, path):
     level = yaml.safe_load(path.read_text())['levels']['L1']
     graph = Graph(name='waffle')
@@ -75,6 +78,7 @@ def publish_map(node, path):
         # Only the eight parking positions should appear in the Patrol place picker.
         name = opts['name'] if idx < 8 else ''
         graph.vertices.append(GraphNode(x=float(x), y=float(y), name=name))
+    # 방향이 반대인 짝이 있으면 양방향 간선 하나로 표시합니다. 일방통행은 원래 방향을 유지합니다.
     edges = {(a, b) for a, b, _ in level['lanes']}
     for a, b, _ in level['lanes']:
         both = (b, a) in edges
@@ -83,6 +87,7 @@ def publish_map(node, path):
             graph.edges.append(GraphEdge(v1_idx=a, v2_idx=b, edge_type=kind))
     image = arena_drawing(level) if is_arena(level) else drawing(graph)
     floor = Level(name='L1', images=[image], nav_graphs=[graph])
+    # 늦게 연결한 구독자도 마지막 지도를 받을 수 있게 설정합니다. 여기의 BuildingMap과 기체별 Nav2 격자 지도를 구분하세요.
     qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
     publisher = node.create_publisher(BuildingMap, '/map', qos)
     publisher.publish(BuildingMap(name='Waffle19', levels=[floor]))

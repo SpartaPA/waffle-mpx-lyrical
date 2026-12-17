@@ -33,16 +33,19 @@ def camera_options(config_dir, mode, project3, stereo, wrist_near):
     return options
 
 
+# 실물 브링업은 각 Pi에서 진행합니다. 먼저 해당 기체의 이름으로 tools/waffle_env.bash를 source하세요.
 def start(context):
     def arg(name):
         return LaunchConfiguration(name).perform(context)
 
     mode = arg('mode')
+    # hardware 모드일 때만 WAFFLE_NAME과 robot_name을 검사하고 도메인 설정 동작을 준비합니다.
     name, setup = configure_robot(context) if mode == 'hardware' else ('', [])
     config_dir = Path(share('turtlebot3_manipulation_bringup')) / 'config'
     camera = camera_options(config_dir, mode, arg('project3_cameras'), arg('stereo'), arg('wrist_near'))
     simulated = mode == 'isaac'
     description = Path(share('turtlebot3_manipulation_description'))
+    # xacro 인자로 선택한 하드웨어와 센서 구성을 모델 설명에 반영합니다.
     model = xacro.process_file(str(description / 'urdf/turtlebot3_manipulation.urdf.xacro'), mappings={
         'use_sim': str(simulated).lower(),
         'use_fake_hardware': str(mode == 'mock').lower(),
@@ -55,12 +58,14 @@ def start(context):
     config = str(config_dir / 'hardware_controller_manager.yaml')
     controllers = ['joint_state_broadcaster', 'diff_drive_controller', 'arm_controller', 'gripper_controller']
     nodes = [
+        # *setup을 펼쳐 ROS 노드보다 먼저 실행합니다. 아래 노드 이름은 RMF가 실물 기체를 대조할 때 사용합니다.
         *setup,
         Node(package='robot_state_publisher', executable='robot_state_publisher',
              name=publisher_name(name) if name else None,
              parameters=[clock, {'robot_description': ParameterValue(model, value_type=str)}]),
         Node(package='controller_manager', executable='ros2_control_node', parameters=[clock, config]),
     ]
+    # 실물에서만 센서 드라이버를 추가합니다. 20강 경기장의 Nav2는 노트북의 real_nav2.bash에서 따로 켭니다.
     if mode == 'hardware':
         controllers.append('imu_broadcaster')
         nodes.extend([
@@ -71,6 +76,7 @@ def start(context):
                 str(Path(share('realsense2_camera')) / 'launch/rs_launch.py')),
                 launch_arguments=camera.items()),
         ])
+    # 제어기를 시작하고 속도 명령과 오도메트리 토픽을 같은 도메인의 Nav2가 사용하는 이름에 연결합니다.
     nodes.append(Node(package='controller_manager', executable='spawner',
                       arguments=[*controllers, '--param-file', config, '--activate-as-group', '--switch-timeout', '120',
                                  '--controller-ros-args',

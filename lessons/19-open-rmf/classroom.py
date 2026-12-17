@@ -19,10 +19,12 @@ ROOT = Path(__file__).resolve().parent
 HOSTS = ('localhost:3019', '127.0.0.1:3019')
 
 
+# http://localhost:3019/ 에서 쓰는 한국어 실습 화면입니다. Open-RMF Web 대시보드의 포트는 3000입니다.
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    # HTML은 바이트로 그대로 보내고, 상태와 안내 문구는 JSON으로 변환합니다.
     def reply(self, status, data, mime='application/json'):
         body = data if isinstance(data, bytes) else json.dumps(data).encode()
         self.send_response(status)
@@ -33,6 +35,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    # 브라우저가 /를 요청하면 화면, /state를 요청하면 최신 상태를 돌려줍니다.
     def do_GET(self):
         if self.headers.get('Host') not in HOSTS:
             return self.reply(403, {})
@@ -42,6 +45,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, self.server.room.snapshot)
         self.reply(404, {})
 
+    # 버튼은 POST로 명령을 보냅니다. 로컬 실습 화면에서 온 요청인지 먼저 확인합니다.
     def do_POST(self):
         host = self.headers.get('Host')
         if (host not in HOSTS or self.headers.get('Origin') != 'http://' + host
@@ -50,6 +54,7 @@ class Handler(BaseHTTPRequestHandler):
         room = self.server.room
         if self.path not in ('/cross', '/home', '/workload'):
             return self.reply(404, {})
+        # 다른 요청을 처리 중이면 기다리지 않고 409를 돌려줍니다. 웹과 터미널에서 같은 작업을 중복 전송하지 마세요.
         if not room.lock.acquire(blocking=False):
             return self.reply(409, {'message': '이전 요청을 처리하고 있습니다.'})
         try:
@@ -60,8 +65,10 @@ class Handler(BaseHTTPRequestHandler):
             cmd = self.path[1:]
             if (cmd == 'home') == state['home']:
                 return self.reply(409, {'message': '출발점 위치를 확인하세요.'})
+            # workload는 대수 인자가 없습니다. cross와 home은 현재 등록된 기체 수를 넘깁니다.
             args = [] if cmd == 'workload' else [str(len(state['robots']))]
             room.next_request = time.monotonic() + 8
+            # 터미널에서 실행하는 것과 같은 task.py입니다. *args가 인자 목록을 펼칩니다.
             process = subprocess.run([sys.executable, str(ROOT / 'task.py'), cmd, *args],
                                      capture_output=True, text=True, timeout=55)
             if process.returncode:
@@ -76,6 +83,7 @@ class Handler(BaseHTTPRequestHandler):
 
 class Classroom:
     def __init__(self, node, args, log):
+        # 웹 버튼은 모의 주행과 Gazebo에서만 활성화합니다.
         if args.mode not in ('mock', 'gazebo'):
             raise ValueError('Simulation only')
         self.log = log
@@ -94,6 +102,7 @@ class Classroom:
         Thread(target=self.http.serve_forever, daemon=True).start()
         print('한국어 실습 화면   http://localhost:3019/', flush=True)
 
+    # 교통 참가자의 숫자 ID와 이름을 연결해 공용 구간의 사용자를 화면에 표시합니다.
     def participants(self, msg):
         self.names = {str(p.id): p.description.name for p in msg.participants
                       if p.description.owner == 'waffle'}
@@ -101,11 +110,13 @@ class Classroom:
     def update(self):
         robots = self.log.frame
         tasks = [(name, status) for name, status in self.log.status.values()]
+        # any는 하나라도 참일 때, all은 모두 참일 때 참입니다. 작업 상태와 출발 위치로 버튼 활성화를 결정합니다.
         busy = any(r['phase'] != 'IDLE' for r in robots)
         busy |= any(status in ('queued', 'standby', 'underway', 'paused') for _, status in tasks)
         home = all(math.dist((r['x'], r['y']), v[:2]) < 0.1
                    for r, v in zip(robots, self.graph['vertices']))
         owners = {g: self.names.get(v, v) for g, v in self.log.owners.items()}
+        # 실습 화면에서 받을 한 시점의 상태입니다. completed는 목적지 구간 수가 아니라 완료한 작업 수입니다.
         self.snapshot = dict(
             robots=robots, graph=self.graph, mode=self.mode, home=home,
             busy=busy or self.lock.locked() or time.monotonic() < self.next_request,

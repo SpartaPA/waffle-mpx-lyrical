@@ -1,7 +1,10 @@
 <root BTCPP_format="4" main_tree_to_execute="Segment">
   <BehaviorTree ID="Segment">
+    <!-- 구간 목표를 받을 때마다 순서대로 실행합니다. 앞 단계가 성공해야 다음 단계로 넘어갑니다. -->
     <Sequence>
+      <!-- 중괄호는 노드가 공유하는 값입니다. 목표로 경로를 계산해 path에 저장합니다. -->
       <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+      <!-- 저장된 경로를 따라갑니다. 아래 플러그인 이름은 nav2.yaml과 일치해야 합니다. 이 트리에는 반복 재계획 단계가 없습니다. -->
       <FollowPath path="{path}" controller_id="FollowPath" goal_checker_id="general_goal_checker"
                   progress_checker_id="progress_checker" path_handler_id="PathHandler"/>
     </Sequence>

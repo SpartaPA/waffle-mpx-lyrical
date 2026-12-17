@@ -4,6 +4,7 @@ lifts: {}
 doors: {}
 levels:
   L1:
+    # 각 정점은 [x, y, 속성]입니다. x와 y는 지도 좌표(m), # 뒤의 숫자는 0부터 센 정점 번호입니다.
     vertices:
       - [-3.0,  2.0, {name: home1, is_charger: true, is_holding_point: true}]  # 0
       - [ 3.0,  2.0, {name: home2, is_charger: true, is_holding_point: true}]  # 1
@@ -13,8 +14,10 @@ levels:
       - [-1.2,  2.0, {name: goal2, is_holding_point: true}]                   # 5
       - [ 1.2, -2.0, {name: goal3, is_holding_point: true}]                   # 6
       - [-1.2, -2.0, {name: goal4, is_holding_point: true}]                   # 7
+      # 8번 west와 9번 east가 공용 통로 양 끝입니다. C는 하나의 사용 권한을 함께 관리하는 그룹입니다.
       - [-1.2,  0.0, {name: west, mutex: C}]                                 # 8
       - [ 1.2,  0.0, {name: east, mutex: C}]                                 # 9
+    # [출발 번호, 도착 번호, 속성] 순서입니다. 반대 방향으로도 갈 수 있게 하려면 그 방향의 행이 필요합니다.
     lanes:
       - [0, 8, {}]
       - [8, 0, {}]
@@ -24,6 +27,7 @@ levels:
       - [8, 5, {}]
       - [7, 8, {}]
       - [8, 7, {}]
+      # 양방향 모두 C를 사용합니다. 누가 통로를 예약했는지는 states.csv의 claimant_C 열에서 확인하세요.
       - [8, 9, {mutex: C}]
       - [9, 8, {mutex: C}]
       - [1, 9, {}]

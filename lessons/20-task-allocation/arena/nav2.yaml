@@ -1,27 +1,36 @@
 # Lyrical. Each instance has its own DDS domain, /map, /tf and actions.
+# 20강 Gazebo에서 도메인 81~84가 각각 읽는 공통 설정입니다. 변경 후 시뮬레이션을 재시작하세요.
+# 실기체는 real_nav2.bash가 여기서 controller_server를 복사한 뒤 일부 값을 다시 지정합니다.
 bt_navigator:
+  # 노드 이름 아래 ros__parameters(밑줄 두 개)를 두고 그 안에 설정을 씁니다.
   ros__parameters:
+    # 목표는 map 좌표, 차체 기준은 base_link입니다. 같은 프레임 이름도 로봇별 ROS 도메인으로 분리됩니다.
     global_frame: map
     robot_base_frame: base_link
     odom_topic: odom
+    # navigate.xml이 한 구간의 경로 계산과 추종을 순서대로 실행합니다.
     navigators: [navigate_to_pose]
     navigate_to_pose:
       plugin: nav2_bt_navigator::NavigateToPoseNavigator
     default_server_timeout: 500
     wait_for_service_timeout: 5000
 
+# 전역 경로를 계산합니다. 아래 GridBased 이름은 navigate.xml의 planner_id와 짝을 이룹니다.
 planner_server:
   ros__parameters:
     expected_planner_frequency: 2.0
     planner_plugins: [GridBased]
     GridBased:
       plugin: nav2_navfn_planner::NavfnPlanner
+      # 목표점으로 바로 계획하기 어려울 때 주변에서 허용할 거리(m)입니다. 여기서는 지도 한 칸입니다.
       tolerance: 0.025
       allow_unknown: false
+      # true이면 NavFn이 A*로 경로를 탐색합니다. 이 비용은 한 로봇의 지도 위 경로를 고를 때 씁니다.
       use_astar: true
 
 controller_server:
   ros__parameters:
+    # 20 Hz이면 약 0.05초마다 속도 명령을 계산합니다. 이 값을 키워도 최고 속도가 올라가지는 않습니다.
     controller_frequency: 20.0
     enable_stamped_cmd_vel: true
     failure_tolerance: 0.6
@@ -29,39 +38,53 @@ controller_server:
     goal_checker_plugins: [general_goal_checker]
     controller_plugins: [FollowPath]
     path_handler_plugins: [PathHandler]
+    # 18초 안에 기준 위치에서 0.08 m 이상 움직이는지 검사합니다. 제자리 회전 중에는 위치 변화가 작습니다.
     progress_checker:
       plugin: nav2_controller::SimpleProgressChecker
       required_movement_radius: 0.08
       movement_time_allowance: 18.0
+    # 구간 끝에서 도착으로 인정할 오차입니다. xy는 0.035 m(3.5 cm), yaw는 0.065 rad(약 3.7도)입니다.
     general_goal_checker:
       plugin: nav2_controller::SimpleGoalChecker
       xy_goal_tolerance: 0.035
       yaw_goal_tolerance: 0.065
+      # 위치 조건을 만족하면 방향을 맞추는 동안 위치 조건을 매번 다시 검사하지 않습니다.
       stateful: true
     PathHandler:
       plugin: nav2_controller::FeasiblePathHandler
       prune_distance: 2.0
       enforce_path_inversion: false
       reject_unit_path: false
+    # Regulated Pure Pursuit는 경로 앞쪽의 점을 따라가며 곡률 등에 맞춰 속도를 조절합니다.
     FollowPath:
       plugin: nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController
+      # 직진 속도 상한(m/s)입니다. 모서리에서 흔들리면 시뮬레이션에서만 0.20 → 0.16으로 낮춰 비교하세요.
+      # 다른 값은 고정하고 같은 구간의 취소 횟수와 전체 소요 시간을 비교한 뒤 0.20으로 복구하세요.
+      # 1호기 터미널 C에서 실제 적용값 확인  ros2 param get /controller_server FollowPath.max_linear_vel --no-daemon
       max_linear_vel: 0.20
+      # 목표 근처의 접근 속도 하한(m/s)과 감속을 적용할 남은 경로 길이(m)입니다.
       min_approach_linear_velocity: 0.04
       approach_velocity_scaling_dist: 0.22
+      # 경로에서 얼마나 앞선 점을 따라갈지 정합니다. 아래 옵션이 false여서 고정 거리(m)를 씁니다.
+      # 짧으면 작은 방향 변화에 민감하고 길면 급회전 때 안쪽을 자를 수 있습니다. 위치와 각도 오차를 함께 보세요.
       lookahead_dist: 0.26
       use_velocity_scaled_lookahead_dist: false
+      # 곡률에 따라 감속합니다. 바로 아래 옵션은 장애물 비용에 따른 추가 감속만 제어합니다.
       use_regulated_linear_velocity_scaling: true
       use_cost_regulated_linear_velocity_scaling: false
       regulated_linear_scaling_min_speed: 0.05
+      # 경로와 방향 차이가 크면 먼저 회전합니다. 회전 속도(rad/s), 전환 각도(rad), 각가속도(rad/s²) 순입니다.
       use_rotate_to_heading: true
       rotate_to_heading_angular_vel: 0.70
       rotate_to_heading_min_angle: 0.38
       max_angular_accel: 2.0
+      # 현재 명령을 따라갔을 때 충돌할지 전방 추종점까지 최대 1초 앞을 검사합니다. 대기 실험에서도 유지하세요.
       use_collision_detection: true
       max_allowed_time_to_collision_up_to_carrot: 1.0
       allow_reversing: false
       stateful: true
 
+# 전역 비용지도는 정적 지도와 장애물 주변 비용으로 구성됩니다. 기체를 배정하는 점수와 구분하세요.
 global_costmap:
   global_costmap:
     ros__parameters:
@@ -69,18 +92,23 @@ global_costmap:
       robot_base_frame: base_link
       update_frequency: 3.0
       publish_frequency: 1.0
+      # 한 칸 0.025 m이므로 1 m는 40칸입니다.
       resolution: 0.025
       track_unknown_space: true
+      # 꼭짓점 [x, y]를 나열한 차체 외곽선입니다. 기준은 base_link, 단위는 m입니다.
       footprint: "[[-0.205,-0.16],[0.125,-0.16],[0.125,0.16],[-0.205,0.16]]"
       plugins: [static_layer, inflation_layer]
       static_layer:
         plugin: nav2_costmap_2d::StaticLayer
         map_subscribe_transient_local: true
+      # inflation_radius는 장애물 주변에 비용을 둘 반경(m)입니다.
+      # 같은 반경에서 cost_scaling_factor가 클수록 장애물에서 멀어질 때 비용이 더 빨리 감소합니다.
       inflation_layer:
         plugin: nav2_costmap_2d::InflationLayer
         inflation_radius: 0.30
         cost_scaling_factor: 12.0
 
+# 지역 비용지도는 차체 근처에서 경로를 따라갈 수 있는지 판단하는 데 씁니다.
 local_costmap:
   local_costmap:
     ros__parameters:
@@ -88,6 +116,7 @@ local_costmap:
       robot_base_frame: base_link
       update_frequency: 10.0
       publish_frequency: 2.0
+      # 로봇을 따라 움직이는 3 m × 3 m 영역입니다.
       rolling_window: true
       width: 3
       height: 3
@@ -97,17 +126,20 @@ local_costmap:
       static_layer:
         plugin: nav2_costmap_2d::StaticLayer
         map_subscribe_transient_local: true
+      # 각 로봇 도메인의 scan을 사용합니다. Gazebo에서는 arena_scan.py가 지도 벽과 다른 기체를 계산합니다.
       obstacle_layer:
         plugin: nav2_costmap_2d::ObstacleLayer
         observation_sources: scan
         scan:
           topic: scan
           data_type: LaserScan
+          # clearing은 광선이 통과한 곳의 장애물을 지우고 marking은 감지 지점에 장애물을 표시합니다.
           clearing: true
           marking: true
           inf_is_valid: true
           raytrace_max_range: 3.5
           obstacle_max_range: 3.0
+      # 지역 지도의 팽창 반경은 전역 지도와 별도입니다. 정체를 줄이려고 차체 외곽이나 감지 범위를 줄이지 마세요.
       inflation_layer:
         plugin: nav2_costmap_2d::InflationLayer
         inflation_radius: 0.28

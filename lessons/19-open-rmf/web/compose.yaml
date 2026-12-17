@@ -1,17 +1,22 @@
+# demo.py가 사용하는 로컬 실습 웹입니다. 동일한 프로젝트 이름과 포트를 써서 한 PC에 한 번만 실행합니다.
 name: waffle-lesson19
 services:
   api:
     image: ghcr.io/open-rmf/rmf-web/api-server:lyrical-nightly@sha256:208f5405c686d2e0325eb8d5fe2edefb3ba1bc3aa2d0927b67235be42be852ad
+    # API 서버는 호스트의 ROS 노드와 통신합니다. 아래 ROS_DOMAIN_ID에 관제 도메인을 전달합니다.
     network_mode: host
     ipc: host
     environment:
+      # 변수 뒤의 물음표 문법은 값이 없으면 안내 문구와 함께 중단합니다. 아래 기본값 문법은 미설정 시 대체값을 넣습니다.
       ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:?Set ROS_DOMAIN_ID first}"
       RMW_IMPLEMENTATION: "${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}"
       ROS_AUTOMATIC_DISCOVERY_RANGE: "${ROS_AUTOMATIC_DISCOVERY_RANGE:-SUBNET}"
       RMF_API_SERVER_CONFIG: /ws/lesson19.py
       TZ: Asia/Seoul
+    # 호스트 파일을 컨테이너 경로로 연결합니다. 맨 끝 ro는 읽기 전용입니다.
     volumes:
       - ./api_config.py:/ws/lesson19.py:ro
+    # API 응답이 준비됐는지 검사해 대시보드의 시작 순서를 정합니다.
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/docs', timeout=2)"]
       interval: 3s
@@ -22,6 +27,7 @@ services:
     entrypoint: ["/bin/sh", "/lesson19-dashboard.sh"]
     volumes:
       - ./dashboard.sh:/lesson19-dashboard.sh:ro
+    # 왼쪽부터 호스트 주소, 호스트 포트, 컨테이너 포트입니다. 브라우저에서 http://localhost:3000/robots 를 여세요.
     ports:
       - "127.0.0.1:3000:3000"
     environment:

@@ -12,6 +12,7 @@ MESHES = ROOT.parents[1] / 'turtlebot3_manipulation_description/meshes'
 COLORS = ['#008fa4', '#ed6336', '#8254c4', '#1a9b62']
 
 
+# 19강의 바닥 그림을 만듭니다. 20강 경기장 바닥과 벽은 아래 venue20()에서 만듭니다.
 def floor_plan(graph, path):
     # 9 x 6 metres, with +Y pointing up the printed plan.
     canvas = Image.new('RGB', (2700, 1800), '#d6dfe3')
@@ -55,6 +56,7 @@ def floor_plan(graph, path):
     canvas.transpose(Image.Transpose.ROTATE_90).save(path)
 
 
+# **attrs는 여러 키워드 인자를 사전으로 모읍니다. 이 함수로 SDF 안의 XML 요소를 만듭니다.
 def element(parent, key, value=None, **attrs):
     child = ET.SubElement(parent, key, **attrs)
     if value is not None:
@@ -66,6 +68,7 @@ def pose(item, xyz, rpy=(0, 0, 0)):
     element(item, 'pose', ' '.join(map(str, (*xyz, *rpy))))
 
 
+# visual은 화면에 보이는 형상, collision은 물리 충돌을 계산할 형상입니다.
 def shape(link, name, xyz, kind, spec, color=None, rpy=(0, 0, 0)):
     item = element(link, 'visual' if color else 'collision', name=name)
     pose(item, xyz, rpy)
@@ -103,6 +106,7 @@ def inertia(link, mass, moments, center=(0, 0, 0)):
         element(tensor, key, value)
 
 
+# 기체 번호와 출발점 좌표로 모델을 하나 만듭니다. 바퀴와 구동 플러그인은 기체마다 따로 붙습니다.
 def waffle(world, number, xy):
     name = f'waffle{number}'
     accent = COLORS[number-1]
@@ -133,6 +137,7 @@ def waffle(world, number, xy):
         contact = element(element(element(caster, 'surface'), 'friction'), 'ode')
         element(contact, 'mu', 0.001)
         element(contact, 'mu2', 0.001)
+        # sign으로 좌우 바퀴를 차체 중심에서 반대쪽에 배치합니다. 두 중심 사이 거리는 0.288 m입니다.
         wheel = element(model, 'link', name=side)
         pose(wheel, (0, sign*0.144, 0.033))
         inertia(wheel, 0.029, (1.12e-5, 2.07e-5, 1.12e-5))
@@ -144,6 +149,7 @@ def waffle(world, number, xy):
         element(joint, 'child', side)
         element(element(joint, 'axis'), 'xyz', '0 1 0')
 
+    # 차동 구동 플러그인은 각 모델의 속도 명령을 두 바퀴의 회전으로 바꿉니다.
     drive = element(model, 'plugin', filename='gz-sim-diff-drive-system',
                     name='gz::sim::systems::DiffDrive')
     for key, value in dict(left_joint='left_joint', right_joint='right_joint',
@@ -186,6 +192,7 @@ def arena(world, texture):
                     (0.24, 0.09, 0.01), '#e6eced')
 
 
+# 20강은 경로를 바닥에 그리고 지도에서 읽은 벽을 물리 장애물로 추가합니다.
 def venue20(world, graph, texture):
     from arena_map import validate_arena, wall_boxes
     validate_arena(graph)
@@ -201,6 +208,7 @@ def venue20(world, graph, texture):
     for i in range(-1, 10):
         ink.line([xy(i/2, -1), xy(i/2, 4)], fill='#c6d1da', width=3)
         ink.line([xy(-1, i/2), xy(5, i/2)], fill='#c6d1da', width=3)
+    # 좌표를 바닥 그림의 픽셀로 변환합니다. 그림의 차선 폭을 바꿔도 RMF의 경로나 점유 폭은 바뀌지 않습니다.
     pts = [xy(x, y) for x, y, _ in graph['vertices']]
     for a, b, opts in graph['lanes']:
         ink.line([pts[a], pts[b]], '#ffda85' if opts else '#f7fafc', 110)
@@ -234,11 +242,13 @@ def venue20(world, graph, texture):
     element(metal, 'albedo_map', texture.as_uri())
     element(metal, 'roughness', 0.96)
     element(metal, 'metalness', 0)
+    # 벽의 양 끝 좌표에서 중심과 가로·세로 길이를 구합니다. 마지막 True는 충돌 형상도 함께 만듭니다.
     for i, (a, b, c, d) in enumerate(wall_boxes()):
         box(room, f'wall_{i}', ((a+c)/2, (b+d)/2, .105),
             (c-a, d-b, .21), '#344b62', True)
 
 
+# demo.py와 export_world.py가 공통으로 호출합니다. arena20=True일 때 경기장 파일을 선택합니다.
 def build_world(directory, count, arena20=False):
     from arena_map import GRAPH20
     path = GRAPH20 if arena20 else ROOT / 'config/graph.yaml'
@@ -266,6 +276,7 @@ def build_world(directory, count, arena20=False):
     else:
         floor_plan(graph, texture)
         arena(world, texture)
+    # 그래프의 처음 네 정점이 home1~4입니다. 인덱스 i는 0부터, 기체 번호는 1부터 시작합니다.
     for i in range(count):
         waffle(world, i+1, graph['vertices'][i][:2])
     path = directory / ('arena_1216_final.sdf' if arena20 else 'lesson19.sdf')
