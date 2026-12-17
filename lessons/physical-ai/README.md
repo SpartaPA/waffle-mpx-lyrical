@@ -40,12 +40,12 @@ python3 lab.py 19
 
 ```bash
 git status --short --branch
-git fetch origin
+git fetch origin +refs/heads/feature/lesson19-open-rmf:refs/remotes/origin/feature/lesson19-open-rmf
 git switch feature/lesson19-open-rmf
 git pull --ff-only
 ```
 
-갱신한 저장소에서 `lessons/physical-ai`에서 위 Python 명령을 실행합니다. 기본 브랜치인 `main`에는 이 실습이 없습니다. 브랜치 전환이 어려우면 비어 있는 다른 폴더에서 처음 받기 절차를 사용하세요.
+갱신 후 `lessons/physical-ai`에서 위 Python 명령을 실행합니다. 기본 브랜치인 `main`에는 이 실습이 없습니다. 브랜치 전환이나 갱신이 되지 않으면 비어 있는 다른 폴더에서 처음 받기 절차를 사용하세요.
 
 ## 산업 현장과 추가 실험
 

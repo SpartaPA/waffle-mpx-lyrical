@@ -21,20 +21,22 @@
 sudo apt update
 sudo apt install git
 mkdir -p ~/waffle_mpx
-git clone --branch feature/lesson19-open-rmf \
+git clone --single-branch --branch feature/lesson19-open-rmf \
   https://github.com/SpartaPA/waffle-mpx-lyrical.git ~/waffle_mpx/src
 cd ~/waffle_mpx/src/lessons/19-open-rmf
 ```
 
-**기존 저장소가 있는 경우** 새로 클론하지 않습니다. `git status`에서 작업 중인 변경 사항을 확인하고 보존한 다음 전환합니다. 아래 경로는 기본 클론 위치입니다. 별도 작업 폴더를 쓰면 해당 경로에서 진행합니다.
+**기존 저장소가 있는 경우** `git status`에서 작업 중인 변경 사항을 확인하고 보존한 다음 전환합니다. 아래 경로는 기본 클론 위치입니다. 별도 작업 폴더를 쓰면 해당 경로에서 진행합니다.
 
 ```bash
 cd ~/waffle_mpx/src
 git status --short --branch
-git fetch origin
+git fetch origin +refs/heads/feature/lesson19-open-rmf:refs/remotes/origin/feature/lesson19-open-rmf
 git switch feature/lesson19-open-rmf && git pull --ff-only origin feature/lesson19-open-rmf
 cd lessons/19-open-rmf
 ```
+
+`git pull --ff-only`로 갱신되지 않으면 기존 폴더를 보존하고 빈 폴더에 새로 받으세요. 이전에 작성한 실습 파일만 복사하세요.
 
 `already checked out at`이 나오면 메시지에 표시된 작업 폴더의 `lessons/19-open-rmf`로 이동합니다. 이후 **실습 폴더**는 `demo.py`, `config/`, `web/`가 보이는 이 위치입니다. [기록 재생만 할 경우 6절](#6-기록-재생)로 이동합니다.
 

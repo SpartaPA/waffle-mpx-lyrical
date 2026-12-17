@@ -17,10 +17,12 @@
 ```bash
 cd ~/waffle_mpx/src
 git status --short --branch
-git fetch origin
+git fetch origin +refs/heads/feature/lesson19-open-rmf:refs/remotes/origin/feature/lesson19-open-rmf
 git switch feature/lesson19-open-rmf && git pull --ff-only origin feature/lesson19-open-rmf
 git ls-files --error-unmatch lessons/19-open-rmf/env.bash
 ```
+
+`git pull --ff-only`로 갱신되지 않으면 기존 폴더를 보존하고 빈 폴더에 새로 받으세요. 이전에 작성한 실습 파일만 복사하세요.
 
 `already checked out at`이 나오면 표시된 경로가 19강 저장소입니다. 그 경로에서 `git pull --ff-only origin feature/lesson19-open-rmf`를 실행하고 아래 `~/waffle_mpx/src`도 같은 경로로 바꿉니다. [다른 설치 경로와 새 PC 안내](../INSTALL.md#1-저장소-받기)
 

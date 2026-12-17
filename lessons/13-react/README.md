@@ -10,10 +10,10 @@
 
 ```bash
 mkdir -p ~/waffle_mpx
-git clone https://github.com/SpartaPA/waffle-mpx-lyrical.git ~/waffle_mpx/src
+git clone --single-branch --branch feature/lesson19-open-rmf https://github.com/SpartaPA/waffle-mpx-lyrical.git ~/waffle_mpx/src
 ```
 
-기존 main 복제본에서는 `git -C ~/waffle_mpx/src pull --ff-only`로 업데이트합니다. [ROS 2 Lyrical·Isaac Sim·Isaac Lab 설치](../../docs/install.md)와 [학습 환경 준비](../../learning/README.md)를 완료합니다.
+같은 실습 브랜치를 이미 받은 경우에는 `git -C ~/waffle_mpx/src pull --ff-only`로 업데이트합니다. [ROS 2 Lyrical·Isaac Sim·Isaac Lab 설치](../../docs/install.md)와 [학습 환경 준비](../../learning/README.md)를 완료합니다.
 
 ### Ollama 설치와 서버 확인
 

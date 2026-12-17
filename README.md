@@ -74,7 +74,7 @@ sudo apt update
 sudo apt install git ros-lyrical-ros-base ros-dev-tools
 source /opt/ros/lyrical/setup.bash
 mkdir -p ~/waffle_mpx
-[ -d ~/waffle_mpx/src/.git ] || git clone https://github.com/SpartaPA/waffle-mpx-lyrical.git ~/waffle_mpx/src
+[ -d ~/waffle_mpx/src/.git ] || git clone --single-branch --branch feature/lesson19-open-rmf https://github.com/SpartaPA/waffle-mpx-lyrical.git ~/waffle_mpx/src
 cd ~/waffle_mpx
 if [ ! -f /etc/ros/rosdep/sources.list.d/20-default.list ]; then sudo rosdep init; fi
 rosdep update
