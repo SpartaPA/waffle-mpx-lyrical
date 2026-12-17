@@ -1,0 +1,17 @@
+t_s,robot,task,status
+11.552,waffle2,lesson19_6fdd710eafee408dafc29f4d4a65fb7c,underway
+11.554,waffle1,lesson19_156edd72bc5a4f8982cd8cfb454ca165,underway
+11.555,waffle3,lesson19_c6161e444ce34cc083f06f2d9d1d2bde,underway
+11.556,waffle4,lesson19_b74969d3d03f4b4eb12b745bf87ff41f,underway
+13.655,waffle3,lesson19_c6161e444ce34cc083f06f2d9d1d2bde,standby
+13.755,waffle3,lesson19_c6161e444ce34cc083f06f2d9d1d2bde,underway
+41.455,waffle1,lesson19_156edd72bc5a4f8982cd8cfb454ca165,standby
+41.555,waffle1,lesson19_156edd72bc5a4f8982cd8cfb454ca165,underway
+50.694,waffle3,lesson19_c6161e444ce34cc083f06f2d9d1d2bde,completed
+69.152,waffle2,lesson19_6fdd710eafee408dafc29f4d4a65fb7c,standby
+69.252,waffle2,lesson19_6fdd710eafee408dafc29f4d4a65fb7c,underway
+78.458,waffle1,lesson19_156edd72bc5a4f8982cd8cfb454ca165,completed
+96.956,waffle4,lesson19_b74969d3d03f4b4eb12b745bf87ff41f,standby
+97.056,waffle4,lesson19_b74969d3d03f4b4eb12b745bf87ff41f,underway
+106.227,waffle2,lesson19_6fdd710eafee408dafc29f4d4a65fb7c,completed
+133.992,waffle4,lesson19_b74969d3d03f4b4eb12b745bf87ff41f,completed
