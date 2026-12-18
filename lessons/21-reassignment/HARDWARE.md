@@ -2,11 +2,24 @@
 
 [Gazebo와 코드 실습](README.md)을 먼저 마치세요. 이 절차는 **실물 Nav2 설정 생성까지 확인**했습니다. 현장 주행과 안전 정지는 기체별로 확인해야 합니다. 각 Pi는 센서와 모터를 연결하고, 관제 노트북이 Nav2 네 세트와 RMF를 실행합니다. Gazebo는 종료합니다. 실물의 29, 51~54번을 여러 팀이 재사용하려면 팀별 네트워크가 격리되어야 합니다. 같은 네트워크에서 중복 실행하지 마세요.
 
-**실행 전** · 한 사람이 정지 장치를 담당하고 주행 구역을 비웁니다. 팔을 접고 빈 차체로 시험합니다. 기체 식별, 센서, 배터리, 저속 정지, 지도 정렬, 단독 주행 중 하나라도 확인하지 못했다면 네 대 동시 주행을 보류합니다. 속도 제한과 소프트웨어 검사만으로 충돌을 방지할 수 없습니다.
+**실행 전** · 한 사람이 정지 장치를 담당하고 주행 구역을 비웁니다. 팔을 접고 빈 차체로 시험합니다. 기체 식별, 센서, 배터리, 저속 정지, 지도 정렬, 단독 주행 중 하나라도 확인하지 못했다면 네 대 동시 주행을 보류합니다. 속도 제한과 소프트웨어 검사만으로 충돌 방지를 보장할 수 없습니다. [Nav2 충돌 감시의 역할과 한계](https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/core_servers/collision_monitor/configuring_collision_monitor_node/)를 확인하세요.
 
 ## 1. 준비와 번호
 
 [실물 장비 설치](../19-open-rmf/INSTALL.md#7-실물-장비)와 [기체별 번호 설정](../19-open-rmf/NAV2.md)을 마칩니다. 각 Pi와 관제 PC에서 같은 브랜치를 사용합니다. 번호 모듈을 찾지 못하면 해당 장치의 워크스페이스에서 `colcon build --symlink-install --packages-select turtlebot3_manipulation_bringup`으로 다시 빌드하고 새 터미널을 여세요.
+
+**경로 확인** · Pi는 `~/waffle_mpx/src`, 관제 노트북은 20강에서 사용한 `~/waffle-mpx-lyrical`을 기준으로 합니다. 두 곳 모두 `feature/lesson19-open-rmf` 브랜치를 사용합니다. 노트북도 이미 `~/waffle_mpx/src`에서 실습 브랜치를 빌드했다면 이후 노트북의 경로만 그 위치로 바꾸세요. 다른 작업이 있는 폴더를 덮어쓰지 않습니다.
+
+**노트북에서 한 번만** · 20강 시뮬레이션 폴더에 아직 설치 공간이 없을 때 실행합니다. 앞의 실물 장비 설치에서 노트북용 Nav2와 RViz가 준비되어 있어야 합니다. Pi에서는 장치 드라이버까지 포함한 실물 설치 절차를 따르세요.
+
+```bash
+cd ~/waffle-mpx-lyrical
+source /opt/ros/lyrical/setup.bash
+colcon build --symlink-install --paths turtlebot3_manipulation_bringup --packages-select turtlebot3_manipulation_bringup
+source tools/waffle_env.bash rmf
+```
+
+마지막 줄에 `rmf`와 `ROS_DOMAIN_ID=29`가 표시되면 새 터미널을 엽니다.
 
 | 기체 | 실물 도메인 | H 출발 위치 (x, y) m | 전방 | 단독 확인 목적지 (x, y) m |
 |---|---:|---|---|---|
@@ -34,17 +47,17 @@ ros2 launch turtlebot3_manipulation_bringup robot.launch.py mode:=hardware robot
 먼저 네 설정만 점검합니다. 이 명령은 주행 요청을 보내지 않습니다.
 
 ```bash
-cd ~/waffle_mpx/src/lessons/20-task-allocation
+cd ~/waffle-mpx-lyrical/lessons/20-task-allocation
 for n in 1 2 3 4; do bash real_nav2.bash "waffle$n" --check || break; done
 ```
 
 아래 명령은 **별도 터미널 네 개에서 각자 한 줄씩** 실행합니다. 처음에는 1호기만 시작하고 위치와 단독 경로를 확인한 뒤 나머지를 추가합니다.
 
 ```bash
-bash ~/waffle_mpx/src/lessons/20-task-allocation/real_nav2.bash waffle1
-bash ~/waffle_mpx/src/lessons/20-task-allocation/real_nav2.bash waffle2
-bash ~/waffle_mpx/src/lessons/20-task-allocation/real_nav2.bash waffle3
-bash ~/waffle_mpx/src/lessons/20-task-allocation/real_nav2.bash waffle4
+bash ~/waffle-mpx-lyrical/lessons/20-task-allocation/real_nav2.bash waffle1
+bash ~/waffle-mpx-lyrical/lessons/20-task-allocation/real_nav2.bash waffle2
+bash ~/waffle-mpx-lyrical/lessons/20-task-allocation/real_nav2.bash waffle3
+bash ~/waffle-mpx-lyrical/lessons/20-task-allocation/real_nav2.bash waffle4
 ```
 
 [실물 실행기](../20-task-allocation/real_nav2.bash)는 실제 라이다·AMCL과 기존 충돌 감시 설정을 사용합니다. 20강 경기장의 짧은 구간을 위해 직진 명령 상한 0.12 m/s, 회전 명령 상한 0.55 rad/s, 위치 허용 오차 0.045 m를 초기 설정으로 적용합니다. 실제 정지 능력과 도착 정확도는 현장에서 측정해야 합니다.
@@ -52,18 +65,18 @@ bash ~/waffle_mpx/src/lessons/20-task-allocation/real_nav2.bash waffle4
 RViz는 별도 창에서 한 대씩 확인할 수 있습니다. 기체 번호를 바꿀 때마다 이전 RViz를 닫고 해당 기체 환경을 다시 불러오세요.
 
 ```bash
-source ~/waffle_mpx/src/tools/waffle_env.bash waffle1 &&
+source ~/waffle-mpx-lyrical/tools/waffle_env.bash waffle1 &&
 rviz2 -d "$(ros2 pkg prefix --share nav2_bringup)/rviz/nav2_default_view.rviz"
 ```
 
-Fixed Frame을 `map`으로 두고 **2D Pose Estimate**로 실물 위치를 찍은 채 로봇 전방으로 드래그합니다. **Nav2 Goal**은 이동 명령입니다. 레이저 스캔과 벽, 기체 방향을 확인하세요. 해당 도메인에서 `ros2 lifecycle get /bt_navigator`가 active이고 `ros2 action info /navigate_to_pose`의 서버가 한 개인지 확인합니다.
+Fixed Frame을 `map`으로 두고 [2D Pose Estimate](https://docs.nav2.org/rolling/getting_started/quickstart/quickstart/)로 실물 위치를 찍은 채 로봇 전방으로 드래그합니다. **Nav2 Goal**은 이동 명령입니다. 레이저 스캔과 벽, 기체 방향을 확인하세요. 해당 도메인에서 `ros2 lifecycle get /bt_navigator`가 active이고 `ros2 action info /navigate_to_pose`의 서버가 한 개인지 확인합니다.
 
 ## 4. 관제 연결과 현장 검사
 
 시뮬레이터는 먼저 종료합니다. 관제 PC의 새 터미널 A·B·C 모두 다음 두 줄로 관제 도메인 29를 설정합니다.
 
 ```bash
-cd ~/waffle_mpx/src/lessons/19-open-rmf
+cd ~/waffle-mpx-lyrical/lessons/19-open-rmf
 source ../../tools/waffle_env.bash rmf
 ```
 
@@ -93,6 +106,8 @@ python3 fleet.py --mode nav2 --names waffle1 --graph arena21.site.yaml --enable-
 
 **C에서 1호기 검증** · `READY nav2 waffle1`을 확인한 후 `python3 task.py patrol goal1 --robot waffle1`을 실행합니다. 모서리와 출구의 정지 위치, 경로와 스캔을 대조합니다. 다른 기체도 한 대씩 자기 번호의 목적지로 확인합니다. 문제가 있으면 다중 주행을 시작하지 않습니다.
 
+**21강의 실제 배정 경로도 확인합니다.** 기본 조건에서는 1호기 G1·G4, 2호기 G3, 3호기 G2, 4호기 G4·G1입니다. 한 번에 한 대와 한 목표만 확인하세요. 매번 완료와 정지를 확인하고 B를 종료한 뒤 안전하게 출발점에 다시 정렬합니다. 다음 기체의 이름으로 B를 새로 열고 C에서 목적지를 지정합니다. 예를 들어 B에서 `--names waffle2`만 선택한 경우 C에서 `python3 task.py patrol goal3 --robot waffle2`를 실행합니다.
+
 **네 대 연결** · 한 대 검사를 마치고 모든 기체를 각 출발점에 정렬합니다. B에서 이전 어댑터를 종료하고 아래를 실행합니다.
 
 ```bash
@@ -101,10 +116,10 @@ python3 fleet.py --mode nav2 --names waffle1 waffle2 waffle3 waffle4 --graph are
 
 ## 6. C에서 21강 두 회차 실행
 
-시뮬레이션과 실물 저장소가 다르면 실물용 `~/waffle_mpx/src/lessons/physical-ai/work/21.py`에 본인이 작성한 함수를 반영합니다. 기존 파일은 보존하세요.
+시뮬레이션과 실물 저장소가 다르면 실물용 `~/waffle-mpx-lyrical/lessons/physical-ai/work/21.py`에 본인이 작성한 함수를 반영합니다. 기존 파일은 보존하세요.
 
 ```bash
-cd ~/waffle_mpx/src/lessons/physical-ai
+cd ~/waffle-mpx-lyrical/lessons/physical-ai
 python3 lab.py 21
 cd ../21-reassignment
 source ../../tools/waffle_env.bash rmf
