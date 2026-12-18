@@ -1,0 +1,29 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 7a80f16..a7cfdb5 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -186,4 +186,5 @@ set(INSTALL_GENERATED_HDRS ${ALL_PROTO_HDRS} ${ALL_GRPC_SERVICE_HDRS})
+
+ add_library(${PROJECT_NAME} STATIC ${ALL_LIBRARY_HDRS} ${ALL_LIBRARY_SRCS})
++target_compile_options(${PROJECT_NAME} PUBLIC "SHELL:-include cartographer/common/absl_compat.h")
+
+ configure_file(
+diff --git a/cartographer/common/absl_compat.h b/cartographer/common/absl_compat.h
+new file mode 100644
+index 0000000..c2214bf
+--- /dev/null
++++ b/cartographer/common/absl_compat.h
+@@ -0,0 +1,13 @@
++#pragma once
++
++#include "absl/base/thread_annotations.h"
++
++#ifndef GUARDED_BY
++#define GUARDED_BY ABSL_GUARDED_BY
++#endif
++#ifndef EXCLUSIVE_LOCKS_REQUIRED
++#define EXCLUSIVE_LOCKS_REQUIRED ABSL_EXCLUSIVE_LOCKS_REQUIRED
++#endif
++#ifndef LOCKS_EXCLUDED
++#define LOCKS_EXCLUDED ABSL_LOCKS_EXCLUDED
++#endif

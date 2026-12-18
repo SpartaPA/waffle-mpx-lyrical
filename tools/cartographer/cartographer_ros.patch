@@ -1,0 +1,63 @@
+diff --git a/cartographer_ros/src/assets_writer_main.cpp b/cartographer_ros/src/assets_writer_main.cpp
+index 1a37b59..e726473 100644
+--- a/cartographer_ros/src/assets_writer_main.cpp
++++ b/cartographer_ros/src/assets_writer_main.cpp
+@@ -22,8 +22,5 @@
+ #include <string>
+
+-DEFINE_string(configuration_directory, "",
+-              "First directory in which configuration files are searched, "
+-              "second is always the Cartographer installation to allow "
+-              "including files from there.");
++DECLARE_string(configuration_directory);
+ DEFINE_string(configuration_basename, "",
+               "Basename, i.e. not containing any directory prefix, of the "
+@@ -32,11 +29,8 @@ DEFINE_string(
+     urdf_filename, "",
+     "URDF file that contains static links for your sensor configuration.");
+-DEFINE_string(bag_filenames, "",
+-              "Bags to process, must be in the same order as the trajectories "
+-              "in 'pose_graph_filename'.");
++DECLARE_string(bag_filenames);
+ DEFINE_string(pose_graph_filename, "",
+               "Proto stream file containing the pose graph.");
+-DEFINE_bool(use_bag_transforms, true,
+-            "Whether to read and use the transforms from the bag.");
++DECLARE_bool(use_bag_transforms);
+ DEFINE_string(output_file_prefix, "",
+               "Will be prefixed to all output file names and can be used to "
+diff --git a/cartographer_ros/src/node_main.cpp b/cartographer_ros/src/node_main.cpp
+index bdf33b8..7f7ab13 100644
+--- a/cartographer_ros/src/node_main.cpp
++++ b/cartographer_ros/src/node_main.cpp
+@@ -24,25 +24,15 @@
+ #include "tf2_ros/transform_listener.h"
+
+-DEFINE_bool(collect_metrics, false,
+-            "Activates the collection of runtime metrics. If activated, the "
+-            "metrics can be accessed via a ROS service.");
+-DEFINE_string(configuration_directory, "",
+-              "First directory in which configuration files are searched, "
+-              "second is always the Cartographer installation to allow "
+-              "including files from there.");
++DECLARE_bool(collect_metrics);
++DECLARE_string(configuration_directory);
+ DEFINE_string(configuration_basename, "",
+               "Basename, i.e. not containing any directory prefix, of the "
+               "configuration file.");
+-DEFINE_string(load_state_filename, "",
+-              "If non-empty, filename of a .pbstream file to load, containing "
+-              "a saved SLAM state.");
+-DEFINE_bool(load_frozen_state, true,
+-            "Load the saved state as frozen (non-optimized) trajectories.");
++DECLARE_string(load_state_filename);
++DECLARE_bool(load_frozen_state);
+ DEFINE_bool(
+     start_trajectory_with_default_topics, true,
+     "Enable to immediately start the first trajectory with default topics.");
+-DEFINE_string(
+-    save_state_filename, "",
+-    "If non-empty, serialize state and write it to disk before shutting down.");
++DECLARE_string(save_state_filename);
+
+ namespace cartographer_ros {

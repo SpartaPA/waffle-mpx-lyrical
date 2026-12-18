@@ -247,20 +247,10 @@ sudo apt install ros-lyrical-navigation2 ros-lyrical-nav2-bringup \
   ros-lyrical-nav2-msgs ros-lyrical-tf2-ros-py ros-lyrical-tf2-ros ros-lyrical-rviz2
 ```
 
-**관제 PC와 각 Pi**에서 [저장소의 빌드 절차](../../docs/install.md#2-클론과-빌드)를 진행합니다. 이미 1절에서 받은 소스를 사용합니다. `rosdep`이 패키지 선언을 따라 추가 의존성을 설치합니다. 빌드는 `src`의 상위 폴더에서 실행합니다.
+**관제 PC와 각 Pi**에서 [저장소의 설치 가이드 2절](../../docs/install.md#2-클론과-빌드)을 진행합니다. 1절에서 받은 소스를 그대로 사용합니다. Ubuntu 26.04 arm64에서 Cartographer의 apt 설치 후보가 없으면 설치 가이드 2.2절에서 소스로 빌드하고 2.3절에서 확인하세요. 확인용 노드는 종료합니다.
 
 ```bash
-sudo apt install build-essential cmake ros-dev-tools
-source /opt/ros/lyrical/setup.bash
-cd ~/waffle_mpx
-if [ ! -f /etc/ros/rosdep/sources.list.d/20-default.list ]; then
-  sudo rosdep init
-fi
-rosdep update
-rosdep install --from-paths src --ignore-src --rosdistro lyrical -y
-colcon build --symlink-install --parallel-workers 2 --cmake-args -DBUILD_TESTING=OFF
-source src/tools/lyrical_env.bash
-cd src/lessons/19-open-rmf
+cd ~/waffle_mpx/src/lessons/19-open-rmf
 ```
 
 위 터미널에서 PC는 `bash check_setup.bash nav2`, Pi는 `bash check_setup.bash pi`를 실행한 다음 [실물 연결과 지도 보정](NAV2.md)으로 이동합니다. 관제용 도메인은 29, 각 Pi와 해당 Nav2는 51~54 예시를 사용합니다. 실제 주행 전에는 1대부터 위치와 연결을 확인합니다. 한국어 버튼 화면은 시뮬레이션 전용입니다.

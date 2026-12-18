@@ -29,16 +29,81 @@ echo "$ROS_DISTRO"
 mkdir -p ~/waffle_mpx
 [ -d ~/waffle_mpx/src/.git ] || git clone --single-branch --branch feature/lesson19-open-rmf https://github.com/SpartaPA/waffle-mpx-lyrical.git ~/waffle_mpx/src
 cd ~/waffle_mpx
+source /opt/ros/lyrical/setup.bash
 if [ ! -f /etc/ros/rosdep/sources.list.d/20-default.list ]; then sudo rosdep init; fi
 rosdep update
-rosdep install --from-paths src --ignore-src --rosdistro lyrical -y
-colcon list --names-only
-colcon build --symlink-install --parallel-workers 2 --cmake-args -DBUILD_TESTING=OFF
-source src/tools/lyrical_env.bash
-ros2 pkg prefix turtlebot3_manipulation_bringup
+apt-cache policy ros-lyrical-cartographer ros-lyrical-cartographer-ros ros-lyrical-cartographer-ros-msgs
 ```
 
-`colcon list`에는 [동봉 패키지 8개](packages.md)가 표시됩니다. Cartographer 빌드 시 `map_builder.lua`, `lua.hpp`, `cartographer_ros/node.h`가 필요합니다. 설치 실패 시 `apt-cache policy ros-lyrical-cartographer ros-lyrical-cartographer-ros ros-lyrical-cartographer-ros-msgs`로 해당 OS의 후보 버전을 확인하고, Lua 개발 헤더와 Cartographer 패키지를 설치합니다. GPU 호스트에서 검증한 Lua 개발 패키지는 `liblua5.2-dev`입니다.
+세 패키지 모두 설치 후보(`Candidate`)가 있으면 **2.1**을 진행하세요. [#13](https://github.com/SpartaPA/waffle-mpx-lyrical/issues/13)의 Raspberry Pi 4 환경(Ubuntu 26.04 resolute, arm64)에서는 Cartographer 패키지가 apt에 없었습니다. 목록에 빠진 패키지가 있거나 후보가 `(none)`이면 **2.2**로 이동하세요. 두 절차 중 하나를 마치고 **2.3**에서 확인합니다.
+
+### 2.1 apt로 설치
+
+```bash
+cd ~/waffle_mpx
+sudo apt install liblua5.2-dev
+rosdep install --from-paths src --ignore-src --rosdistro lyrical -y
+colcon build --symlink-install --parallel-workers 2 --cmake-args -DBUILD_TESTING=OFF
+```
+
+### 2.2 Pi에서 Cartographer 소스 빌드
+
+**처음 설치할 때만** 아래 명령을 실행하세요. 기존 `~/carto_ws`가 정상 동작하면 바로 아래의 **Waffle 빌드**로 이동합니다. Pi 4(4 GB)는 `free -h`와 `swapon --show`로 메모리를 확인하세요. #13에서 사용한 설정은 스왑 4 GB 이상, 패키지 동시 빌드 1개, 컴파일 작업 2개입니다. 메모리 부족으로 `cc1plus`가 종료되면 아래 `-j2`와 `LEVEL=2`를 각각 `-j1`과 `LEVEL=1`로 바꾸세요.
+
+[Cartographer](https://github.com/ros2/cartographer/tree/1489fc933b6e0b1da936ca08af462abe559dd02e)와 [cartographer_ros](https://github.com/ros2/cartographer_ros/tree/743345256b43a7fd95765d40c7332b6f31ab66bb)의 버전을 고정합니다. 첫 패치는 Abseil의 `GUARDED_BY` 등 잠금 주석을 새 이름에 연결합니다. 두 번째 패치는 노드 기동 중 gflags가 `configuration_directory` 등을 중복 등록하는 오류를 막습니다. 패치는 `~/carto_ws/src` 안의 두 소스에만 적용됩니다.
+
+```bash
+source /opt/ros/lyrical/setup.bash
+sudo apt install liblua5.2-dev libabsl-dev libgflags-dev libgoogle-glog-dev protobuf-compiler
+mkdir -p ~/carto_ws/src
+cd ~/carto_ws/src
+git clone --single-branch -b ros2 https://github.com/ros2/cartographer.git
+git clone --single-branch -b ros2 https://github.com/ros2/cartographer_ros.git
+git -C cartographer checkout --detach 1489fc933b6e0b1da936ca08af462abe559dd02e
+git -C cartographer_ros checkout --detach 743345256b43a7fd95765d40c7332b6f31ab66bb
+git -C cartographer apply ~/waffle_mpx/src/tools/cartographer/cartographer.patch
+git -C cartographer_ros apply ~/waffle_mpx/src/tools/cartographer/cartographer_ros.patch
+cd ~/carto_ws
+rosdep install --from-paths src/cartographer src/cartographer_ros/cartographer_ros_msgs \
+  src/cartographer_ros/cartographer_ros --ignore-src --rosdistro lyrical -y
+MAKEFLAGS=-j2 CMAKE_BUILD_PARALLEL_LEVEL=2 colcon build --executor sequential \
+  --packages-up-to cartographer_ros --cmake-args -DBUILD_TESTING=OFF
+```
+
+**Waffle 빌드** 시에는 먼저 Cartographer를 불러옵니다. `rosdep`에서 방금 빌드한 세 패키지를 제외합니다.
+
+```bash
+source ~/carto_ws/install/setup.bash
+ros2 pkg prefix cartographer_ros
+find ~/carto_ws/install/cartographer_ros/include -name node.h
+cd ~/waffle_mpx
+rosdep install --from-paths src --ignore-src --rosdistro lyrical -y \
+  --skip-keys "cartographer cartographer_ros cartographer_ros_msgs"
+MAKEFLAGS=-j2 CMAKE_BUILD_PARALLEL_LEVEL=2 colcon build --symlink-install \
+  --executor sequential --cmake-args -DBUILD_TESTING=OFF
+```
+
+`node.h`는 `include/cartographer_ros/` 또는 `include/cartographer_ros/cartographer_ros/` 아래에 있으면 됩니다. 설치 방식을 바꾼 뒤에도 예전 경로가 보이면 위 Waffle 빌드 명령에 `--cmake-clean-cache`를 추가해 다시 실행합니다. 새 터미널에서도 소스 빌드한 Pi는 `source ~/carto_ws/install/setup.bash`를 먼저 실행하세요.
+
+### 2.3 빌드와 노드 기동 확인
+
+```bash
+cd ~/waffle_mpx
+source src/tools/lyrical_env.bash
+colcon list --names-only
+ros2 pkg prefix turtlebot3_manipulation_bringup
+ros2 pkg prefix turtlebot3_manipulation_cartographer
+```
+
+`colcon list`에 [동봉 패키지 8개](packages.md)가 표시되는지 확인하세요. 지도 작성 노드만 시험하려면 같은 터미널에서 아래 명령을 실행하세요. 이 명령은 모터를 구동하지 않습니다.
+
+```bash
+config_dir="$(ros2 pkg prefix --share turtlebot3_manipulation_cartographer)/config"
+ros2 run turtlebot3_manipulation_cartographer online_node --ros-args \
+  -p configuration_directory:="$config_dir" -p configuration_basename:=turtlebot3_2d.lua
+```
+
+`turtlebot3_2d.lua`와 `map_builder.lua`를 읽고 입력을 기다리면 정상입니다. 라이다와 TF 입력이 없으면 지도가 생성되지 않습니다. `Ctrl+C`로 시험을 종료한 뒤 다음 단계로 이동하세요.
 
 ## 3. 하드웨어 없이 제어 확인
 
