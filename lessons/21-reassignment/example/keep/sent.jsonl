@@ -1,0 +1,4 @@
+{"order": "J18", "robot": "waffle3", "target": "goal2", "release": 0, "predicted": 18.3, "task": "lesson19_03babbf2870644459acbab72a6325c16", "sent": 0.008}
+{"order": "J20", "robot": "waffle4", "target": "goal4", "release": 0, "predicted": 47.5, "task": "lesson19_77bcbde28223441b9c8d8997a17505e1", "sent": 1.009}
+{"order": "J17", "robot": "waffle1", "target": "goal1", "release": 6, "predicted": 53.5, "task": "lesson19_2d08a1a587634343b9a87db6461e5b5a", "sent": 6.011}
+{"order": "J19", "robot": "waffle2", "target": "goal3", "release": 9, "predicted": 27.3, "task": "lesson19_ca7d6af075e94c4caaa1b48c73ef2202", "sent": 9.01}

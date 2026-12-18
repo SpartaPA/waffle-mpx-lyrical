@@ -1,0 +1,66 @@
+{
+  "policy": "student",
+  "handoff": 3,
+  "backlog": [
+    6,
+    9,
+    0,
+    0
+  ],
+  "speed": 0.185,
+  "queue": [
+    [
+      "A",
+      6,
+      47.5
+    ],
+    [
+      "B",
+      9,
+      31.0
+    ],
+    [
+      "C",
+      0,
+      58.1
+    ],
+    [
+      "D",
+      0,
+      20.4
+    ]
+  ],
+  "owner": "waffle4",
+  "jobs": [
+    {
+      "order": "J20",
+      "robot": "waffle1",
+      "target": "goal4",
+      "release": 6,
+      "predicted": 26.2
+    },
+    {
+      "order": "J19",
+      "robot": "waffle2",
+      "target": "goal3",
+      "release": 9,
+      "predicted": 27.3
+    },
+    {
+      "order": "J18",
+      "robot": "waffle3",
+      "target": "goal2",
+      "release": 0,
+      "predicted": 18.3
+    },
+    {
+      "order": "J17",
+      "robot": "waffle4",
+      "target": "goal1",
+      "release": 3,
+      "predicted": 23.4
+    }
+  ],
+  "mode": "gazebo",
+  "start": 8.109
+}

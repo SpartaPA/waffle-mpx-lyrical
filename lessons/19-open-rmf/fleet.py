@@ -4,6 +4,7 @@
 # 20강의 그래프와 계획 속도는 ../20-task-allocation/arena/에서 읽습니다. 담당자와 주행 결과는 runs/에 기록합니다.
 
 import argparse
+import json
 from contextlib import ExitStack
 import math
 import os
@@ -398,6 +399,12 @@ def run(args, files):
         # all은 모든 기체의 등록 상태가 준비돼야 참입니다. 이때부터 작업을 요청하세요.
         if not ready and all(r.handle.more() is not None for r in robots):
             ready = True
+            # 21강에서 새 회차의 관제 도메인과 기체 명단을 대조합니다.
+            # 네 대가 준비되기 전에는 학생용 전송기가 이 파일을 찾을 수 없습니다.
+            if args.arena and len(robots) == 4:
+                session = dict(mode=args.mode, pid=os.getpid(), domain=node.context.get_domain_id(),
+                               robots={r.name: r.drive.domain for r in robots})
+                (log.folder / "session.json").write_text(json.dumps(session), encoding="utf-8")
             print('READY', args.mode, *args.names, flush=True)
         if classroom and ready:
             classroom.update()

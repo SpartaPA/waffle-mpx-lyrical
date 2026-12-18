@@ -18,9 +18,9 @@ GRAPH = ROOT / "arena/graph.yaml"
 STUDENT = ROOT.parent / "physical-ai/work/20.py"
 
 
-def distances(goal):
+def distances(goal, graph=GRAPH):
     # safe_load로 YAML을 읽고 딕셔너리의 두 키를 차례로 찾아 1층 그래프를 꺼냅니다.
-    level = yaml.safe_load(GRAPH.read_text())["levels"]["L1"]
+    level = yaml.safe_load(graph.read_text())["levels"]["L1"]
     points = level["vertices"]
     # 한 목적지까지의 거리를 한 번에 구하기 위해 간선을 거꾸로 탐색합니다.
     # 정점마다 독립된 빈 리스트를 만듭니다. [[]] * len(points)는 모든 칸이 같은 리스트를 가리키므로 피합니다.

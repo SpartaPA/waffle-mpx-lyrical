@@ -10,6 +10,8 @@ TurtleBot3 Waffle Pi에 OpenMANIPULATOR-X, LDS-03(COIN-D4), 전방 RealSense D43
 
 [20강 · 작업 배정과 비용 함수](lessons/20-task-allocation/)에서 [Python 실습 과제](lessons/physical-ai/guides/20.md)를 확인하세요. ROS 2와 Gazebo에서 Waffle 네 대에 작업을 지정한 뒤 자동 배정과 비교합니다. 터미널별 실행 명령, 관제 화면, 두 회차의 주행 기록이 있습니다.
 
+[21강 · 부하 분산과 재배정](lessons/21-reassignment/)에서 20강 경기장을 다시 사용합니다. Python으로 J17 담당자를 고르고, Gazebo에서 두 회차를 비교한 뒤 [실기체 네 대](lessons/21-reassignment/HARDWARE.md)에 적용합니다.
+
 [Physical AI 학생용 실습 예제와 실행 가이드](lessons/physical-ai/)에서 19~26강과 모듈 04~07의 실습 40개를 진행합니다. 저장소의 `lessons/physical-ai`에서 `python3 lab.py 19`를 실행하고 `work/19.py`를 고쳐 다시 시험하세요. [산업 현장 8곳과 3D 장면 32개](lessons/physical-ai/industry/)도 함께 제공합니다.
 
 [Isaac Sim에서 직접 집고 운반하기](lessons/physical-ai/isaac/README.md)에서는 학생이 Python 제어 코드를 수정합니다. Waffle이 물체를 들고 후진한 뒤 초록색 구역에 내려놓습니다. 로봇 모델과 단계별 판정 코드가 들어 있습니다.

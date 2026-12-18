@@ -92,7 +92,7 @@ python3 lab.py 19 --log ../19-open-rmf/example/states.csv
 |---|---|
 |[19강 다중 로봇 시스템의 역할](guides/19.md)|03 주행 경로|
 |[20강 Task Allocation과 비용 함수](guides/20.md)|05 3D 물체|
-|[21강 부하 분산과 재배정](guides/21.md)|05 3D 물체|
+|[21강 부하 분산과 재배정](guides/21.md)|[터틀봇 4대와 Gazebo](../21-reassignment/README.md)|
 |[22강 V2V 상태 공유 프로토콜](guides/22.md)|06 품질 검사|
 |[23강 Formation과 분리·합류](guides/23.md)|03 주행 경로|
 |[24강 교통 예약과 교착 해소](guides/24.md)|03 주행 경로|
