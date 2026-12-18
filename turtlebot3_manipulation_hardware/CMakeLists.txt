@@ -64,4 +64,18 @@ ament_export_dependencies(
   rclcpp
 )
 
+if(BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
+  # Exercise the production driver against an in-memory OpenCR register table.
+  ament_add_gtest(test_opencr_interfaces
+    test/test_opencr_interfaces.cpp
+    src/opencr.cpp
+    src/turtlebot3_manipulation_system.cpp
+  )
+  target_include_directories(test_opencr_interfaces PRIVATE include)
+  target_link_libraries(test_opencr_interfaces
+    dynamixel_sdk::dynamixel_sdk hardware_interface::hardware_interface
+    pluginlib::pluginlib rclcpp::rclcpp)
+endif()
+
 ament_package()

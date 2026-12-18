@@ -17,6 +17,7 @@
 #ifndef TURTLEBOT3_MANIPULATION_HARDWARE__TURTLEBOT3_MANIPULATION_SYSTEM_HPP_
 #define TURTLEBOT3_MANIPULATION_HARDWARE__TURTLEBOT3_MANIPULATION_SYSTEM_HPP_
 
+#include <array>
 #include <memory>
 #include <string>
 #include <vector>
@@ -48,12 +49,6 @@ public:
   TURTLEBOT3_MANIPULATION_HARDWARE_PUBLIC
   hardware_interface::CallbackReturn on_init(
     const hardware_interface::HardwareComponentInterfaceParams & params) override;
-
-  TURTLEBOT3_MANIPULATION_HARDWARE_PUBLIC
-  std::vector<hardware_interface::StateInterface> export_state_interfaces() override;
-
-  TURTLEBOT3_MANIPULATION_HARDWARE_PUBLIC
-  std::vector<hardware_interface::CommandInterface> export_command_interfaces() override;
 
   TURTLEBOT3_MANIPULATION_HARDWARE_PUBLIC
   hardware_interface::CallbackReturn on_activate(
@@ -97,6 +92,14 @@ private:
   std::vector<double> dxl_velocities_;
 
   std::vector<double> opencr_sensor_states_;
+
+  // Names are resolved once from the URDF, including any robot prefix.
+  std::array<std::string, 8> position_names_;
+  std::array<std::string, 8> velocity_names_;
+  std::vector<std::string> sensor_names_;
+  void publish_states();
+  void push_commands();
+  void pull_commands();
 };
 }  // namespace turtlebot3_manipulation_hardware
 }  // namespace robotis
