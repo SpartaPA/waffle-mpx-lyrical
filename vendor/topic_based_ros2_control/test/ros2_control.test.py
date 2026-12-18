@@ -90,3 +90,6 @@ class TestProcessPostShutdown(unittest.TestCase):
     # Checks if the test has been completed with acceptable exit codes (successful codes)
     def test_pass(self, proc_info, test_node):
         launch_testing.asserts.assertExitCodes(proc_info, process=test_node)
+        launch_testing.asserts.assertExitCodes(
+            proc_info, process="spawner", strict_proc_matching=False
+        )

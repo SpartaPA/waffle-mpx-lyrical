@@ -26,6 +26,7 @@
 // ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 // POSSIBILITY OF SUCH DAMAGE.
 
+#include <chrono>
 #include <cmath>
 #include <string>
 #include <unordered_map>
@@ -38,7 +39,9 @@
 #include <hardware_interface/version.h>
 #endif
 #include <hardware_interface/resource_manager.hpp>
+#include <rclcpp/executors/single_threaded_executor.hpp>
 #include <rclcpp/node.hpp>
+#include <topic_based_ros2_control/topic_based_system.hpp>
 #include <rclcpp/utilities.hpp>
 #include <rclcpp_lifecycle/state.hpp>
 #include <ros2_control_test_assets/descriptions.hpp>
@@ -78,6 +81,104 @@ TEST(TestTopicBasedSystem, load_topic_based_system_2dof)
 #else
   ASSERT_NO_THROW(hardware_interface::ResourceManager rm(urdf, true, false));
 #endif
+}
+
+namespace
+{
+hardware_interface::HardwareComponentParams topic_params()
+{
+  hardware_interface::HardwareComponentParams params{};
+  params.clock = std::make_shared<rclcpp::Clock>();
+  auto& info = params.hardware_info;
+  info.name = "test_topic_system";
+  info.type = "system";
+  info.is_async = false;
+  hardware_interface::ComponentInfo joint{};
+  joint.name = "joint1";
+  hardware_interface::InterfaceInfo position{};
+  position.name = "position";
+  joint.command_interfaces.push_back(position);
+  position.initial_value = "0.42";
+  joint.state_interfaces.push_back(position);
+  info.joints.push_back(joint);
+  return params;
+}
+}  // namespace
+
+TEST(TestTopicBasedSystem, rejects_unknown_interfaces_before_export)
+{
+  for (bool command : { true, false })
+  {
+    auto params = topic_params();
+    auto& joint = params.hardware_info.joints.front();
+    (command ? joint.command_interfaces : joint.state_interfaces).front().name = "unknown";
+    topic_based_ros2_control::TopicBasedSystem system;
+    EXPECT_EQ(system.init(params), hardware_interface::CallbackReturn::ERROR);
+  }
+}
+
+TEST(TestTopicBasedSystem, initial_position_is_visible_to_the_controller_and_first_write)
+{
+  const auto params = topic_params();
+  topic_based_ros2_control::TopicBasedSystem system;
+  ASSERT_EQ(system.init(params), hardware_interface::CallbackReturn::SUCCESS);
+  const auto states = system.on_export_state_interfaces();
+  const auto commands = system.on_export_command_interfaces();
+  ASSERT_EQ(states.size(), 1u);
+  ASSERT_EQ(commands.size(), 1u);
+  ASSERT_EQ(system.on_configure(rclcpp_lifecycle::State{}), hardware_interface::CallbackReturn::SUCCESS);
+  const rclcpp::Time now(0);
+  const auto period = rclcpp::Duration::from_seconds(0.02);
+  ASSERT_EQ(system.read(now, period), hardware_interface::return_type::OK);
+  EXPECT_DOUBLE_EQ(system.get_state("joint1/position"), 0.42);
+  EXPECT_DOUBLE_EQ(system.get_command("joint1/position"), 0.42);
+  ASSERT_EQ(system.write(now, period), hardware_interface::return_type::OK);
+
+  // A controller update must reach the outgoing JointState topic without changing the measured state.
+  auto node = std::make_shared<rclcpp::Node>("test_topic_commands");
+  sensor_msgs::msg::JointState::SharedPtr received;
+  auto subscription = node->create_subscription<sensor_msgs::msg::JointState>(
+      "/robot_joint_commands", 1, [&](sensor_msgs::msg::JointState::SharedPtr msg) { received = msg; });
+  ASSERT_TRUE(commands.front()->set_value(0.61));
+  rclcpp::executors::SingleThreadedExecutor executor;
+  executor.add_node(node);
+  const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+  while (!received && std::chrono::steady_clock::now() < deadline)
+  {
+    ASSERT_EQ(system.write(now, period), hardware_interface::return_type::OK);
+    executor.spin_once(std::chrono::milliseconds(10));
+  }
+  ASSERT_TRUE(received);
+  EXPECT_EQ(received->name, std::vector<std::string>{ "joint1" });
+  EXPECT_EQ(received->position, std::vector<double>{ 0.61 });
+  EXPECT_DOUBLE_EQ(system.get_state("joint1/position"), 0.42);
+}
+
+TEST(TestTopicBasedSystem, velocity_only_feedback_preserves_position)
+{
+  auto params = topic_params();
+  hardware_interface::InterfaceInfo velocity{};
+  velocity.name = "velocity";
+  params.hardware_info.joints.front().state_interfaces.push_back(velocity);
+  topic_based_ros2_control::TopicBasedSystem system;
+  ASSERT_EQ(system.init(params), hardware_interface::CallbackReturn::SUCCESS);
+  ASSERT_EQ(system.on_export_state_interfaces().size(), 2u);
+  ASSERT_EQ(system.on_export_command_interfaces().size(), 1u);
+  ASSERT_EQ(system.on_configure(rclcpp_lifecycle::State{}), hardware_interface::CallbackReturn::SUCCESS);
+  auto node = std::make_shared<rclcpp::Node>("test_topic_feedback");
+  auto publisher = node->create_publisher<sensor_msgs::msg::JointState>("/robot_joint_states", 1);
+  sensor_msgs::msg::JointState feedback;
+  feedback.name = { "joint1" };
+  feedback.velocity = { 1.25 };
+  const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+  do
+  {
+    publisher->publish(feedback);
+    rclcpp::sleep_for(std::chrono::milliseconds(10));
+    ASSERT_EQ(system.read(rclcpp::Time(0), rclcpp::Duration::from_seconds(0.02)), hardware_interface::return_type::OK);
+  } while (system.get_state("joint1/velocity") == 0.0 && std::chrono::steady_clock::now() < deadline);
+  EXPECT_DOUBLE_EQ(system.get_state("joint1/velocity"), 1.25);
+  EXPECT_DOUBLE_EQ(system.get_state("joint1/position"), 0.42);
 }
 
 int main(int argc, char** argv)

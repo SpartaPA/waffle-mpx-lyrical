@@ -33,8 +33,10 @@
 #pragma once
 
 // C++
+#include <array>
 #include <memory>
 #include <string>
+#include <vector>
 
 // ROS
 #include <hardware_interface/handle.hpp>
@@ -47,6 +49,7 @@
 #endif
 #include <hardware_interface/types/hardware_interface_return_values.hpp>
 #include <hardware_interface/types/hardware_interface_type_values.hpp>
+#include <rclcpp/executors/single_threaded_executor.hpp>
 #include <rclcpp/node.hpp>
 #include <rclcpp/publisher.hpp>
 #include <rclcpp/subscription.hpp>
@@ -66,9 +69,7 @@ public:
   CallbackReturn on_init(const hardware_interface::HardwareInfo& info) override;
 #endif
 
-  std::vector<hardware_interface::StateInterface> export_state_interfaces() override;
-
-  std::vector<hardware_interface::CommandInterface> export_command_interfaces() override;
+  CallbackReturn on_configure(const rclcpp_lifecycle::State& previous_state) override;
 
   hardware_interface::return_type read(const rclcpp::Time& time, const rclcpp::Duration& period) override;
 
@@ -78,6 +79,7 @@ private:
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr topic_based_joint_states_subscriber_;
   rclcpp::Publisher<sensor_msgs::msg::JointState>::SharedPtr topic_based_joint_commands_publisher_;
   rclcpp::Node::SharedPtr node_;
+  std::unique_ptr<rclcpp::executors::SingleThreadedExecutor> executor_;
   sensor_msgs::msg::JointState latest_joint_state_;
   bool sum_wrapped_joint_states_{ false };
 
@@ -103,9 +105,15 @@ private:
   // the joint command will not be published.
   double trigger_joint_command_threshold_ = 1e-5;
 
-  template <typename HandleType>
-  bool getInterface(const std::string& name, const std::string& interface_name, const size_t vector_index,
-                    std::vector<std::vector<double>>& values, std::vector<HandleType>& interfaces);
+  // Resolve the URDF names and matrix indices once, before the control loop.
+  struct Binding
+  {
+    std::string name;
+    std::size_t type;
+    std::size_t joint;
+  };
+  std::vector<Binding> states_;
+  std::vector<Binding> commands_;
 };
 
 }  // namespace topic_based_ros2_control

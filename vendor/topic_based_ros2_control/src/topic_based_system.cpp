@@ -36,7 +36,6 @@
 #include <vector>
 
 #include <angles/angles.h>
-#include <rclcpp/executors.hpp>
 #include <topic_based_ros2_control/topic_based_system.hpp>
 
 namespace
@@ -74,7 +73,7 @@ CallbackReturn TopicBasedSystem::on_init(const hardware_interface::HardwareInfo&
     return CallbackReturn::ERROR;
   }
 
-  // Initialize storage for all joints' standard interfaces, regardless of their existence and set all values to nan
+  // Keep the dense arrays for wrapped and mimic joints. Only declared interfaces are exported.
   joint_commands_.resize(standard_interfaces_.size());
   joint_states_.resize(standard_interfaces_.size());
   for (auto i = 0u; i < standard_interfaces_.size(); i++)
@@ -83,24 +82,37 @@ CallbackReturn TopicBasedSystem::on_init(const hardware_interface::HardwareInfo&
     joint_states_[i].resize(info_.joints.size(), 0.0);
   }
 
-  // Initial command values
-  for (auto i = 0u; i < info_.joints.size(); i++)
+  // ros2_control creates the handles from the URDF. Reject unknown names before opening topics.
+  for (std::size_t i = 0; i < info_.joints.size(); ++i)
   {
-    const auto& component = info_.joints[i];
-    for (const auto& interface : component.state_interfaces)
-    {
-      auto it = std::find(standard_interfaces_.begin(), standard_interfaces_.end(), interface.name);
-      // If interface name is found in the interfaces list
-      if (it != standard_interfaces_.end())
+    const auto& joint = info_.joints[i];
+    const auto bind = [&](const auto& interfaces, auto& bindings, bool is_state) {
+      for (const auto& interface : interfaces)
       {
-        auto index = static_cast<std::size_t>(std::distance(standard_interfaces_.begin(), it));
-        // Check the initial_value param is used
+        const auto it = std::find(standard_interfaces_.begin(), standard_interfaces_.end(), interface.name);
+        if (it == standard_interfaces_.end())
+        {
+          RCLCPP_ERROR(get_logger(), "Unsupported interface '%s/%s'", joint.name.c_str(), interface.name.c_str());
+          return false;
+        }
+        const auto index = static_cast<std::size_t>(std::distance(standard_interfaces_.begin(), it));
+        bindings.push_back({ joint.name + "/" + interface.name, index, i });
         if (!interface.initial_value.empty())
         {
-          joint_states_[index][i] = std::stod(interface.initial_value);
-          joint_commands_[index][i] = std::stod(interface.initial_value);
+          const double initial = std::stod(interface.initial_value);
+          if (is_state)
+          {
+            joint_states_[index][i] = initial;
+          }
+          // An explicit command initial_value takes precedence over the matching state.
+          joint_commands_[index][i] = initial;
         }
       }
+      return true;
+    };
+    if (!bind(joint.state_interfaces, states_, true) || !bind(joint.command_interfaces, commands_, false))
+    {
+      return CallbackReturn::ERROR;
     }
   }
 
@@ -145,6 +157,8 @@ CallbackReturn TopicBasedSystem::on_init(const hardware_interface::HardwareInfo&
   options.arguments({ "--ros-args", "-r", "__node:=topic_based_ros2_control_" + info_.name });
 
   node_ = rclcpp::Node::make_shared("_", options);
+  executor_ = std::make_unique<rclcpp::executors::SingleThreadedExecutor>();
+  executor_->add_node(node_);
 
   if (auto it = info_.hardware_parameters.find("trigger_joint_command_threshold"); it != info_.hardware_parameters.end())
   {
@@ -167,52 +181,25 @@ CallbackReturn TopicBasedSystem::on_init(const hardware_interface::HardwareInfo&
   return CallbackReturn::SUCCESS;
 }
 
-std::vector<hardware_interface::StateInterface> TopicBasedSystem::export_state_interfaces()
+CallbackReturn TopicBasedSystem::on_configure(const rclcpp_lifecycle::State&)
 {
-  std::vector<hardware_interface::StateInterface> state_interfaces;
-
-  // Joints' state interfaces
-  for (auto i = 0u; i < info_.joints.size(); i++)
+  // Handles exist only after export. Preserve the original startup pose before the first write.
+  for (const auto& state : states_)
   {
-    const auto& joint = info_.joints[i];
-    for (const auto& interface : joint.state_interfaces)
-    {
-      // Add interface: if not in the standard list then use "other" interface list
-      if (!getInterface(joint.name, interface.name, i, joint_states_, state_interfaces))
-      {
-        throw std::runtime_error("Interface is not found in the standard list.");
-      }
-    }
+    set_state(state.name, joint_states_[state.type][state.joint]);
   }
-
-  return state_interfaces;
-}
-
-std::vector<hardware_interface::CommandInterface> TopicBasedSystem::export_command_interfaces()
-{
-  std::vector<hardware_interface::CommandInterface> command_interfaces;
-
-  // Joints' state interfaces
-  for (auto i = 0u; i < info_.joints.size(); i++)
+  for (const auto& command : commands_)
   {
-    const auto& joint = info_.joints[i];
-    for (const auto& interface : joint.command_interfaces)
-    {
-      if (!getInterface(joint.name, interface.name, i, joint_commands_, command_interfaces))
-      {
-        throw std::runtime_error("Interface is not found in the standard list.");
-      }
-    }
+    set_command(command.name, joint_commands_[command.type][command.joint]);
   }
-
-  return command_interfaces;
+  return CallbackReturn::SUCCESS;
 }
 
 hardware_interface::return_type TopicBasedSystem::read(const rclcpp::Time& /*time*/, const rclcpp::Duration& /*period*/)
 {
   if (rclcpp::ok())
   {
-    rclcpp::spin_some(node_);
+    executor_->spin_some();
   }
 
   for (std::size_t i = 0; i < latest_joint_state_.name.size(); ++i)
@@ -224,19 +211,23 @@ hardware_interface::return_type TopicBasedSystem::read(const rclcpp::Time& /*tim
     if (it != joints.end())
     {
       auto j = static_cast<std::size_t>(std::distance(joints.begin(), it));
-      if (sum_wrapped_joint_states_)
+      // JointState allows any measurement array to be empty. Retain the last known value.
+      if (i < latest_joint_state_.position.size())
       {
-        sumRotationFromMinus2PiTo2Pi(latest_joint_state_.position[i], joint_states_[POSITION_INTERFACE_INDEX][j]);
+        if (sum_wrapped_joint_states_)
+        {
+          sumRotationFromMinus2PiTo2Pi(latest_joint_state_.position[i], joint_states_[POSITION_INTERFACE_INDEX][j]);
+        }
+        else
+        {
+          joint_states_[POSITION_INTERFACE_INDEX][j] = latest_joint_state_.position[i];
+        }
       }
-      else
-      {
-        joint_states_[POSITION_INTERFACE_INDEX][j] = latest_joint_state_.position[i];
-      }
-      if (!latest_joint_state_.velocity.empty())
+      if (i < latest_joint_state_.velocity.size())
       {
         joint_states_[VELOCITY_INTERFACE_INDEX][j] = latest_joint_state_.velocity[i];
       }
-      if (!latest_joint_state_.effort.empty())
+      if (i < latest_joint_state_.effort.size())
       {
         joint_states_[EFFORT_INTERFACE_INDEX][j] = latest_joint_state_.effort[i];
       }
@@ -251,26 +242,21 @@ hardware_interface::return_type TopicBasedSystem::read(const rclcpp::Time& /*tim
     }
   }
 
-  return hardware_interface::return_type::OK;
-}
-
-template <typename HandleType>
-bool TopicBasedSystem::getInterface(const std::string& name, const std::string& interface_name,
-                                    const size_t vector_index, std::vector<std::vector<double>>& values,
-                                    std::vector<HandleType>& interfaces)
-{
-  auto it = std::find(standard_interfaces_.begin(), standard_interfaces_.end(), interface_name);
-  if (it != standard_interfaces_.end())
+  for (const auto& state : states_)
   {
-    auto j = static_cast<std::size_t>(std::distance(standard_interfaces_.begin(), it));
-    interfaces.emplace_back(name, *it, &values[j][vector_index]);
-    return true;
+    set_state(state.name, joint_states_[state.type][state.joint]);
   }
-  return false;
+
+  return hardware_interface::return_type::OK;
 }
 
 hardware_interface::return_type TopicBasedSystem::write(const rclcpp::Time& /*time*/, const rclcpp::Duration& /*period*/)
 {
+  for (const auto& command : commands_)
+  {
+    joint_commands_[command.type][command.joint] = get_command(command.name);
+  }
+
   // To avoid spamming TopicBased's joint command topic we check the difference between the joint states and
   // the current joint commands, if it's smaller than a threshold we don't publish it.
   const auto diff = std::transform_reduce(
