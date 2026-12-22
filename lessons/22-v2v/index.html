@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>22강 | 터틀봇 상태 공유</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f9;color:#192f49;font:15px/1.55 system-ui,"Noto Sans KR",sans-serif;word-break:keep-all}
+header{background:#122e47;color:white}header>div,main{max-width:1230px;margin:auto;padding:17px 22px}
+.flex{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:22px}h2{font-size:17px}small,.note{font-size:13px;color:#51647a}header small{color:#acdada}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+section{min-width:0;padding:17px;background:white;border:1px solid #dce4ec;border-radius:14px;margin-bottom:14px}
+select,button,input{font:inherit;border:1px solid #c1cfdb;border-radius:7px;padding:6px 10px;background:white;color:inherit}
+button{cursor:pointer;font-weight:600}button:hover,button[aria-pressed=true]{color:#086258;background:#e5f7f1;border-color:#0b8274}button:disabled{opacity:.45;cursor:default}
+#auto{background:#126a62;color:white}#loss{color:#a03226}input{width:82px;text-align:right}label{display:inline-flex;gap:6px;align-items:center}
+#actions{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}#board{width:100%;max-height:392px;display:block;margin:9px 0}
+table{width:100%;text-align:center;border-collapse:collapse;margin:9px 0;font-variant-numeric:tabular-nums}
+th{color:#52667a;font-size:13px}td,th{padding:6px 2px;border-bottom:1px solid #e5eaf1}
+.tag{border-radius:6px;padding:3px 7px;display:inline-block;font-weight:600;font-size:13px}
+.LIVE{color:#056554;background:#d9f6ea}.GAP{color:#ad2b22;background:#ffe2de}.STALE{color:#8c5102;background:#fff0cd}.INIT{color:#58667c;background:#edf1f5}
+#stream{max-height:154px;overflow:auto;font-size:14px}#stream div{display:grid;grid-template-columns:80px 1fr 1fr;gap:4px;padding:5px 0;border-bottom:1px solid #edf1f4}
+#msg{color:#0c655d;font-weight:600;font-size:14px;margin-top:8px}
+@media(max-width:910px){.grid{display:block}main,header>div{padding:12px}section{padding:13px}}
+@media(max-width:520px){body,select,button,input,th,td{font-size:12px}.tag{font-size:11px;padding:2px 4px}h1{font-size:19px}h2{font-size:15px}}
+</style>
+<header><div class="flex"><div><small>22강　/　OPEN-RMF　+　GAZEBO</small><h1>터틀봇 4대의 실시간 상태 공유</h1></div>
+<div><div id="diag">ROS 2 연결 중</div><small id="source"></small></div></div></header>
+<main><section><div class="flex"><h2>송신 조건 변경</h2>
+<label>송신 기체 <select id="sender"></select></label>
+<label>추가 지연 <input id="delay" type="number" min="0" max="2000" value="800" required>ms</label>
+<label>수동 실험 <input id="duration" type="number" min="1" max="15" value="4" required>초</label></div>
+<div id="actions"><button id="auto">26초 연속 실험</button><button id="delayBtn">지연</button><button id="loss">끊김</button><button id="duplicate">중복</button><button id="reverse">역순</button><button id="odom">좌표계 오류</button><button id="normal">즉시 복구</button></div>
+<p class="note">연속 실험　정상 → 지연 → 정상 → 끊김 → 정상 → 중복 → 역순 → 좌표계 오류 → 정상</p>
+<p id="msg" aria-live="polite"></p>
+</section>
+<div class="grid"><div>
+<section><div class="flex"><h2>경기장 위치 비교</h2><label>수신 기체 <select id="observer"></select></label></div>
+<svg id="board" role="img" aria-label="경기장 원본 위치와 수신 기체의 마지막 채택 위치" viewBox="-32 -355 478 406"></svg>
+<p class="note">숫자 원은 Gazebo 원본 위치, 점선 원은 수신기가 마지막으로 채택한 위치입니다. 주황색 선이 길수록 위치 차이가 큽니다.</p>
+</section>
+<section><h2>상태 변화 기록</h2><div id="stream"></div></section>
+</div><div>
+<section><div class="flex"><h2>수신 상태</h2><span id="links" class="tag INIT">준비 중</span></div>
+<table><thead><tr><th>수신 ↓ 송신 →</th><th>1호기</th><th>2호기</th><th>3호기</th><th>4호기</th></tr></thead><tbody id="matrix"></tbody></table>
+<p class="note">마지막 채택 위치가 500 ms를 넘으면 ‘오래됨’, 수신이 1.2초 이상 없으면 ‘끊김’입니다. 새 보고를 채택하면 위치가 바뀝니다.</p>
+</section>
+<section><h2 id="caption">다른 기체에서 받은 보고</h2>
+<table><thead><tr><th>송신</th><th>지연<br>ms</th><th>위치 나이<br>ms</th><th>차이<br>m</th><th>채택</th><th>거절</th></tr></thead><tbody id="detail"></tbody></table>
+<p class="note">지연은 마지막 수신 메시지의 전송 시간입니다. 위치 나이는 마지막으로 채택한 메시지를 만든 뒤 지난 시간입니다.</p>
+</section>
+<section><h2>원본 주행과 송신</h2>
+<table><thead><tr><th>기체</th><th>주행 단계</th><th>송신 조건</th><th>순번</th><th>미전송</th></tr></thead><tbody id="robots"></tbody></table>
+<p class="note">실험은 V2V 메시지에만 적용합니다. 로봇은 RMF와 각 Nav2의 지시에 따라 계속 움직입니다. WAIT는 주행 대기를 뜻합니다.</p>
+</section></div></div><p id="run" class="note"></p></main>
+<script>
+const el=id=>document.getElementById(id), names=[1,2,3,4].map(n=>'waffle'+n), colors=['#2063b3','#087663','#874da7','#bd521a'];
+const ko={LIVE:'정상',STALE:'오래됨',GAP:'끊김',INIT:'대기',normal:'정상',delay:'지연',duplicate:'중복',reverse:'역순',odom:'좌표계 오류',loss:'끊김',auto:'연속 실험'};
+const short=n=>n==='*'?'전체':n.slice(-1)+'호기', src=el('sender'), dest=el('observer');
+for(const n of names){src.add(new Option(short(n),n));dest.add(new Option(short(n),n))}
+dest.value='waffle2';
+function draw(s){
+ const g=s.graph, pt=i=>g.vertices[i], line=(a,b,c,d,color,w,style='')=>`<line x1="${a*100}" y1="${-b*100}" x2="${c*100}" y2="${-d*100}" stroke="${color}" stroke-width="${w}" ${style}/>`;
+ let v='<rect x="-18" y="-344" width="450" height="382" fill="#f0f5f9"/>';
+ for(const [x,y,X,Y] of g.walls)v+=`<rect x="${100*x}" y="${-100*Y}" width="${(X-x)*100}" height="${(Y-y)*100}" fill="#425c73"/>`;
+ for(const [a,b] of g.lanes)v+=line(...pt(a).slice(0,2),...pt(b).slice(0,2),'#b9cadb',1.5,'stroke-dasharray="4 4"');
+ for(let i=0;i<8;i++){const [x,y]=pt(i);v+=`<text x="${100*x}" y="${-100*y-19}" font-size="11" fill="#607487" text-anchor="middle">${i<4?'H':'G'}${1+i%4}</text>`}
+ names.forEach((n,i)=>{
+   const p=s.robots[n],q=s.links[dest.value][n]?.last;
+   if(!p)return;
+   if(q)v+=line(p.x,p.y,q.x,q.y,'#ef9222',3)+`<circle cx="${100*q.x}" cy="${-100*q.y}" r="15" stroke="${colors[i]}" stroke-width="2" stroke-dasharray="4 3" fill="none"/>`;
+   v+=`<g transform="translate(${p.x*100} ${-p.y*100})"><circle r="12" fill="${colors[i]}" stroke="white" stroke-width="1.5"/><path d="M12 -4 L19 0 L12 4Z" fill="${colors[i]}" transform="rotate(${-p.yaw*180/Math.PI})"/><text text-anchor="middle" y="4" font-size="12" font-weight="bold" fill="white">${i+1}</text></g>`
+ });
+ el('board').innerHTML=v
+}
+const buttons=[...document.querySelectorAll('#actions button')], modeOf=b=>b.id==='delayBtn'?'delay':b.id;
+let until=0;
+for(const b of buttons)b.onclick=async()=>{
+ const mode=modeOf(b),robot=src.value,delay=Number(el('delay').value),duration=1000*Number(el('duration').value);
+ if(mode!=='normal'&&['delay','duration'].some(id=>!el(id).reportValidity()))return;
+ const data=mode==='normal'?{robot,mode}:{robot,mode,delay,duration};
+ try{let r=await fetch('/mode',{method:'POST',headers:{'X-Lesson':'22','Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw Error();el('msg').textContent=short(robot)+' 송신 조건 변경 요청  /  '+ko[mode]}
+ catch{el('msg').textContent='요청 실패. 연결과 설정 범위를 확인하세요.'}
+ until=Date.now()+1000
+};
+function paint(s){
+ let d=dest.value,live=0;
+ el('diag').textContent=`관제 ${s.domain}　/　${(s.elapsed/1000).toFixed(1)}초　/　${s.ready?'수신 준비 완료':'연결 중'}`;
+ el('source').textContent=s.source+'　기본 시험 '+s.score;
+ el('run').textContent='Gazebo 회차　'+s.run;
+ el('matrix').innerHTML=names.map(n=>'<tr><th>'+short(n)+'</th>'+names.map(m=>{
+   if(m===n)return '<td>—</td>';
+   const a=s.links[n][m].status;if(a==='LIVE')live++;
+   return `<td><span class="tag ${a}">${ko[a]}</span></td>`
+ }).join('')+'</tr>').join('');
+ el('links').textContent=`정상 ${live} / 12`;el('links').className='tag '+(live===12?'LIVE':'STALE');
+ el('caption').textContent=short(d)+'가 받은 보고';
+ el('detail').innerHTML=Object.entries(s.links[d]).map(([n,q])=>`<tr><th>${short(n)}</th><td>${q.delay??'−'}</td><td>${q.age??'−'}</td><td>${q.error?.toFixed(2)??'−'}</td><td>${q.ok}</td><td>${q.reject}</td></tr>`).join('');
+ el('robots').innerHTML=names.map(n=>{const c=s.channels[n];return `<tr><th>${short(n)}</th><td>${s.robots[n]?.phase??'−'}</td><td>${ko[c.mode]} ${c.left>0?'('+Math.ceil(c.left/1000)+'초)':''}</td><td>${c.seq}</td><td>${c.lost}</td></tr>`}).join('');
+ el('stream').innerHTML=s.events.map(([t,a,b,ev])=>`<div><span>${(t/1000).toFixed(1)}초</span><span>${short(a)} → ${short(b)}</span><b>${ev.startsWith('set_')?'설정 '+ko[ev.slice(4)]:ko[ev]}</b></div>`).join('');
+ if(Date.now()>until)el('msg').textContent=s.armed?'1호기가 주행을 시작하면 연속 실험이 실행됩니다. 수동 변경 시 자동 시작이 해제됩니다.':short(src.value)+' 송신 중　/　'+ko[s.channels[src.value].mode];
+ buttons.forEach(b=>{b.disabled=!s.ready;b.setAttribute('aria-pressed',modeOf(b)===s.channels[src.value].mode)});
+ draw(s)
+}
+async function refresh(){
+ try{const r=await fetch('/state',{signal:AbortSignal.timeout(1800)});if(!r.ok)throw Error();paint(await r.json())}
+ catch{el('diag').textContent='상태 공유 연결 끊김';el('msg').textContent='B 실행을 확인하세요. 아래 화면은 마지막으로 받은 기록입니다.';el('links').textContent='갱신 중단';el('links').className='tag GAP';buttons.forEach(b=>b.disabled=true)}
+ setTimeout(refresh,200)
+}
+refresh();
+</script></html>

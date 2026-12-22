@@ -3,8 +3,12 @@
 set -eo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../19-open-rmf"
 source ./env.bash
-# 공통 구성인 ROS 2, RMF, 웹, Gazebo를 먼저 확인합니다.
-bash check_setup.bash full
+# 기본 검사는 20·21강 웹을 포함합니다. 22강은 Docker 없이 Gazebo와 Nav2만 확인합니다.
+if [[ "${1:-}" == gazebo ]]; then
+  bash check_setup.bash gazebo
+else
+  bash check_setup.bash full
+fi
 # 역슬래시는 다음 줄까지 한 명령으로 잇습니다. 끝에 공백을 덧붙이지 마세요.
 for pkg in nav2_map_server nav2_planner nav2_navfn_planner nav2_controller \
            nav2_regulated_pure_pursuit_controller nav2_bt_navigator nav2_lifecycle_manager; do

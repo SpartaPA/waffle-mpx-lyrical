@@ -12,6 +12,8 @@ TurtleBot3 Waffle Pi에 OpenMANIPULATOR-X, LDS-03(COIN-D4), 전방 RealSense D43
 
 [21강 · 부하 분산과 재배정](lessons/21-reassignment/)에서 20강 경기장을 다시 사용합니다. Python으로 J17 담당자를 고르고, Gazebo에서 두 회차를 비교한 뒤 [실기체 네 대](lessons/21-reassignment/HARDWARE.md)에 적용합니다.
 
+[22강 · V2V 상태 공유와 통신 장애](lessons/22-v2v/)에서는 같은 경기장에서 터틀봇 네 대를 주행시킵니다. 학생이 고친 Python 함수로 ROS 2 위치 보고를 선별하고, 한국어 상태판에서 지연·끊김·복구를 재현합니다. 같은 수신 기록으로 수정 전후를 비교할 수 있습니다.
+
 [Physical AI 학생용 실습 예제와 실행 가이드](lessons/physical-ai/)에서 19~26강과 모듈 04~07의 실습 40개를 진행합니다. 저장소의 `lessons/physical-ai`에서 `python3 lab.py 19`를 실행하고 `work/19.py`를 고쳐 다시 시험하세요. [산업 현장 8곳과 3D 장면 32개](lessons/physical-ai/industry/)도 함께 제공합니다.
 
 [Isaac Sim에서 직접 집고 운반하기](lessons/physical-ai/isaac/README.md)에서는 학생이 Python 제어 코드를 수정합니다. Waffle이 물체를 들고 후진한 뒤 초록색 구역에 내려놓습니다. 로봇 모델과 단계별 판정 코드가 들어 있습니다.
