@@ -94,7 +94,7 @@ python3 lab.py 19 --log ../19-open-rmf/example/states.csv
 |[20강 Task Allocation과 비용 함수](guides/20.md)|05 3D 물체|
 |[21강 부하 분산과 재배정](guides/21.md)|[터틀봇 4대와 Gazebo](../21-reassignment/README.md)|
 |[22강 V2V 상태 공유 프로토콜](guides/22.md)|[Gazebo 네 대의 실시간 상태 공유와 통신 장애](../22-v2v/README.md)|
-|[23강 Formation과 분리·합류](guides/23.md)|03 주행 경로|
+|[23강 Formation과 분리·합류](guides/23.md)|[Gazebo 네 대의 편대 목표 계산과 합류 판정](../23-formation/README.md)|
 |[24강 교통 예약과 교착 해소](guides/24.md)|03 주행 경로|
 |[25강 HITL·복구·감사 로그](guides/25.md)|06 품질 검사|
 |[26강 협업 KPI 비교 실험](guides/26.md)|03 주행 경로|

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>23강 편대 분리와 합류</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1180px;padding:4vw 24px;font:17px/1.55 'Noto Sans CJK KR',sans-serif;color:#162838;background:#f5f6f8}h1,h2,p{margin:0 0 10px}h2{font-size:22px}header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;border-bottom:2px solid;padding-bottom:16px}strong{font-size:27px;color:#006553}main{display:grid;grid-template-columns:1fr 1.12fr;align-items:center;gap:4%;margin:24px 0}#map{position:relative;background:url('/map.png') center/100% 100%;aspect-ratio:193/176}i{position:absolute;transform:translate(-50%,-50%);width:7%;aspect-ratio:1;border:2px solid white;border-radius:50%;font:700 17px sans-serif;color:white;display:grid;place-items:center}i.target{border:3px dashed #334b68;width:10%;background:#dde8f498;color:#223c53;font-size:14px}table{width:100%;border-collapse:collapse;margin:20px auto}td,th{padding:14px 5px;text-align:center;border-bottom:1px solid #d2dae1}th{background:#182d3d;color:white;font-weight:500}small{color:#456275}.ok{color:#03644f;font-weight:700}#notice{min-height:3em}#log{overflow-wrap:anywhere}footer{border-top:1px solid #bcccd0;padding-top:14px} @media(max-width:930px){main{display:block}#map{max-width:510px;margin:auto auto 22px}body{font-size:15px}h1{font-size:23px}td,th{padding:9px 3px}}
+</style>
+<header><div><small>23강　Gazebo　/　Open-RMF</small><h1>터틀봇 4대의 분리와 합류</h1></div><strong id="status">A 연결 확인 중</strong></header>
+<main><div><div id="map"></div><small>숫자 원은 현재 위치, 점선 원은 목표입니다. 지도 위쪽이 +y입니다.</small></div>
+<section><h2 id="heading">기체별 합류 판정</h2>
+<p id="notice"></p><table><thead><tr><th>기체</th><th>목표</th><th>주행</th><th>오차 (cm)</th><th>판정</th></tr></thead><tbody></tbody></table>
+<p>도착 조건은 작업 완료, IDLE, 최신 위치 수신, 목표 오차 8 cm 이하입니다. 네 대 모두 통과할 때까지 기다리세요.</p>
+<small>편대 기준각은 90°입니다. 각 기체가 이동 중 바라보는 방향은 경로에 따라 달라집니다.</small></section></main>
+<footer><span id="log"></span></footer>
+<script>
+const $=id=>document.getElementById(id),colors=['#007e83','#b34115','#774098','#17734d'];
+function dot(xy,label,color){
+ const el=document.createElement('i');el.textContent=label;
+ // 맵 YAML의 원점과 해상도로 m를 화면 비율로 변환합니다.
+ el.style.left=(xy[0]+.431)/(.025*193)*100+'%';el.style.top=(1-(xy[1]+.782)/(.025*176))*100+'%';
+ if(color)el.style.background=color;else el.className='target';
+ $('map').append(el);
+}
+async function refresh(){
+ try{
+ const response=await fetch('/state',{signal:AbortSignal.timeout(1800)});if(!response.ok)throw Error();
+ const s=await response.json(),rs=Object.values(s.rows),fresh=rs.every(r=>r.fresh);
+ $('status').textContent=fresh?s.stage+'　'+s.count+'/4':'위치 갱신 중단';
+ $('heading').textContent=s.home?'기체별 복귀 판정':'기체별 합류 판정';
+ $('notice').textContent=!fresh?'A에서 경기장과 위치 수신을 확인하세요.':s.stage==='출발 전'?'C에서 90° 배치와 기본 시험 4/4를 확인한 뒤 주행을 요청하세요.':s.count===4?'네 대의 조건을 모두 확인했습니다. C에서 결과를 기록하세요.':'아직 도착하지 않은 기체와 목표까지 남은 거리를 확인하세요.';
+ $('log').textContent='회차 '+s.run+'　/　경과 '+s.time.toFixed(1)+'초　/　2호기 추가 대기 '+s.extra+'초';
+ $('map').replaceChildren();const tb=document.querySelector('tbody');tb.replaceChildren();
+ const goals=rs.map((r,i)=>s.home?'H'+(i+1):'G'+'1324'[i]);rs.forEach((r,i)=>dot(r.goal,goals[i]));
+ rs.forEach((r,i)=>{dot(r.xy,i+1,colors[i]);const tr=tb.insertRow();
+ [i+1+'호기',goals[i],r.phase,(r.error*100).toFixed(2),!r.fresh?'수신 확인':r.ready?'도착':!r.requested?'요청 전':r.done?'조건 확인':'미완료'].forEach(x=>tr.insertCell().textContent=x);if(r.ready)tr.className='ok'})
+ }catch{$('status').textContent='연결 끊김';$('notice').textContent='A와 B를 확인하세요. 마지막 화면의 수치로 도착을 판단하지 마세요.';}
+ setTimeout(refresh,300)
+}
+refresh()
+</script></html>

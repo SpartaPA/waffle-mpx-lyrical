@@ -69,7 +69,7 @@
   },
   "23": {
     "site": "pharma",
-    "plant": "의약품 포장",
+    "plant": "Gazebo 터틀봇 4대",
     "view": "base",
     "angle": "정면",
     "topic": "편대 목표 좌표 변환",
@@ -80,9 +80,9 @@
     "title": "23강 Formation과 분리·합류",
     "head": "python3 lab.py 23",
     "body": "리더가 회전해도 상대 간격이 유지되도록 추종 위치를 계산하세요.\n\nwork/23.py의 TODO를 수정하고 같은 명령을 다시 실행하세요.",
-    "caption": "의약품 포장   ·   정면   /   수업용 3D 모의 장면",
+    "caption": "Gazebo에서 본 네 대의 출발 위치와 합류 지점",
     "name": "코드 실습   편대 목표 좌표 변환",
-    "path": "industry/pharma_base.jpg"
+    "path": "../23-formation/media/start.jpg"
   },
   "24": {
     "site": "auto",
