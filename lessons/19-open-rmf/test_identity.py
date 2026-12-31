@@ -52,6 +52,19 @@ class IdentityTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 team_domains(invalid)
 
+    def test_reject_duplicate_before_discovery(self):
+        import fcntl
+        root = Path(__file__).resolve().parents[2]
+        main = run_path(str(root / 'tools/nav2_session.py'))['main']
+        domain = str(DOMAINS['waffle1'])
+        with TemporaryDirectory() as home, patch.dict(
+                os.environ, ROS_HOME=home, WAFFLE_NAME='waffle1', ROS_DOMAIN_ID=domain):
+            with (Path(home) / f'waffle-nav2-{domain}.lock').open('a') as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                with patch('subprocess.run', side_effect=AssertionError('DDS called too early')):
+                    with self.assertRaisesRegex(SystemExit, '기존 P2'):
+                        main([str(root / 'lessons/20-task-allocation/arena/arena_1216_final.yaml')])
+
     def test_basic_driver_launch(self):
         bringup = Path(__file__).resolve().parents[2] / 'turtlebot3_manipulation_bringup'
         start = run_path(str(bringup / 'launch/base.launch.py'))['start']

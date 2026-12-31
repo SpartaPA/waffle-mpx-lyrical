@@ -124,7 +124,7 @@ ros2 topic echo /odom --once --field header
 
 ## 5. 각 Pi에서 Nav2, 노트북에서 초기 위치 지정
 
-**각 Pi P2**에서 한 대씩 실행한다. 20·21강 경기장 전용 `real_nav2.bash`와 동시에 켜지 않는다.
+**각 Pi P2**에서 한 대씩 실행한다. P2에 `Nav2 활성화 완료`가 표시되고 P3 검사까지 마친 뒤 다음 기체를 켠다. 같은 계정과 ROS_HOME을 쓰는 한 장치에서는 기동 단계가 겹치면 앞선 활성화가 끝날 때까지 대기한다. 같은 도메인의 중복 실행은 거부한다. 20·21강 경기장 전용 `real_nav2.bash`와 동시에 켜지 않는다.
 
 ```bash
 python3 src/tools/nav2_session.py "$HOME/waffle_map.yaml"
