@@ -37,12 +37,17 @@ def generate_launch_description():
         DeclareLaunchArgument('nvblox', default_value='false'),
         DeclareLaunchArgument('map', description='Absolute path to the saved map YAML'),
         DeclareLaunchArgument('use_sim_time', default_value='false'),
+        # Pi에서 개별 노드로 실행해 구성 요소 컨테이너의 종료 지연을 피합니다.
+        DeclareLaunchArgument('use_composition', default_value='False', choices=['True', 'False', 'true', 'false']),
+        DeclareLaunchArgument('autostart', default_value='True'),
         robot_argument(),
         # OpaqueFunction은 실행 시점의 인자와 환경을 읽고 여기서 만든 설정을 아래 bringup에 전달합니다.
         OpaqueFunction(function=configure_navigation, args=[params]),
         IncludeLaunchDescription(PythonLaunchDescriptionSource(
             str(Path(share('nav2_bringup')) / 'launch/bringup_launch.py')), launch_arguments={
                 'map': LaunchConfiguration('map'), 'use_sim_time': LaunchConfiguration('use_sim_time'),
+                'use_composition': LaunchConfiguration('use_composition'),
+                'autostart': LaunchConfiguration('autostart'),
                 'params_file': LaunchConfiguration('waffle_nav2_params'),
                 'use_keepout_zones': 'false', 'use_speed_zones': 'false',
             }.items()),

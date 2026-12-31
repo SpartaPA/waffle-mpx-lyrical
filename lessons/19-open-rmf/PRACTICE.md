@@ -253,6 +253,8 @@ python3 view.py
 
 ### 8-1. 배치와 지도
 
+아래 도메인은 1팀 예시입니다. [팀별 도메인 설정](../../docs/real_robots.md#2-팀-번호와-기체-이름) 후 각 Pi에서 Nav2를 켜고 노트북에서 관제와 RViz2를 실행합니다.
+
 | 순서 | 작업 | 통과 기준 |
 |---|---|---|
 | ① 장비 준비 | [관제 PC와 각 Pi 설치](INSTALL.md#7-실물-장비), 팔 접기, 전원·배터리·바퀴·라이다 확인 | 드라이버를 찾고 현장에서 즉시 정지시킬 수 있음 |
@@ -279,7 +281,8 @@ python3 view.py
 ```bash
 source ~/waffle_mpx/src/tools/lyrical_env.bash
 unset ROS_AUTOMATIC_DISCOVERY_RANGE ROS_LOCALHOST_ONLY
-export ROS_DOMAIN_ID=51
+export WAFFLE_TEAM=1
+source ~/waffle_mpx/src/tools/waffle_env.bash waffle1
 ros2 lifecycle get /bt_navigator
 ros2 action info /navigate_to_pose
 ros2 param get /controller_server FollowPath.vx_max

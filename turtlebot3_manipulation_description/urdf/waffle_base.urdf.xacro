@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<robot name="waffle_base" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="$(find turtlebot3_manipulation_description)/gazebo/materials.xacro"/>
+  <xacro:include filename="turtlebot3_waffle_pi.urdf.xacro"/>
+  <xacro:turtlebot3_waffle_pi prefix=""/>
+</robot>

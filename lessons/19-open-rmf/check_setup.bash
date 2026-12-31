@@ -5,8 +5,8 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 # bash check_setup.bash full로 전체 모의 환경을 확인합니다. 인자를 생략해도 full입니다.
 mode="${1:-full}"
 case "$mode" in
-  replay|mock|web|gazebo|full|nav2|pi) ;;
-  *) echo '사용법: bash check_setup.bash [replay|mock|web|gazebo|full|nav2|pi]' >&2; exit 2 ;;
+  replay|mock|web|gazebo|full|nav2|pi|pi-base) ;;
+  *) echo '사용법: bash check_setup.bash [replay|mock|web|gazebo|full|nav2|pi|pi-base]' >&2; exit 2 ;;
 esac
 
 failed=0
@@ -29,7 +29,7 @@ if [[ "$mode" == replay ]]; then
 else
   source ./env.bash
   check 'ROS 2 실행 도구' ros2 pkg prefix ros2launch
-  if [[ "$mode" != pi ]]; then
+  if [[ "$mode" != pi && "$mode" != pi-base ]]; then
     check 'Open-RMF Python 모듈' python3 -c 'import fleet, task'
     for executable in rmf_traffic_ros2/rmf_traffic_schedule rmf_traffic_ros2/rmf_traffic_blockade \
                       rmf_task_ros2/rmf_task_dispatcher rmf_fleet_adapter/mutex_group_supervisor; do
@@ -54,17 +54,40 @@ if [[ "$mode" == web || "$mode" == full ]]; then
   check 'Compose의 --wait 지원' bash -c 'docker compose up --help | grep -q -- --wait'
 fi
 # 실기체 실습에서는 노트북에서 nav2, 각 라즈베리파이에서 pi로 필요한 패키지를 확인합니다.
-if [[ "$mode" == nav2 || "$mode" == pi ]]; then
+if [[ "$mode" == nav2 || "$mode" == pi || "$mode" == pi-base ]]; then
   check 'Waffle 워크스페이스' ros2 pkg prefix turtlebot3_manipulation_bringup
-  check '기체 이름 설정 모듈' python3 -c 'from waffle_identity import DOMAINS, RMF_DOMAIN'
+  check '기체 이름 설정 모듈' python3 -c 'from waffle_identity import DOMAINS, RMF_DOMAIN, check_ports, team_domains'
   if [[ "$mode" == nav2 ]]; then
     check 'Nav2와 TF Python 모듈' python3 -c 'import nav2_robot'
     check 'Nav2 실행 패키지' ros2 pkg prefix nav2_bringup
     check 'RViz' ros2 pkg prefix rviz2
   else
-    check '하드웨어 드라이버' ros2 pkg prefix turtlebot3_manipulation_hardware
+    # 기본 설치 검사는 장치 없이 수행합니다. 센서와 주행 가능 여부는 현장 확인이 필요합니다.
+    for item in cartographer_ros/cartographer_occupancy_grid_node \
+                turtlebot3_manipulation_cartographer/online_node nav2_controller/controller_server \
+                nav2_planner/planner_server nav2_amcl/amcl nav2_bt_navigator/bt_navigator \
+                nav2_map_server/map_saver_cli coin_d4_driver/single_coin_d4_node; do
+      pkg="${item%/*}"
+      prefix="$(ros2 pkg prefix "$pkg" 2>/dev/null || true)"
+      check "$item" test -x "$prefix/lib/$item"
+    done
+    for pkg in nav2_bringup nav2_mppi_controller nav2_collision_monitor nav2_velocity_smoother; do
+      check "$pkg" ros2 pkg prefix "$pkg"
+    done
+    check 'Nav2 파라미터와 차체 형상' python3 ../../tools/check_navigation.py
+    if [[ "$mode" == pi-base ]]; then
+      prefix="$(ros2 pkg prefix turtlebot3_node 2>/dev/null || true)"
+      check '기본 Waffle Pi 드라이버' test -x "$prefix/lib/turtlebot3_node/turtlebot3_ros"
+      check '기본 드라이버 라이브러리 로드' "$prefix/lib/turtlebot3_node/turtlebot3_ros" -h
+      check '기본 기체 브링업' ros2 launch turtlebot3_manipulation_bringup base.launch.py --show-args
+      prefix="$(ros2 pkg prefix turtlebot3_manipulation_bringup 2>/dev/null || true)"
+      check '바퀴 명령 만료 처리' test -x "$prefix/lib/turtlebot3_manipulation_bringup/base_cmd_timeout"
+    else
+      check '팔 장착형 브링업' ros2 launch turtlebot3_manipulation_bringup robot.launch.py --show-args
+      check '하드웨어 드라이버' ros2 pkg prefix turtlebot3_manipulation_hardware
+      check 'D435 드라이버' ros2 pkg prefix realsense2_camera
+    fi
     check 'LDS 드라이버' ros2 pkg prefix coin_d4_driver
-    check 'D435 드라이버' ros2 pkg prefix realsense2_camera
   fi
 fi
 if [[ "$mode" == replay || "$mode" == gazebo || "$mode" == full ]]; then

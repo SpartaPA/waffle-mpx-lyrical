@@ -1,5 +1,7 @@
 # 설치와 첫 실행
 
+**실기체와 Open-RMF**는 1절까지 마친 뒤 [기체별 자동 설치와 실행 순서](real_robots.md)로 이동하세요. 2절은 전체 개발 환경을 직접 빌드하는 방법입니다. 노트북 관제 전용 설치에는 2절이 필요 없습니다.
+
 **19강 Open-RMF**는 [19강 설치 가이드](../lessons/19-open-rmf/INSTALL.md)를 따릅니다. 모의 주행과 Gazebo는 아래 워크스페이스 빌드 없이 진행할 수 있습니다.
 
 로봇 없이 실습하려면 제어 PC에서 1–3절을 따라 하세요. 실제 로봇을 쓸 때는 Pi에서도 워크스페이스를 빌드하고 4절로 진행합니다. Isaac 학습 실습은 NVIDIA GPU PC에서 5–6절을 추가로 실행합니다.
@@ -23,7 +25,7 @@ echo "$ROS_DISTRO"
 
 ## 2. 클론과 빌드
 
-아래는 새 워크스페이스 기준입니다. 저장소 루트에 ROS 패키지들이 있으므로 `src` 자체를 클론 대상으로 사용합니다. `git clone` 기본값처럼 `~/waffle-mpx-lyrical`에 받으면 `rosdep install`에서 `given path 'src' does not exist` 오류가 나므로, 이미 다른 곳에 클론했다면 `mv ~/waffle-mpx-lyrical ~/waffle_mpx/src`로 옮긴 뒤 진행하세요.
+아래는 새 워크스페이스 기준입니다. 저장소 루트에 ROS 패키지들이 있으므로 `src` 자체를 클론 대상으로 사용합니다. 기존 폴더에 개인 작업이나 설치 결과가 있으면 이동하거나 덮어쓰지 말고 별도의 워크스페이스에 받습니다.
 
 ```bash
 mkdir -p ~/waffle_mpx
@@ -122,6 +124,8 @@ ros2 launch turtlebot3_manipulation_moveit_config move_group.launch.py
 컨트롤러가 `active`인지 확인한 뒤 RViz의 **MotionPlanning → arm → Plan & Execute**로 관절 상태 변화를 확인합니다. [텔레옵 키, 지도 작성, 지도 저장, Nav2 실행 순서](../README.md#주행과-조작)
 
 ## 4. 실물 전환
+
+아래 예시는 팔과 D435 장착형 한 대의 센서 확인용입니다. 다중 기체와 기본형은 [Pi·노트북별 실행 가이드](real_robots.md)를 사용하세요.
 
 1. [D435 조립 도면](../design/README.md)과 OpenCR manipulation 펌웨어를 확인합니다. 초기 자세로 움직일 수 있으므로 팔 주변을 비웁니다.
 2. Pi에서 `sudo usermod -aG dialout "$USER"` 후 다시 로그인합니다. `ls -l /dev/serial/by-id/ /dev/serial/by-path/`로 OpenCR와 LDS 포트를 구별하고 D435는 USB 3에 연결합니다.

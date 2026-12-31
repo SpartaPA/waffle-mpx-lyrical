@@ -2,6 +2,7 @@
 from contextlib import ExitStack, redirect_stderr
 from io import StringIO
 import os
+import pty
 from pathlib import Path
 from runpy import run_path
 from tempfile import TemporaryDirectory
@@ -13,7 +14,7 @@ from launch import LaunchContext
 import yaml
 
 import fleet
-from waffle_identity import check_publisher, configure_robot, DOMAINS
+from waffle_identity import check_publisher, configure_robot, DOMAINS, RMF_DOMAIN, team_domains
 
 
 # 환경을 불러온 뒤 python3 -m unittest -v test_identity로 검사합니다. 기체를 띄우지 않고 입력 조합을 검증합니다.
@@ -31,16 +32,66 @@ class IdentityTest(unittest.TestCase):
     def test_bringup_and_navigation(self):
         for i in range(1, 5):
             name = f'waffle{i}'
-            expected = (name, str(50 + i))
+            expected = (name, str(DOMAINS[name]))
             self.assertEqual(self.configured(name), expected)
             self.assertEqual(self.configured(WAFFLE_NAME=name), expected)
         self.assertEqual(self.configured(ROS_DOMAIN_ID='42'), ('', '42'))
+
+    def test_six_teams_have_distinct_domains(self):
+        seen = set()
+        for i, first in enumerate((51, 35, 39, 43, 47, 55), start=1):
+            rmf, robots = team_domains(str(i))
+            self.assertEqual(rmf, 28 + i)
+            self.assertEqual(list(robots.values()), list(range(first, first+4)))
+            seen.update([rmf, *robots.values()])
+        self.assertEqual(len(seen), 30)
+        self.assertTrue(seen.isdisjoint([19, *range(61, 67), *range(81, 85)]))
+
+    def test_team_range(self):
+        for invalid in ('0', '7', '', '01', 'two'):
+            with self.assertRaises(ValueError):
+                team_domains(invalid)
+
+    def test_basic_driver_launch(self):
+        bringup = Path(__file__).resolve().parents[2] / 'turtlebot3_manipulation_bringup'
+        start = run_path(str(bringup / 'launch/base.launch.py'))['start']
+        with patch.dict(os.environ, WAFFLE_NAME='waffle1', ROS_DOMAIN_ID=str(DOMAINS['waffle1'])):
+            context = LaunchContext()
+            context.launch_configurations.update(robot_name='', lidar_port='/unused', opencr_port='/unused')
+            from launch_ros.actions import Node
+            # launch 설명만 생성하며 시리얼 포트나 모터에 연결하지 않습니다.
+            with self.assertRaisesRegex(ValueError, 'OpenCR'):
+                start(context)
+            # 가상 터미널 두 쌍으로 동일한 포트의 중복 지정도 검사합니다.
+            for key in ('opencr_port', 'lidar_port'):
+                master, slave = pty.openpty()
+                self.addCleanup(os.close, master)
+                self.addCleanup(os.close, slave)
+                context.launch_configurations[key] = os.ttyname(slave)
+            self.assertEqual(sum(isinstance(action, Node) for action in start(context)), 4)
+            context.launch_configurations['lidar_port'] = context.launch_configurations['opencr_port']
+            with self.assertRaisesRegex(ValueError, '서로 달라야'):
+                start(context)
+
+    def test_navigation_configuration(self):
+        root = Path(__file__).resolve().parents[2]
+        check = run_path(str(root / 'tools/check_navigation.py'))['check_nav']
+        path = root / 'turtlebot3_manipulation_bringup/config/nav2.yaml'
+        check(path)
+        with TemporaryDirectory() as temp:
+            broken = Path(temp) / 'bad.yaml'
+            broken.write_text(path.read_text().replace('consider_footprint: true', 'consider_footprint: false'))
+            with self.assertRaises(ValueError):
+                check(broken)
+            broken.write_text('amcl: {}')
+            with self.assertRaises(ValueError):
+                check(broken)
 
     def test_conflicts(self):
         with self.assertRaises(ValueError):
             self.configured('waffle1', WAFFLE_NAME='waffle2')
         with self.assertRaises(ValueError):
-            self.configured('waffle1', ROS_DOMAIN_ID='52')
+            self.configured('waffle1', ROS_DOMAIN_ID=str(DOMAINS['waffle2']))
         with self.assertRaises(ValueError):
             self.configured(WAFFLE_NAME='waffle5')
 
@@ -80,7 +131,7 @@ class IdentityTest(unittest.TestCase):
                 check_publisher('waffle3', writers)
 
     def parse(self, *args):
-        with patch('sys.argv', ['fleet.py', *args]), patch.dict(os.environ, {'ROS_DOMAIN_ID': '29'}):
+        with patch('sys.argv', ['fleet.py', *args]), patch.dict(os.environ, {'ROS_DOMAIN_ID': str(RMF_DOMAIN)}):
             os.environ.pop('WAFFLE_NAME', None)
             return fleet.options()
 
@@ -94,8 +145,8 @@ class IdentityTest(unittest.TestCase):
             drive = stack.enter_context(patch.object(nav2_robot, 'Nav2Robot'))
             preflight = stack.enter_context(patch.object(fleet, 'preflight'))
             fleet.run(args, stack)
-            drive.assert_any_call('waffle4', 54, verify_identity=True)
-            drive.assert_any_call('waffle2', 52, verify_identity=True)
+            drive.assert_any_call('waffle4', DOMAINS['waffle4'], verify_identity=True)
+            drive.assert_any_call('waffle2', DOMAINS['waffle2'], verify_identity=True)
             homes = fleet.load_homes(fleet.GRAPH)
             self.assertEqual(preflight.call_args.args[1:], ([homes[3], homes[1]], False))
         self.assertEqual(self.parse().names, ['waffle1', 'waffle2'])

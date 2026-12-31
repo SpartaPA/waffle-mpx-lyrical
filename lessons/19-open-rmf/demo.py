@@ -73,10 +73,16 @@ def main():
             cleanup.callback(shutdown, process)
             return process
 
-        # 이미 실행 중인 실습 웹이 있으면 중복 실행을 막습니다. 기존 A의 상태와 http://localhost:3019/ 를 확인하세요.
+        # 종료된 컨테이너는 up에서 재사용합니다. 실행 중인 웹만 중복 기동을 막습니다. 기존 A의 상태와 http://localhost:3019/ 를 확인하세요.
         if args.web:
-            if subprocess.check_output(COMPOSE + ['ps', '--all', '--quiet']).strip():
+            if subprocess.check_output(COMPOSE + ['ps', '--quiet']).strip():
                 parser.error('실습 웹이 이미 실행 중입니다. 기존 화면을 이용하거나 먼저 종료하세요.')
+            # 다른 앱이 같은 포트를 사용하는 경우 기존 프로세스는 건드리지 않습니다.
+            import socket
+            for port in (3019, 3000, 8000):
+                with socket.socket() as probe:
+                    if probe.connect_ex(('127.0.0.1', port)) == 0:
+                        parser.error(f'localhost:{port} 사용 중. 기존 프로그램을 확인하세요.')
             cleanup.callback(subprocess.run, COMPOSE + ['down'])
             subprocess.run(COMPOSE + ['up', '-d', '--wait'], check=True)
             print('Open-RMF Web   http://localhost:3000/robots', flush=True)

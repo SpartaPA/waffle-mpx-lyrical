@@ -20,6 +20,8 @@ TurtleBot3 Waffle Pi에 OpenMANIPULATOR-X, LDS-03(COIN-D4), 전방 RealSense D43
 
 ## 설치와 실습 순서
 
+**[실기체 3대 설치부터 터미널별 연결 확인까지](docs/real_robots.md)** · 각 Pi에서 브링업과 Cartographer 또는 Nav2를 실행합니다. 노트북은 관제와 RViz2를 담당합니다. 아래 전체 패키지 설치는 조작·시뮬레이션 개발 환경용입니다.
+
 1. [장치별 설치와 첫 실행](docs/install.md)에서 저장소를 클론하고 ROS 패키지 8개를 빌드합니다. 먼저 mock에서 팔을 움직여 제어 구성을 확인할 수 있습니다.
 2. [패키지 목록](docs/packages.md)에서 동봉한 ROS 패키지, 외부 의존성, GPU 선택 패키지 42개와 Python 환경을 확인합니다.
 3. [배포 체크포인트로 색상 집기 평가](docs/install.md#6-배포-체크포인트로-색상-집기-평가)를 실행하면 같은 배치에서 빨강·파랑 지시를 번갈아 시험합니다. Isaac Sim 6.1에서 미학습 위치 8회 모두 목표에 놓았고, 실물 조립·파지 성능은 별도 검증 대상입니다.
@@ -62,48 +64,34 @@ ros2 launch turtlebot3_manipulation_moveit_config move_group.launch.py project3_
 
 ## 배치와 설치
 
-| 장치 | 환경 | 실행 기능 |
-|---|---|---|
-| Raspberry Pi | Ubuntu Server **26.04 LTS arm64**, ROS 2 Lyrical | OpenCR, 바퀴·팔·그리퍼 제어, LDS-03, USB 3 D435, 로봇 TF |
-| 제어 PC | ROS 2 Lyrical | 키보드 텔레옵, Cartographer, Nav2, MoveIt 2, RViz |
-| NVIDIA GPU PC | Isaac Sim **6.1.0**, Python 3.12와 호환되는 Lyrical 환경 | 시뮬레이션과 Isaac ROS 5 영상 처리 |
-| Isaac Lab 환경 | Isaac Lab 3.0 | Waffle USD를 articulation으로 불러와 Newton MJWarp로 제어 |
-
-Pi 이미지를 굽고 SSH와 네트워크를 구성한 뒤 Ubuntu 공식 ROS 저장소를 등록합니다. 로봇의 Pi 기종은 지정되지 않아 64비트 Ubuntu Server 26.04가 지원하는 보드를 전제로 했습니다. GPU PC 검증 환경은 Ubuntu 24.04의 NVIDIA Lyrical 배포 패키지입니다. [Lyrical 지원 플랫폼](https://docs.ros.org/en/lyrical/Get-Started/Installation.html) · [Ubuntu용 ROS 패키지 설치](https://docs.ros.org/en/lyrical/Get-Started/Installation/Ubuntu-Install-Debs.html)
-
-Pi와 제어 PC에서 이 저장소를 `~/waffle_mpx/src`에 클론하고 `~/waffle_mpx`에서 빌드합니다. 저장소 루트가 곧 colcon의 `src` 디렉터리이므로, 다른 위치(예: `~/waffle-mpx-lyrical`)에 클론하면 `rosdep install`에서 `given path 'src' does not exist` 오류가 납니다. 이미 다른 곳에 클론했다면 `mv ~/waffle-mpx-lyrical ~/waffle_mpx/src`로 옮긴 뒤 진행하세요.
+[ROS 2 및 개발 도구 설치](docs/install.md#1-운영체제와-ros-설치) 후 새 환경에서는 다음과 같이 받습니다. 이미 작업 중이면 [기존 설치 갱신과 기체별 실행 순서](docs/real_robots.md)를 먼저 확인하세요.
 
 ```bash
-sudo apt update
-sudo apt install git ros-lyrical-ros-base ros-dev-tools
-source /opt/ros/lyrical/setup.bash
 mkdir -p ~/waffle_mpx
-[ -d ~/waffle_mpx/src/.git ] || git clone --single-branch --branch feature/lesson19-open-rmf https://github.com/SpartaPA/waffle-mpx-lyrical.git ~/waffle_mpx/src
+git clone --single-branch --branch feature/lesson19-open-rmf https://github.com/SpartaPA/waffle-mpx-lyrical.git ~/waffle_mpx/src
 cd ~/waffle_mpx
-if [ ! -f /etc/ros/rosdep/sources.list.d/20-default.list ]; then sudo rosdep init; fi
-rosdep update
-rosdep install --from-paths src --ignore-src --rosdistro lyrical -y
-colcon build --symlink-install --parallel-workers 2 --cmake-args -DBUILD_TESTING=OFF
-source src/tools/lyrical_env.bash
 ```
 
-제어 PC에서 RViz와 MoveIt 시각화를 사용합니다. 이 저장소에는 LDS-03 드라이버, DYNAMIXEL SDK ROS 패키지, Isaac 토픽 하드웨어 플러그인이 포함돼 있습니다. GPU용 `isaac_ros_image_proc`는 Isaac ROS 5가 설치된 GPU PC에 필요합니다. 현재 PC에서는 시스템 관리자 권한 없이 설치한 Cartographer 의존성을 `~/waffle_mpx/.cartographer`에 두었습니다. **새 터미널마다** 아래 환경 파일을 읽으면 해당 라이브러리와 워크스페이스를 함께 찾습니다.
+각 장치에서 해당하는 **한 줄만** 실행합니다. Pi에서는 Cartographer 패키지의 설치 후보가 없으면 고정 버전으로 소스 빌드합니다.
 
-```bash
-source ~/waffle_mpx/src/tools/lyrical_env.bash
-export ROS_DOMAIN_ID=42
-```
+| 장치 | 명령 |
+|---|---|
+| 팔 장착 Pi | `bash src/tools/install_waffle.bash pi` |
+| 기본 Waffle Pi | `bash src/tools/install_waffle.bash pi-base` |
+| 관제 노트북 | `bash src/tools/install_waffle.bash laptop` |
 
-Pi와 제어 PC는 같은 도메인 번호와 DDS 통신이 가능한 네트워크를 사용합니다. 실물과 시뮬레이션을 동시에 켜면 각각 다른 도메인 번호를 사용합니다. 시뮬레이터·해당 제어 노드는 같은 번호여야 합니다.
+실기체는 [팀 번호와 기체 이름](docs/real_robots.md#2-팀-번호와-기체-이름)을 먼저 선택합니다. 별도 GPU 개발 환경은 [설치 가이드](docs/install.md)에서 준비합니다.
 
 ## 실물 기동과 펌웨어
 
 OpenCR은 USB 시리얼, LDS-03은 USB2LDS, D435는 Pi의 USB 3 포트에 연결합니다. 시리얼 권한은 `sudo usermod -aG dialout "$USER"` 후 다시 로그인해 적용합니다. 장치 경로는 `ls -l /dev/serial/by-id /dev/serial/by-path`로 확인합니다. D435의 USB 권한과 USB 3 연결은 librealsense 도구 `rs-enumerate-devices`로 확인할 수 있습니다.
 
-OpenCR에는 **ROS 2용 turtlebot3_manipulation.opencr**이 필요합니다. 드라이버는 OpenCR ID 200에서 바퀴와 매니퓰레이터 연결 상태를 확인하고 기존 제어 테이블로 명령합니다. 두 USB 센서는 Pi가 읽으므로 이 구성에는 별도 펌웨어 소스 수정이 필요하지 않습니다. 기본 Waffle 펌웨어가 설치된 보드는 아래 공식 매뉴얼의 ROS 2 절에 따라 manipulation 이미지를 먼저 올립니다. 업데이트 후 팔이 초기 자세로 움직일 수 있습니다. [ROBOTIS 조립 및 OpenCR 업데이트 절차](https://emanual.robotis.com/docs/en/platform/turtlebot3/manipulation/) · [LDS-03 사양](https://emanual.robotis.com/docs/en/platform/turtlebot3/appendix_lds_03/)
+아래는 **팔 장착형 전용**입니다. 기본형은 [기본 Waffle Pi 기동](docs/real_robots.md#3-각-pi에서-브링업)을 따르세요. 팔 장착형 OpenCR에는 **ROS 2용 turtlebot3_manipulation.opencr**이 필요합니다. 드라이버는 OpenCR ID 200에서 바퀴와 매니퓰레이터 연결 상태를 확인하고 기존 제어 테이블로 명령합니다. 두 USB 센서는 Pi가 읽으므로 이 구성에는 별도 펌웨어 소스 수정이 필요하지 않습니다. 팔 장착형에 기본 펌웨어가 설치된 경우에만 아래 공식 매뉴얼의 ROS 2 절에 따라 manipulation 이미지를 먼저 올립니다. 업데이트 후 팔이 초기 자세로 움직일 수 있습니다. [ROBOTIS 조립 및 OpenCR 업데이트 절차](https://emanual.robotis.com/docs/en/platform/turtlebot3/manipulation/) · [LDS-03 사양](https://emanual.robotis.com/docs/en/platform/turtlebot3/appendix_lds_03/)
 
 ```bash
-# Pi에서 실행
+# 1팀 1호기 Pi 예시. 각 팀과 기체에 맞춰 선택
+export WAFFLE_TEAM=1
+source ~/waffle_mpx/src/tools/waffle_env.bash waffle1 &&
 ros2 launch turtlebot3_manipulation_bringup robot.launch.py mode:=hardware \
   opencr_port:=/dev/ttyACM0 lidar_port:=/dev/ttyUSB0
 ```
@@ -118,14 +106,14 @@ ros2 launch turtlebot3_manipulation_bringup robot.launch.py mode:=hardware \
 |---|---|
 | 키보드 텔레옵 | `ros2 run turtlebot3_manipulation_bringup teleop` |
 | MoveIt 경로 계획·실행과 RViz | `ros2 launch turtlebot3_manipulation_moveit_config move_group.launch.py` |
-| Cartographer 지도 작성 | `ros2 launch turtlebot3_manipulation_cartographer cartographer.launch.py start_rviz:=true` |
+| Cartographer 지도 작성 | `ros2 launch turtlebot3_manipulation_cartographer cartographer.launch.py start_rviz:=false` |
 | 지도 저장 | `ros2 run nav2_map_server map_saver_cli -f "$HOME/waffle_map"` |
-| 저장된 지도로 Nav2 시작 | `ros2 launch turtlebot3_manipulation_bringup navigation.launch.py map:="$HOME/waffle_map.yaml"` |
+| 저장된 지도로 Nav2 시작 | `python3 ~/waffle_mpx/src/tools/nav2_session.py "$HOME/waffle_map.yaml"` |
 | NVIDIA GPU에서 컬러→흑백 변환 | `ros2 launch turtlebot3_manipulation_bringup isaac_ros.launch.py` |
 
 텔레옵은 W/S로 전후진, A/D로 회전합니다. 스페이스로 정지합니다. 1–4로 팔 관절, 5로 그리퍼를 선택한 뒤 +/−로 움직입니다. 바퀴 명령 타임아웃은 0.5초입니다. 팔은 현재 관절 피드백을 기준으로 한 스텝씩 이동합니다. MoveIt RViz에서는 arm 또는 gripper 그룹을 선택하고 **Plan & Execute**를 누릅니다.
 
-매핑 종료 후 Cartographer를 끄고 Nav2를 시작합니다. RViz에 `nav2_bringup/rviz/nav2_default_view.rviz`를 열고 **2D Pose Estimate**로 현재 위치를 지정한 뒤 **Nav2 Goal**을 보냅니다. Nav2 footprint는 팔을 접고 주행하는 조건입니다. 팔을 뻗은 채 이동하려면 그 자세의 점유 영역을 costmap footprint에 반영해야 합니다.
+실물은 해당 Pi에서 매핑 종료 후 Cartographer를 끄고 Nav2를 시작합니다. 노트북의 RViz에 `nav2_bringup/rviz/nav2_default_view.rviz`를 열고 **2D Pose Estimate**로 현재 위치를 지정한 뒤 **Nav2 Goal**을 보냅니다. Nav2 footprint는 팔을 접고 주행하는 조건입니다. 팔을 뻗은 채 이동하려면 그 자세의 점유 영역을 costmap footprint에 반영해야 합니다.
 
 ## Isaac Sim 6.1과 Isaac Lab
 

@@ -1,10 +1,18 @@
 """Shared identity rules for the four physical Waffles in lesson 19."""
 
-# 실물용 이름표입니다. 딕셔너리 컴프리헨션으로 waffle1~4를 51~54에 연결합니다.
-# 같은 네트워크에서 이 번호를 쓰는 실물 세트가 중복되지 않는지 확인하세요. 경기장 시뮬레이션은 81~84를 씁니다.
-DOMAINS = {f'waffle{i}': 50 + i for i in range(1, 5)}
-# 실물 관제 노드는 한 곳에 모입니다. 로봇마다 이 값으로 바꾸면 개별 기체를 구분할 수 없습니다.
-RMF_DOMAIN = 29
+import os
+
+
+def team_domains(team):
+    # 실물 6팀에 관제 1개와 로봇 4개씩 할당. 기존 1팀 번호와 가상 실습 61~66, 81~84는 유지.
+    starts = {'1': 51, '2': 35, '3': 39, '4': 43, '5': 47, '6': 55}
+    if team not in starts:
+        raise ValueError('WAFFLE_TEAM must be 1..6')
+    first = starts[team]
+    return 28 + int(team), {f'waffle{i+1}': first + i for i in range(4)}
+
+
+RMF_DOMAIN, DOMAINS = team_domains(os.environ.get('WAFFLE_TEAM', '1'))
 
 
 # 예를 들어 waffle2가 보낼 /robot_description의 노드 이름은 waffle2_state_publisher입니다.
@@ -57,3 +65,14 @@ def configure_robot(context):
         SetEnvironmentVariable('ROS_DOMAIN_ID', domain),
         LogInfo(msg=f'[Waffle] {name}  ROS_DOMAIN_ID={domain}'),
     ]
+
+
+def check_ports(opencr, lidar):
+    """실기체에서만 사용. 포트를 열기 전에 경로, 접근 권한, 별칭 중복을 확인합니다."""
+    from pathlib import Path
+
+    for device, path in (('OpenCR', opencr), ('LDS-03', lidar)):
+        if not Path(path).is_char_device() or not os.access(path, os.R_OK | os.W_OK):
+            raise ValueError(f'{device} 포트 {path} 확인 필요. /dev/serial/by-id와 dialout 권한을 확인하세요.')
+    if os.path.samefile(opencr, lidar):
+        raise ValueError('OpenCR과 LDS-03 포트는 서로 달라야 합니다.')

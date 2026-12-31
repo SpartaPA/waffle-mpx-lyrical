@@ -1,12 +1,12 @@
 # 20강 · 실기체 Waffle 네 대에 같은 과제 연결하기
 
-**실행 위치**　각 Pi는 자기 로봇을 브링업합니다. 관제 노트북 한 대에서 로봇별 Nav2 네 세트와 Open-RMF를 실행합니다. [실습 순서와 장치별 역할](PRACTICE.md)을 먼저 확인하세요.
+**실행 위치**　각 Pi에서 브링업과 Nav2 한 세트를 실행합니다. 관제 노트북에서 Open-RMF와 RViz2를 실행합니다. [실습 순서와 장치별 역할](PRACTICE.md)을 먼저 확인하세요.
 
 [Gazebo 실습](README.md)에서 두 회차를 먼저 확인합니다. 이 문서는 실물 준비용입니다. 네 도메인의 설정 생성과 소프트웨어 검사를 마쳤으며, **현장 로봇 주행은 검증 전**입니다. 주행 중에는 사람이 즉시 정지시킬 수 있도록 하고, 로봇의 팔을 접고 주변을 비우세요. 같은 네트워크에서 여러 팀이 같은 도메인 번호를 쓰면 섞이므로 팀별로 격리한 네트워크에서 사용합니다.
 
 ## 1. 준비와 번호
 
-[실물 장비 설치](../19-open-rmf/INSTALL.md#7-실물-장비)와 [기체별 번호 설정](../19-open-rmf/NAV2.md)을 마칩니다. 각 Pi와 관제 PC에서 같은 브랜치를 사용합니다. 번호 모듈을 찾지 못하면 해당 장치의 워크스페이스에서 `colcon build --symlink-install --packages-select turtlebot3_manipulation_bringup`으로 다시 빌드하고 새 터미널을 여세요.
+[장치별 설치·기체별 터미널 가이드](../../docs/real_robots.md)에서 각 장치를 준비합니다. 아래 표와 명령은 1팀 예시입니다. 다른 팀은 각 셸에서 `export WAFFLE_TEAM=1`의 숫자를 팀 번호로 변경합니다.
 
 | 기체 | 실물 도메인 | H 출발 위치 (x, y) m | 전방 | 지정 배정 목적지 (x, y) m |
 |---|---:|---|---|---|
@@ -21,37 +21,25 @@
 
 ## 2. Pi 네 대에서 각각 브링업
 
-각 Pi에서 자기 번호로 바꿔 한 번 실행합니다. 포트는 장비에 맞춥니다.
+[Pi P1과 P3](../../docs/real_robots.md#3-각-pi에서-브링업)에서 브링업과 센서 점검을 마칩니다. 한 대씩 시작합니다.
 
-```bash
-source ~/waffle_mpx/src/tools/waffle_env.bash waffle1 &&
-ros2 launch turtlebot3_manipulation_bringup robot.launch.py mode:=hardware robot_name:="$WAFFLE_NAME" \
-  opencr_port:=/dev/ttyACM0 lidar_port:=/dev/ttyUSB0
-```
+## 3. 각 Pi에서 Nav2 시작 후 노트북에서 RViz2 확인
 
-## 3. 관제 PC에서 Nav2 네 개와 RViz
-
-먼저 네 설정만 점검합니다. 이 명령은 주행 요청을 보내지 않습니다.
+**해당 기체의 Pi P2**에서 아래 `waffle1`을 해당 호기로 바꿉니다. 기본 Nav2와 Cartographer는 먼저 종료합니다. `--check`는 설정 생성만 확인합니다. 성공하면 마지막 명령으로 같은 Pi에서 Nav2를 켭니다.
 
 ```bash
 cd ~/waffle_mpx/src/lessons/20-task-allocation
-for n in 1 2 3 4; do bash real_nav2.bash "waffle$n" --check || break; done
-```
-
-아래 명령은 **별도 터미널 네 개에서 각자 한 줄씩** 실행합니다. 처음에는 1호기만 시작하고 위치와 단독 경로를 확인한 뒤 나머지를 추가합니다.
-
-```bash
-bash ~/waffle_mpx/src/lessons/20-task-allocation/real_nav2.bash waffle1
-bash ~/waffle_mpx/src/lessons/20-task-allocation/real_nav2.bash waffle2
-bash ~/waffle_mpx/src/lessons/20-task-allocation/real_nav2.bash waffle3
-bash ~/waffle_mpx/src/lessons/20-task-allocation/real_nav2.bash waffle4
+export WAFFLE_TEAM=1
+bash real_nav2.bash waffle1 --check &&
+bash real_nav2.bash waffle1
 ```
 
 [실물 실행기](real_nav2.bash)는 실제 라이다·AMCL과 기존 충돌 감시 설정을 사용합니다. 20강 경기장의 짧은 구간을 위해 직진 명령 상한 0.12 m/s, 회전 명령 상한 0.55 rad/s, 위치 허용 오차 0.045 m를 초기 설정으로 적용합니다. 실제 정지 능력과 도착 정확도는 현장에서 측정해야 합니다.
 
-RViz는 별도 창에서 한 대씩 확인할 수 있습니다. 기체 번호를 바꿀 때마다 이전 RViz를 닫고 해당 기체 환경을 다시 불러오세요.
+노트북에서 RViz는 별도 창에서 한 대씩 확인할 수 있습니다. 기체 번호를 바꿀 때마다 이전 RViz를 닫고 해당 기체 환경을 다시 불러오세요.
 
 ```bash
+export WAFFLE_TEAM=1
 source ~/waffle_mpx/src/tools/waffle_env.bash waffle1 &&
 rviz2 -d "$(ros2 pkg prefix --share nav2_bringup)/rviz/nav2_default_view.rviz"
 ```
@@ -60,10 +48,11 @@ Fixed Frame을 `map`으로 두고 **2D Pose Estimate**로 실물 위치를 찍�
 
 ## 4. 관제 연결과 현장 검사
 
-시뮬레이터는 먼저 종료합니다. 관제 PC의 새 터미널 A·B·C 모두 다음 두 줄로 관제 도메인 29를 설정합니다.
+시뮬레이터는 먼저 종료합니다. 관제 PC의 새 터미널 A·B·C 모두 다음 명령으로 팀 관제 도메인을 설정합니다.
 
 ```bash
 cd ~/waffle_mpx/src/lessons/19-open-rmf
+export WAFFLE_TEAM=1
 source ../../tools/waffle_env.bash rmf
 ```
 

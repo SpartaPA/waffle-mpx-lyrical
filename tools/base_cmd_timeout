@@ -1,0 +1,55 @@
+#!/usr/bin/python3
+"""팔 없는 기체의 로컬 바퀴 명령 만료 처리. 관제 통신·편대 상태는 다루지 않습니다."""
+import math
+import time
+
+from geometry_msgs.msg import TwistStamped
+import rclpy
+from rclpy.node import Node
+
+
+class WheelInput(Node):
+    def __init__(self):
+        super().__init__('base_cmd_timeout')
+        self.output = self.create_publisher(TwistStamped, 'base/cmd_vel', 1)
+        self.deadline = 0.
+        self.create_subscription(TwistStamped, 'cmd_vel', self.receive, 1)
+        self.create_timer(.025, self.expire)
+
+    def receive(self, msg):
+        now = self.get_clock().now()
+        age = (now.nanoseconds - msg.header.stamp.sec * 10**9 - msg.header.stamp.nanosec) / 1e9
+        v, w = msg.twist.linear.x, msg.twist.angular.z
+        if not (-.1 <= age < .5 and math.isfinite(v) and math.isfinite(w)):
+            self.deadline = 0.
+            self.expire()
+            return
+        # 수업용 바퀴 설정과 같은 상한. TTL은 발행 시각과 로컬 수신 시각 중 더 짧은 쪽.
+        self.deadline = time.monotonic() + .5 - max(age, 0.)
+        out = TwistStamped()
+        out.header = msg.header
+        out.twist.linear.x = min(.26, max(-.26, v))
+        out.twist.angular.z = min(1.82, max(-1.82, w))
+        self.output.publish(out)
+
+    def expire(self):
+        if time.monotonic() >= self.deadline:
+            stop = TwistStamped()
+            stop.header.stamp = self.get_clock().now().to_msg()
+            self.output.publish(stop)
+
+
+def main():
+    rclpy.init()
+    node = WheelInput()
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()
+
+
+if __name__ == '__main__':
+    main()

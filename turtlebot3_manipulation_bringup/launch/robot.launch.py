@@ -9,7 +9,7 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
-from waffle_identity import configure_robot, publisher_name, robot_argument
+from waffle_identity import check_ports, configure_robot, publisher_name, robot_argument
 
 
 def camera_options(config_dir, mode, project3, stereo, wrist_near):
@@ -41,8 +41,12 @@ def start(context):
     mode = arg('mode')
     # hardware 모드일 때만 WAFFLE_NAME과 robot_name을 검사하고 도메인 설정 동작을 준비합니다.
     name, setup = configure_robot(context) if mode == 'hardware' else ('', [])
+    if mode == 'hardware':
+        check_ports(arg('opencr_port'), arg('lidar_port'))
     config_dir = Path(share('turtlebot3_manipulation_bringup')) / 'config'
     camera = camera_options(config_dir, mode, arg('project3_cameras'), arg('stereo'), arg('wrist_near'))
+    if arg('camera') == 'false' and any(arg(k).lower() == 'true' for k in ('stereo', 'project3_cameras', 'wrist_near')):
+        raise ValueError('Camera options require camera:=true')
     simulated = mode == 'isaac'
     description = Path(share('turtlebot3_manipulation_description'))
     # xacro 인자로 선택한 하드웨어와 센서 구성을 모델 설명에 반영합니다.
@@ -65,17 +69,18 @@ def start(context):
              parameters=[clock, {'robot_description': ParameterValue(model, value_type=str)}]),
         Node(package='controller_manager', executable='ros2_control_node', parameters=[clock, config]),
     ]
-    # 실물에서만 센서 드라이버를 추가합니다. 20강 경기장의 Nav2는 노트북의 real_nav2.bash에서 따로 켭니다.
+    # 실물에서만 센서 드라이버를 추가합니다. 실기체 주행용 Nav2는 같은 Pi의 별도 터미널에서 켭니다.
     if mode == 'hardware':
         controllers.append('imu_broadcaster')
         nodes.extend([
             Node(package='coin_d4_driver', executable='single_coin_d4_node',
                  parameters=[str(Path(share('coin_d4_driver')) / 'params/single_lidar_node.yaml'),
                              {'port': arg('lidar_port'), 'frame_id': 'base_scan'}]),
-            IncludeLaunchDescription(PythonLaunchDescriptionSource(
-                str(Path(share('realsense2_camera')) / 'launch/rs_launch.py')),
-                launch_arguments=camera.items()),
         ])
+        if arg('camera') == 'true':
+            nodes.append(IncludeLaunchDescription(PythonLaunchDescriptionSource(
+                str(Path(share('realsense2_camera')) / 'launch/rs_launch.py')),
+                launch_arguments=camera.items()))
     # 제어기를 시작하고 속도 명령과 오도메트리 토픽을 같은 도메인의 Nav2가 사용하는 이름에 연결합니다.
     nodes.append(Node(package='controller_manager', executable='spawner',
                       arguments=[*controllers, '--param-file', config, '--activate-as-group', '--switch-timeout', '120',
@@ -88,6 +93,7 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('mode', default_value='hardware', choices=['hardware', 'mock', 'isaac']),
         robot_argument(),
+        DeclareLaunchArgument('camera', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('stereo', default_value='false'),
         DeclareLaunchArgument('opencr_port', default_value='/dev/ttyACM0'),
         DeclareLaunchArgument('lidar_port', default_value='/dev/ttyUSB0'),

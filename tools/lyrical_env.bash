@@ -1,5 +1,9 @@
 # Source in Bash at build time or when opening a ROS terminal.
 source /opt/ros/lyrical/setup.bash
+# 26.04에서 소스 빌드한 Cartographer를 새 터미널에서도 인식합니다.
+if [[ -f "$HOME/carto_ws/install/local_setup.bash" ]]; then
+  source "$HOME/carto_ws/install/local_setup.bash" || return 1
+fi
 _mpx_repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Workspace root: WAFFLE_MPX_WS if set, else the parent of a ~/waffle_mpx/src clone,
 # else the clone itself when colcon was run inside it (e.g. ~/waffle-mpx-lyrical).
@@ -22,5 +26,8 @@ if [[ -f "$_mpx_ws/install/local_setup.bash" ]]; then
   source "$_mpx_ws/install/local_setup.bash"
 else
   echo "lyrical_env: $_mpx_ws/install/local_setup.bash 가 없습니다. 워크스페이스에서 colcon build를 먼저 실행하세요. (저장소는 ~/waffle_mpx/src에 클론)" >&2
+fi
+if [[ -f "$_mpx_ws/.tb3_base/install/local_setup.bash" ]]; then
+  source "$_mpx_ws/.tb3_base/install/local_setup.bash" || return 1
 fi
 unset _mpx_arch _mpx_root _mpx_repo _mpx_ws

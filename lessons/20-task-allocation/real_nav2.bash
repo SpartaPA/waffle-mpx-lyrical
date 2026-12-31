@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One physical robot domain per invocation. No goal or initial pose is sent.
-# 관제 노트북에서 먼저 bash real_nav2.bash waffle1 --check로 설정만 검사합니다.
+# 해당 기체의 Pi에서 먼저 bash real_nav2.bash waffle1 --check로 설정만 검사합니다.
 # 실행할 때는 호기별로 터미널을 따로 열고 마지막 --check를 생략합니다. 각 Pi의 브링업 이름과 맞추세요.
 set -eo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
@@ -9,7 +9,7 @@ if [[ $# -lt 1 || $# -gt 2 || ! "$1" =~ ^waffle[1-4]$ || ( $# == 2 && "$2" != "-
   echo '사용법: bash real_nav2.bash waffle1 [--check]' >&2
   exit 2
 fi
-# source로 현재 셸에 이름과 실물 도메인(51~54)을 불러옵니다. 20강 가상 기체의 81~84와 구별하세요.
+# source로 현재 셸에 이름과 팀별 실물 도메인(1팀 예시 51~54)을 불러옵니다. 20강 가상 기체의 81~84와 구별하세요.
 source ../../tools/waffle_env.bash "$1"
 # 호기별 임시 YAML을 만듭니다. trap은 이 셸이 끝날 때 임시 파일을 정리합니다.
 params=$(mktemp --suffix=.yaml)
@@ -55,7 +55,5 @@ if [[ "${2:-}" == --check ]]; then
     echo '설정 생성 완료. Nav2 실행과 주행 명령 없음.'
     exit 0
 fi
-# 이 명령을 실행한 컴퓨터에서 Nav2가 동작합니다. map:= 과 params_file:= 은 launch 인자입니다.
-ros2 launch nav2_bringup bringup_launch.py map:="$PWD/arena/arena_1216_final.yaml" \
-    params_file:="$params" use_composition:=False use_sim_time:=False \
-    use_keepout_zones:=False use_speed_zones:=False
+# 임시 YAML은 이 셸이 종료될 때 정리됩니다. Ctrl+C는 자식 세션에서 먼저 처리합니다.
+python3 ../../tools/nav2_session.py --arena-params "$params"

@@ -53,8 +53,10 @@ def options():
             parser.error('--names requires --mode nav2 and selects its own domains')
         if len(set(args.names)) != len(args.names):
             parser.error('each robot name must be unique')
-        from waffle_identity import DOMAINS
-        if os.environ.get('WAFFLE_NAME') or int(os.environ.get('ROS_DOMAIN_ID', '0')) in DOMAINS.values():
+        from waffle_identity import DOMAINS, RMF_DOMAIN
+        current = int(os.environ.get('ROS_DOMAIN_ID', '0'))
+        if (os.environ.get('WAFFLE_NAME') or current in DOMAINS.values()
+                or ('WAFFLE_TEAM' in os.environ and current != RMF_DOMAIN)):
             parser.error('use a separate RMF terminal: source ../../tools/waffle_env.bash rmf')
         # 입력 순서대로 이름을 도메인에 매핑합니다. 예를 들어 waffle3만 골라도 waffle3의 도메인을 씁니다.
         args.domains = [DOMAINS[name] for name in args.names]
@@ -72,7 +74,10 @@ def options():
         if args.drop_once and args.drop_once not in args.names:
             parser.error('--drop-once must identify an active robot')
     else:
-        args.domains = args.domains or list(range(51, 51+args.robots))
+        if not args.domains:
+            if int(os.environ.get('WAFFLE_TEAM', '1')) != 1:
+                parser.error('Select this team’s physical robots using --names')
+            args.domains = list(range(51, 51 + args.robots))
         rmf_domain = int(os.environ.get('ROS_DOMAIN_ID', '0'))
         # set은 중복을 하나로 줄입니다. 대수와 개수가 다르거나 관제 도메인이 섞여 있으면 시작하지 않습니다.
         if (len(args.domains) != args.robots or len(set(args.domains)) != args.robots

@@ -9,7 +9,7 @@
 | 모의 주행 + 웹 | 1~3절, 5절 | `bash check_setup.bash web` |
 | Gazebo만 띄우고 터미널로 지시 | 1~4절 | `bash check_setup.bash gazebo` |
 | 저장된 실행 기록 재생 | 1절, [6. 기록 재생](#6-기록-재생) | `bash check_setup.bash replay` |
-| 실물 Waffle과 Nav2 | [7. 실물 장비](#7-실물-장비)에서 PC와 Pi 분리 | PC는 `nav2`, Pi는 `pi` |
+| 실물 Waffle과 Nav2 | [7. 실물 장비](#7-실물-장비)에서 PC와 Pi 분리 | PC는 `nav2`, Pi는 `pi` 또는 `pi-base` |
 
 설치 확인 명령은 현재 환경을 읽고 누락된 항목을 출력합니다. 패키지 설치, 컨테이너 실행, 로봇 연결과 주행은 하지 않습니다. 명령은 **Bash**에서 실행합니다.
 
@@ -223,37 +223,15 @@ python3 view.py --replay example --speed 3
 
 ## 7. 실물 장비
 
-**기존 설치를 갱신하는 경우** Pi와 관제 PC 모두 19강 브랜치를 갱신한 뒤 아래 명령을 한 번 실행합니다. 새 터미널에서 [기체 이름을 선택](NAV2.md#2-각-pi와-nav2-시작)합니다.
+[실기체 설치·실행 순서](../../docs/real_robots.md)에서 장치별로 준비합니다. 1절의 실습 브랜치와 ROS 개발 도구부터 확인하세요. 모의 웹과 Gazebo는 실물 기동에 필요하지 않습니다.
 
-```bash
-cd ~/waffle_mpx
-source /opt/ros/lyrical/setup.bash
-colcon build --symlink-install --packages-select turtlebot3_manipulation_bringup
-source src/tools/lyrical_env.bash
-ros2 launch turtlebot3_manipulation_bringup robot.launch.py --show-args | grep robot_name
-```
-
-실물 실습의 설치 범위와 모의 실습의 설치 범위가 다릅니다. 로봇이 네 대라면 Pi 쪽 작업만 네 번 반복합니다.
-
-| 장치 | 설치 순서 | 설치 후 확인 |
+| `~/waffle_mpx`에서 | 설치와 빌드 | `source src/tools/lyrical_env.bash` 후 재검사 |
 |---|---|---|
-| 관제 PC 1대 | 1~3절 → 아래 Nav2·RViz → 워크스페이스 빌드. 공식 웹을 쓰면 5절도 진행 | `bash check_setup.bash nav2` |
-| 각 Waffle의 Pi | 1~2절 → 워크스페이스 빌드 → [장치와 펌웨어 준비](../../README.md#실물-기동과-펌웨어) | `bash check_setup.bash pi` |
+| 관제용 PC | `bash src/tools/install_waffle.bash laptop` | `bash src/lessons/19-open-rmf/check_setup.bash nav2` |
+| 팔 장착형 Pi | `bash src/tools/install_waffle.bash pi` | `bash src/lessons/19-open-rmf/check_setup.bash pi` |
+| 기본형 Pi | `bash src/tools/install_waffle.bash pi-base` | `bash src/lessons/19-open-rmf/check_setup.bash pi-base` |
 
-**관제 PC**에서 [Nav2](https://docs.nav2.org/getting_started/index.html)와 ROS 액션, 위치 변환 패키지를 설치합니다.
-
-```bash
-sudo apt install ros-lyrical-navigation2 ros-lyrical-nav2-bringup \
-  ros-lyrical-nav2-msgs ros-lyrical-tf2-ros-py ros-lyrical-tf2-ros ros-lyrical-rviz2
-```
-
-**관제 PC와 각 Pi**에서 [저장소의 설치 가이드 2절](../../docs/install.md#2-클론과-빌드)을 진행합니다. 1절에서 받은 소스를 그대로 사용합니다. Ubuntu 26.04 arm64에서 Cartographer의 apt 설치 후보가 없으면 설치 가이드 2.2절에서 소스로 빌드하고 2.3절에서 확인하세요. 확인용 노드는 종료합니다.
-
-```bash
-cd ~/waffle_mpx/src/lessons/19-open-rmf
-```
-
-위 터미널에서 PC는 `bash check_setup.bash nav2`, Pi는 `bash check_setup.bash pi`를 실행한 다음 [실물 연결과 지도 보정](NAV2.md)으로 이동합니다. 관제용 도메인은 29, 각 Pi와 해당 Nav2는 51~54 예시를 사용합니다. 실제 주행 전에는 1대부터 위치와 연결을 확인합니다. 한국어 버튼 화면은 시뮬레이션 전용입니다.
+Pi는 각각 브링업과 Nav2를 담당합니다. 노트북의 RViz2는 초기 위치 확인용입니다. [실물 연결과 현장 경로 작성](NAV2.md)으로 이어집니다.
 
 ## 8. 설치 문제 해결
 

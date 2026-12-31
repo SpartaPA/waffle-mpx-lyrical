@@ -17,6 +17,12 @@ _waffle_load_identity() {
     echo '다른 ROS 환경을 해제하고 새 Bash 터미널을 여세요.' >&2
     return 1
   fi
+  # Pi와 노트북의 새 터미널마다 같은 팀 번호를 지정합니다. 미지정 시 기존 1팀 번호 사용.
+  export WAFFLE_TEAM="${WAFFLE_TEAM-1}"
+  if [[ ! "$WAFFLE_TEAM" =~ ^[1-6]$ ]]; then
+    echo 'WAFFLE_TEAM은 1~6 중 하나를 지정하세요.' >&2
+    return 2
+  fi
   # 이 파일의 위치에서 저장소 경로를 구하므로 다른 폴더에서도 source로 불러올 수 있습니다.
   repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" || return 1
   source "$repo/tools/lyrical_env.bash" || return 1
@@ -26,7 +32,9 @@ _waffle_load_identity() {
   # $(...)는 출력값을 변수에 넣습니다. 이름과 도메인의 대응은 설치된 waffle_identity.py에서 가져옵니다.
   domain=$(/usr/bin/python3 -c '
 import sys
-from waffle_identity import DOMAINS, RMF_DOMAIN
+from waffle_identity import team_domains
+import os
+RMF_DOMAIN, DOMAINS = team_domains(os.environ["WAFFLE_TEAM"])
 print(RMF_DOMAIN if sys.argv[1] == "rmf" else DOMAINS[sys.argv[1]])' "$name") || {
     echo 'turtlebot3_manipulation_bringup을 다시 빌드한 뒤 환경을 불러오세요.' >&2
     return 1
