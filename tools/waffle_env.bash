@@ -48,6 +48,11 @@ print(RMF_DOMAIN if sys.argv[1] == "rmf" else DOMAINS[sys.argv[1]])' "$name") ||
   # 실물은 다른 컴퓨터의 ROS 노드를 찾아야 하므로 가상 실습의 로컬 탐색 제한을 해제합니다.
   unset ROS_LOCALHOST_ONLY ROS_AUTOMATIC_DISCOVERY_RANGE
   export ROS_DOMAIN_ID="$domain" RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+  # 실기체 셸에만 적용합니다. 기존 Fast DDS 설정과 시스템 전체의 소켓 기본값은 유지합니다.
+  if [[ -z "${FASTDDS_DEFAULT_PROFILES_FILE:-}" && -z "${FASTRTPS_DEFAULT_PROFILES_FILE:-}" &&
+        ! -f DEFAULT_FASTDDS_PROFILES.xml && ! -f DEFAULT_FASTRTPS_PROFILES.xml ]]; then
+    export FASTDDS_DEFAULT_PROFILES_FILE="$repo/tools/waffle_fastdds.xml"
+  fi
   printf '[Waffle] %s  ROS_DOMAIN_ID=%s  RMW_IMPLEMENTATION=%s\n' "$name" "$domain" "$RMW_IMPLEMENTATION"
 }
 

@@ -76,6 +76,8 @@ bash src/lessons/19-open-rmf/check_setup.bash pi
 
 팀 번호를 생략하면 1팀으로 동작한다. 같은 네트워크에서 같은 번호를 중복 사용하지 않는다. 동일 LAN에서 서로 탐색할 수 있어야 한다. `timedatectl status`로 시각 동기화와 시간대를 확인한다. 시뮬레이션용 `LOCALHOST` 설정은 `waffle_env.bash`가 해제한다.
 
+여러 노드가 기동할 때 탐색 패킷이 몰릴 수 있다. 실물용 환경 파일은 기존 Fast DDS 설정이 없으면 [실물 프로필](../tools/waffle_fastdds.xml)을 읽는다. UDP 수신 버퍼를 2 MiB로 요청하며 실제 크기는 운영체제의 상한에 따라 달라진다. 시스템 설정은 변경하지 않는다. `echo "$FASTDDS_DEFAULT_PROFILES_FILE"`로 선택한 파일을 확인한다.
+
 ## 3. 각 Pi에서 브링업
 
 **P1·P2·P3 공통 준비**. 각 창에서 먼저 다음 세 줄을 입력한다. 2호기 Pi에서는 `waffle2`, 3호기 Pi에서는 `waffle3`로 변경한다. 실패하면 다음 명령을 실행하지 않는다.
@@ -185,5 +187,5 @@ python3 fleet.py --mode nav2 --names waffle1 waffle2 waffle3
 | `No module named waffle_identity` | 같은 복제본에서 장치별 설치기 재실행 후 새 터미널에서 환경 로드 |
 | `No module named rmf_adapter` | 노트북에서 `laptop` 설치 완료 여부와 시스템 Python 확인 |
 | `waiting for arena map` | 해당 기체의 지도 서버 활성 상태, 20강 전용 설정과 기체 도메인 확인 |
-| `활성화 실패` | 브링업, `/scan`, `/odom`, 초기 위치와 중복 노드 점검 후 P2만 재시작 |
+| `활성화 실패` | 브링업, `/scan`, `/odom`, 초기 위치와 중복 노드 점검. `action server not available`이 반복되면 P1·P2·P3의 팀과 Fast DDS 설정, `nstat -az UdpRcvbufErrors` 증가 여부를 확인. 정지와 잔류 노드 확인 후 해당 기체 P2만 재시작 |
 | 웹이 이미 실행 중 | 모의 실습의 기존 창과 3019·3000·8000 포트 확인. 실행 중인 웹을 먼저 해당 창에서 종료 |
