@@ -4,8 +4,9 @@ from pathlib import Path
 from ament_index_python.packages import get_package_share_directory as share
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction, Shutdown
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
+from launch_ros.substitutions import FindPackageShare
 from launch_ros.parameter_descriptions import ParameterValue
 from waffle_identity import check_ports, configure_robot, publisher_name, robot_argument
 import xacro
@@ -26,7 +27,9 @@ def start(context):
         Node(package='robot_state_publisher', executable='robot_state_publisher',
              name=publisher_name(name), parameters=[{'robot_description': ParameterValue(model, value_type=str)}]),
         Node(package='coin_d4_driver', executable='single_coin_d4_node',
-             parameters=[str(Path(share('coin_d4_driver')) / 'params/single_lidar_node.yaml'),
+             # 관제 PC에서 launch 구성을 검사할 때는 Pi 전용 드라이버의 경로를 찾지 않습니다.
+             parameters=[PathJoinSubstitution([FindPackageShare('coin_d4_driver'),
+                                               'params', 'single_lidar_node.yaml']),
                          {'port': LaunchConfiguration('lidar_port'), 'frame_id': 'base_scan'}],
              on_exit=Shutdown(reason='LDS-03 stopped')),
         Node(package='turtlebot3_manipulation_bringup', executable='base_cmd_timeout',

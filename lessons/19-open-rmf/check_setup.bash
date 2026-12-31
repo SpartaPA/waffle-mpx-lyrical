@@ -87,7 +87,8 @@ if [[ "$mode" == nav2 || "$mode" == pi || "$mode" == pi-base ]]; then
       check '하드웨어 드라이버' ros2 pkg prefix turtlebot3_manipulation_hardware
       check 'D435 드라이버' ros2 pkg prefix realsense2_camera
     fi
-    check 'LDS 드라이버' ros2 pkg prefix coin_d4_driver
+    prefix="$(ros2 pkg prefix coin_d4_driver 2>/dev/null || true)"
+    check 'LDS 드라이버 설정' test -r "$prefix/share/coin_d4_driver/params/single_lidar_node.yaml"
   fi
 fi
 if [[ "$mode" == replay || "$mode" == gazebo || "$mode" == full ]]; then
